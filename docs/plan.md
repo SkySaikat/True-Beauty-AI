@@ -174,7 +174,8 @@ Built 2026-12-31. Not yet committed.
 - [x] Builds: Vite app, design tokens, schema from section 6 with row-level security, guest sign-in on first tap, CI running typecheck, tests and build
 - [x] Unit: 16 tests. User A cannot read, change or delete user B's rows; users cannot write credits or payments; the ledger rejects a duplicate `(job_id, reason)` and any update; deleting a user removes everything
 - [x] Live: Welcome renders at 390px, 375px and on a short screen
-- [ ] Live: a real guest session. Blocked on you: needs a Supabase project and its two keys in `.env.local` (steps in README.md)
+- [x] Live: a real guest session, against the hosted project. A guest can save and read their own scan; saving under someone else's id, giving yourself credits, and reading without signing in are all refused
+- Backend: Supabase project "Wonder Web Studio Project", hosted in London (eu-west-2), in a Supabase account separate from the older apps. Guest sign-in is on. A project's region cannot be changed, so create a US-hosted project and rerun the migration before launch
 - [ ] CI has not run on GitHub yet, because nothing is pushed
 - Moved to P2: the bot check on guest sign-in. Do not publish the app with guest sign-in on until it is in.
 
@@ -205,6 +206,15 @@ Built 2026-12-31. Not yet committed.
 - [ ] Live: scan as a guest, sign in by email, see the same guide on a second device
 
 ### P6. Payments
+
+Stripe side set up 2026-12-31, in a separate account named "True Beauty AI Subscription" (United States, `acct_1UsU2HCqZcyXbDzU`). It is not activated: no business, tax or bank details are entered, so it can take test payments only. Everything below lives in its default sandbox (`acct_1UsTj3Cfb2rOecch`). The server must use that sandbox's keys and find prices by lookup key, not by id.
+
+| Sells | Lookup key | Price (placeholder) | Price id (sandbox) |
+|---|---|---|---|
+| True Beauty AI Premium | `premium_monthly` | $7.99 a month | `price_1UsU46Cfb2rOecchPX9hck57` |
+| Picture pack (8) | `pack_8` | $9.99 once | `price_1UsU5TCfb2rOecchHJI89sC6` |
+
+- [ ] Blocked on you: confirm the two prices; activate the Stripe account before launch (business, tax and bank details are yours to enter)
 
 - [ ] Builds: Premium sheet, subscription checkout, credit-pack checkout, Stripe webhook, ledger, refund and dispute handling
 - [ ] Unit: the same webhook delivered twice grants once; an unpaid session grants nothing; a cancelled subscription ends the allowance at period end
