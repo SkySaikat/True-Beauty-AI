@@ -21,6 +21,12 @@ This section overrides the sections below wherever they disagree. The growth pla
 
 Everything paid is open for testing, with a daily cap of 12 pictures and 60 messages a person. The paywall comes later (P6).
 
+**Who answers what, cheapest first.** The order lives in one place, `supabase/functions/_shared/shared.ts`.
+
+1. **The app itself, on the phone.** The plan, the routine, the products and any question the datasets cover. Free, and nothing leaves the device.
+2. **Gemini on the free key.** Chat questions the app cannot answer (`gemini-3.5-flash-lite`, then `gemini-3.1-flash-lite`). No billing. It sends the question and a text summary, never the photo. Google may use free-tier text to improve its products, so say so in the privacy text before launch.
+3. **Gemini on the paid key.** Chat only when the free key is used up or busy. Every picture (`gemini-nano-banana-3`, then `gemini-3.1-flash-image`), because the free tier gives image models no allowance. The photo therefore only ever travels on the paid key.
+
 **Built and checked.**
 
 - Photo to findings: the app says what it noticed, pre-ticks the answers it could see ("my guess from your photo"), and asks ten short questions. Each finding says why it happens, what to do, which product type and ingredient strength to use, what to skip, how long it takes, and when to see a dermatologist.
@@ -31,7 +37,7 @@ Everything paid is open for testing, with a daily cap of 12 pictures and 60 mess
 
 **Not done, in order of importance.**
 
-1. **Gemini is not switched on.** The two functions are written (`supabase/functions/look`, `chat`) but not deployed, and no call to Gemini has ever been made. To turn on: deploy both functions, then add the secret `GEMINI_API_KEY` in the Supabase project (the owner does this; billing must be on for pictures). The model names and the request format come from the documentation and are unproven until the first real call.
+1. **Gemini works; the owner has two settings to paste.** Real calls were made on 2026-12-31: a chat answer on the free key in about 2 seconds, and a haircut drawn on a portrait on the paid key in about 15 seconds. Both functions (`look`, `chat`) are deployed with the tiers below and answer "Not connected yet" until the keys are set. (a) In Supabase, Edge Functions, Secrets: add `GEMINI_KEY_FREE` and `GEMINI_KEY_PAID` (both values are in the git-ignored `supabase/.env.local`). (b) In Vercel, Settings, Environment Variables: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (the two values in `.env.local`) and redeploy; the live build has no Supabase settings and so never calls the functions. The functions were deployed from the dashboard editor as one bundled file each; `supabase functions deploy look chat` from the repo replaces them with the same code.
 2. **Photo signals are first guesses.** Every threshold needs tuning on real selfies across skin tones, ages and lighting. The app only ever pre-ticks an answer; the person confirms. Least reliable: spots, greys, frizz and hair texture. Skin depth still reads too light on bright photos.
 3. **The datasets were not read by a professional.** Skin and hair come from the American Academy of Dermatology, Cleveland Clinic, DermNet, NHS and FDA pages, with sources kept in the JSON. Style comes from stylist and optician guides; earrings, brows and some makeup lines there are unsourced. Have a dermatologist and a stylist read them before launch.
 4. **Dandruff, thinning and breakage come from answers only.** A front selfie cannot show them. A second photo of the parting is the next step.

@@ -142,6 +142,13 @@ export function PhotoView({ photo, scan, busy, zones, active = [] }: { photo: st
   const img = useRef<HTMLImageElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [loaded, setLoaded] = useState(false)
+  // the frame grows when the plan opens; the map must be redrawn at its final size
+  const [size, setSize] = useState('')
+  useEffect(() => {
+    const watch = new ResizeObserver(([entry]) => entry && setSize(`${entry.contentRect.width}x${entry.contentRect.height}`))
+    watch.observe(canvas.current!)
+    return () => watch.disconnect()
+  }, [])
 
   useEffect(() => {
     const el = img.current
@@ -211,7 +218,7 @@ export function PhotoView({ photo, scan, busy, zones, active = [] }: { photo: st
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
-  }, [scan, loaded, zones, active.join()])
+  }, [scan, loaded, zones, active.join(), size])
 
   return (
     <div className="zoomable">

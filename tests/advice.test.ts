@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ask, buildGuide, guessAnswers, noticed, OCCASIONS, planOccasion, QUESTIONS, SUGGESTED, UNKNOWN } from '../src/advice'
+import { answered, ask, buildGuide, guessAnswers, noticed, OCCASIONS, photoSays, planOccasion, QUESTIONS, SUGGESTED, UNKNOWN } from '../src/advice'
 import { kindOf } from '../src/advice/guide'
 import { hair, skin, style } from '../src/knowledge'
 import type { Answers, BestieContext, Reading, SeasonId, Signal } from '../src/types'
@@ -115,6 +115,35 @@ describe('what the photo suggests', () => {
   it('pre-ticks answers it is confident about and leaves the rest alone', () => {
     expect(guessAnswers(r)).toEqual({ skinType: 'combination', hairLength: 'long', hairVolume: 'fine', skinConcerns: ['dark-circles'], hairConcerns: ['frizz', 'low-volume'] })
     expect(guessAnswers(reading())).toEqual({})
+  })
+
+  it('guesses skin type from where the face shines, and gives the reason for every guess', () => {
+    const shine = (over: Partial<Signal>) => guessAnswers(reading('deep-autumn', { signals: [signal('shine', over)] })).skinType
+    expect(shine({ zones: ['forehead', 'nose', 'left-cheek', 'right-cheek'] })).toBe('oily')
+    expect(shine({ zones: ['forehead', 'nose'] })).toBe('combination')
+    expect(shine({ level: 'none', zones: [] })).toBe('normal')
+    expect(shine({ level: 'none', zones: [], confidence: 0.2 })).toBeUndefined()
+    const why = photoSays(r)
+    expect(Object.keys(why).sort()).toEqual(Object.keys(guessAnswers(r)).sort())
+    expect(why.skinType).toContain('forehead and nose catch the light')
+    expect(why.skinConcerns).toContain('darker under-eyes')
+    for (const text of Object.values(why)) expect(text).toMatch(/^Based on your photo/)
+  })
+
+  it('accepts only a complete set of answers', () => {
+    expect(answered(plain)).toBe(true)
+    const { hairConcerns: _, ...missing } = plain
+    expect(answered(missing)).toBe(false)
+    expect(answered({ ...plain, scalp: 'unknown' as Answers['scalp'] })).toBe(false)
+    expect(answered(null)).toBe(false)
+  })
+
+  it('asks questions a newcomer can answer: each option is explained or self-evident, and unsure has a fallback', () => {
+    for (const q of QUESTIONS) {
+      expect(q.ask).toMatch(/\?$/)
+      if (q.unsure) expect(q.options.map((o) => o.value)).toContain(q.unsure)
+      if (q.multi) for (const o of q.options) expect(o.hint, `${q.id}/${o.value}`).toBeTruthy()
+    }
   })
 
   it('says what it noticed, and says so when it noticed nothing', () => {

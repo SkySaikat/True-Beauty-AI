@@ -84,9 +84,11 @@ export type Answers = {
 
 export type Question = {
   id: keyof Answers
-  ask: string // in the bestie's voice
+  ask: string // plain words: someone who has never read a beauty blog can answer it
+  help?: string // how to tell
   multi?: boolean // several options can be chosen; the answer is an array
-  options: { value: string; label: string }[]
+  unsure?: string // the answer taken for "I'm not sure" when the photo gives no guess
+  options: { value: string; label: string; hint?: string }[]
 }
 
 export type Colour = { name: string; hex: string; wear: string }

@@ -1,9 +1,26 @@
 // The pure parts of the two model functions: no Deno, no network.
 
-// https://aistudio.google.com/docs/image-generation
-export const IMAGE_MODEL = 'gemini-nano-banana-3'
-// https://aistudio.google.com/docs/models (3.1 Flash-Lite is cheaper but shuts down 2027-05-07)
-export const CHAT_MODEL = 'gemini-3.5-flash-lite'
+/**
+ * Who answers what, in the order tried. The next route runs only when the one before fails.
+ *
+ * 1. The app answers from the plan and its datasets on the phone. That never reaches this file.
+ * 2. Chat questions the app cannot answer use the FREE key: no billing, a small daily allowance.
+ *    When that allowance is used up or Google is busy, the PAID key answers (about a tenth of a cent).
+ * 3. Pictures use the PAID key only (about 4 cents each). The free tier gives image models no allowance.
+ *
+ * The person's photo therefore only ever travels on the paid key.
+ * Model names: https://aistudio.google.com/docs/models. All four answered real calls on 2026-12-31.
+ */
+export type Route = { key: 'GEMINI_KEY_FREE' | 'GEMINI_KEY_PAID'; model: string }
+export const CHAT_ROUTES: Route[] = [
+  { key: 'GEMINI_KEY_FREE', model: 'gemini-3.5-flash-lite' },
+  { key: 'GEMINI_KEY_FREE', model: 'gemini-3.1-flash-lite' },
+  { key: 'GEMINI_KEY_PAID', model: 'gemini-3.5-flash-lite' },
+]
+export const LOOK_ROUTES: Route[] = [
+  { key: 'GEMINI_KEY_PAID', model: 'gemini-nano-banana-3' },
+  { key: 'GEMINI_KEY_PAID', model: 'gemini-3.1-flash-image' },
+]
 // https://aistudio.google.com/docs/text-generation
 export const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions'
 export const API_REVISION = '2026-05-20'
@@ -25,7 +42,8 @@ const LOOK_RULES = [
 
 const CHAT_RULES = [
   'You are a warm, direct best friend who is also a beauty expert, talking to an adult.',
-  'You talk about face, skin and hair only. If asked about anything else, say so in one line.',
+  'Start with the answer. No pet names or nicknames.',
+  'You talk about face, skin and hair, and the habits that change how they look: sleep, food, water, stress, exercise. If asked about anything else, say so in one line.',
   'Use plain words and keep it short: at most about 120 words.',
   'Use what you are told about the person, and say "because your ..." when you rely on it.',
   'Give cosmetic and over-the-counter advice only. Do not diagnose; send anything medical to a dermatologist.',
@@ -66,8 +84,8 @@ export function parseChat(body: unknown): Parsed<ChatInput> {
 }
 
 // store: false, or Google keeps the request (photo included) for days
-export const lookRequest = ({ prompt, mime, data }: LookInput) => ({
-  model: IMAGE_MODEL,
+export const lookRequest = ({ prompt, mime, data }: LookInput, model: string) => ({
+  model,
   store: false,
   input: [
     { type: 'text', text: `${LOOK_RULES}\n\nInstruction: ${prompt}` },
@@ -77,8 +95,8 @@ export const lookRequest = ({ prompt, mime, data }: LookInput) => ({
   safety_settings: SAFETY,
 })
 
-export const chatRequest = ({ question, context }: ChatInput) => ({
-  model: CHAT_MODEL,
+export const chatRequest = ({ question, context }: ChatInput, model: string) => ({
+  model,
   store: false,
   system_instruction: CHAT_RULES,
   input: `<context>\n${context}\n</context>\n\n<question>\n${question}\n</question>`,

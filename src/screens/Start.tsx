@@ -9,10 +9,10 @@ import type { LiveHandle, LiveState } from '../ui/Stage'
 export function Welcome({ line, onStart }: { line: string; onStart: () => void }) {
   return (
     <div className="col stack" style={{ gap: 22 }}>
-      <h1 className="display t-hero">One selfie. I’ll tell you what your skin and hair need.</h1>
+      <h1 className="display t-hero">One selfie. I’ll tell you what your glow-up is missing.</h1>
       <p className="lede">
-        What I notice, why it happens, what to do about it, and what to buy. Then the cut and colours that suit your
-        face. Free.
+        I look at your skin and hair, tell you what’s holding them back, and give you the routine and products that fix
+        it. Then I show you a new haircut on your own face. Free.
       </p>
       <p className="say swap" key={line} aria-hidden="true">
         “{line}”
@@ -58,8 +58,9 @@ export function Consent({ onCamera, onPhoto }: { onCamera: () => void; onPhoto: 
     <div className="col stack" style={{ gap: 20 }}>
       <h1 className="display t-xl">Before I look.</h1>
       <ul className="stack lede" style={{ gap: 10 }}>
-        <li>I read your photo on this device. It isn’t uploaded.</li>
-        <li>If you ask me to draw a new haircut on you, that one photo goes to an image model. I ask first, every time.</li>
+        <li>I read your photo on your phone. It isn’t uploaded.</li>
+        <li>If you ask to see a new haircut on you, that one photo goes to Google’s Gemini to draw it. I ask first.</li>
+        <li>Questions I can’t answer from your plan go to Gemini as text. Your photo never goes with them.</li>
         <li>I don’t identify you, and I don’t keep face measurements.</li>
         <li>You can delete everything with one tap.</li>
       </ul>
@@ -188,56 +189,69 @@ export function Scan({ source, reading, onRead, onRetry, onNext }: { source: HTM
 
 type Draft = Partial<Record<keyof Answers, string | string[]>>
 
-/** The questions, with the photo's guesses already chosen. Every guess can be changed. */
-export function Questions({ guess, onDone }: { guess: Partial<Answers>; onDone: (answers: Answers) => void }) {
+/** The questions. Where the photo gave an answer it is boxed with the reason under it; one tap confirms or changes it. */
+export function Questions({ guess, why, onDone }: { guess: Partial<Answers>; why: Partial<Record<keyof Answers, string>>; onDone: (answers: Answers) => void }) {
   const [answers, setAnswers] = useState<Draft>(guess)
   const [index, setIndex] = useState(0)
   const question = QUESTIONS[index]!
   const value = answers[question.id]
   const chosen = Array.isArray(value) ? value : []
-  const guessed = guess[question.id] !== undefined
+  const guessed = guess[question.id]
+  const isGuess = (option: string) => (Array.isArray(guessed) ? (guessed as string[]).includes(option) : guessed === option)
 
   // QUESTIONS has one entry per key of Answers, so the last answer completes the object
-  const next = (all: Draft) => (index === QUESTIONS.length - 1 ? onDone(all as Answers) : setIndex(index + 1))
+  // every way forward goes through here, so an answer is never left out of the plan
+  const next = (all: Draft) => {
+    setAnswers(all)
+    if (index === QUESTIONS.length - 1) onDone(all as Answers)
+    else setIndex(index + 1)
+  }
   const pick = (option: string) => {
-    if (!question.multi) {
-      const all = { ...answers, [question.id]: option }
-      setAnswers(all)
-      return next(all)
-    }
+    if (!question.multi) return next({ ...answers, [question.id]: option })
     setAnswers({ ...answers, [question.id]: chosen.includes(option) ? chosen.filter((v) => v !== option) : [...chosen, option] })
   }
 
   return (
-    <div className="col stack" style={{ gap: 22 }}>
+    <div className="col stack" style={{ gap: 20 }}>
       <p className="label">
-        {index + 1} of {QUESTIONS.length}
+        Question {index + 1} of {QUESTIONS.length}
       </p>
       <h1 className="display t-l swap" key={question.id}>
         {question.ask}
       </h1>
-      {guessed && (
-        <p className="say">
-          {question.multi ? 'I ticked what I noticed in your photo. Change anything I got wrong.' : 'My guess from your photo is marked. Tap it if I’m right, or pick another.'}
-        </p>
-      )}
-      <div className="chips">
+      {question.help && <p className="lede">{question.help}</p>}
+      <div className={question.options.length > 5 ? 'options two' : 'options'}>
         {question.options.map((option) => (
           <button
             type="button"
-            className="chip"
+            className="option"
             key={option.value}
+            data-guess={isGuess(option.value)}
             aria-pressed={question.multi ? chosen.includes(option.value) : value === option.value}
             onClick={() => pick(option.value)}
           >
-            {option.label}
+            <b>{option.label}</b>
+            {option.hint && <span>{option.hint}</span>}
+            {isGuess(option.value) && <em>{question.multi ? 'Seen in your photo' : why[question.id]}</em>}
           </button>
         ))}
       </div>
+      {question.multi && why[question.id] && <p className="small">{why[question.id]}</p>}
       <div className="chips" style={{ alignItems: 'center', gap: 20 }}>
-        {question.multi && (
+        {question.multi ? (
           <button type="button" className="btn" onClick={() => next({ ...answers, [question.id]: chosen })}>
             {chosen.length ? 'Next' : 'None of these'}
+          </button>
+        ) : (
+          typeof value === 'string' && (
+            <button type="button" className="btn" onClick={() => next(answers)}>
+              {value === guessed ? 'Yes, that’s right' : 'Next'}
+            </button>
+          )
+        )}
+        {question.unsure && (
+          <button type="button" className="link" onClick={() => pick(typeof guessed === 'string' ? guessed : question.unsure!)}>
+            {typeof guessed === 'string' ? 'I’m not sure, go with your guess' : 'I’m not sure'}
           </button>
         )}
         {index > 0 && (

@@ -8,6 +8,7 @@ import { cap, Say, Sq, Timer } from '../ui/bits'
 const TABS = [
   ['skin', 'Skin'],
   ['hair', 'Hair'],
+  ['try', 'Try on'],
   ['style', 'Style'],
   ['shop', 'Shop'],
   ['bestie', 'Bestie'],
@@ -53,6 +54,10 @@ export function Home(props: Props) {
         {tab === 'shop' && <Shop {...props} />}
         {tab === 'bestie' && <Bestie {...props} />}
       </div>
+      {/* stays mounted, so pictures already drawn survive a change of tab */}
+      <div role="tabpanel" hidden={tab !== 'try'}>
+        <TryOn looks={props.ctx.guide.looks} photo={props.photo} zones={props.ctx.reading.zones} />
+      </div>
       <section className="section chips" style={{ gap: 24 }}>
         <button type="button" className="link" onClick={props.onRetake}>
           Retake my photo
@@ -83,10 +88,10 @@ function Crop({ photo, box, aspect }: { photo: string; box: Box; aspect: number 
   )
 }
 
-/** The person's face, cropped from their photo, for the corner of the screen. */
-export function FaceCrop({ photo, zones }: { photo: string; zones: BestieContext['reading']['zones'] }) {
+/** The person's face cropped from a photo, or with `hair` the whole head. */
+export function FaceCrop({ photo, zones, hair }: { photo: string; zones: BestieContext['reading']['zones']; hair?: boolean }) {
   const aspect = useAspect(photo)
-  const boxes = Object.entries(zones).flatMap(([id, box]) => (id === 'hair' ? [] : box))
+  const boxes = Object.entries(zones).flatMap(([id, box]) => (id === 'hair' && !hair ? [] : box))
   if (!aspect || !boxes.length) return <img src={photo} alt="" />
   const x = Math.min(...boxes.map((b) => b.x))
   const y = Math.min(...boxes.map((b) => b.y))
@@ -203,6 +208,23 @@ function Steps({ steps }: { steps: Step[] }) {
   )
 }
 
+/** The way into the pictures, placed where it cannot be missed. */
+function SeeItOnMe({ ctx, onTab }: Props) {
+  return (
+    <section className="section">
+      <div className="note stack" style={{ gap: 12 }}>
+        <h2 className="display t-m">See a new haircut on your own face.</h2>
+        <p>I picked {ctx.guide.looks.length} looks for your {ctx.reading.faceShape.shape} face. I’ll draw each one on your photo.</p>
+        <div>
+          <button type="button" className="btn" onClick={() => onTab('try')}>
+            See it on me
+          </button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 function Skin(props: Props) {
   const { guide } = props.ctx
   const { routine } = guide
@@ -213,6 +235,7 @@ function Skin(props: Props) {
         <h1 className="display t-xl">{mine.length ? count(mine.length, 'skin') : 'Your skin is in a good place.'}</h1>
         <p className="lede">{mine.length ? `${sentence(mine.map((f) => f.title))} Most important first.` : 'Nothing to fix. The routine below keeps it that way.'}</p>
       </section>
+      <SeeItOnMe {...props} />
       {mine.length > 0 && <Findings {...props} area="skin" />}
       <section className="section">
         <h2 className="display t-l">Your routine.</h2>
@@ -245,7 +268,7 @@ function Skin(props: Props) {
 type Drawn = { kind: 'drawing' } | { kind: 'done'; image: string } | { kind: 'off' } | { kind: 'error'; message: string }
 
 /** Looks drawn on the person's own photo by the image model. The photo leaves the device only after they agree. */
-function Looks({ looks, photo }: { looks: Look[]; photo: string }) {
+function TryOn({ looks, photo, zones }: { looks: Look[]; photo: string; zones: BestieContext['reading']['zones'] }) {
   const [agreed, setAgreed] = useState(false)
   const [drawn, setDrawn] = useState<Record<string, Drawn>>({})
   const set = (id: string, state: Drawn) => setDrawn((d) => ({ ...d, [id]: state }))
@@ -258,23 +281,38 @@ function Looks({ looks, photo }: { looks: Look[]; photo: string }) {
 
   return (
     <section className="section">
-      <h2 className="display t-l">See it on you.</h2>
-      <p className="lede">I can draw each of these on your own photo. Your face and skin stay exactly as they are. Only the hair changes.</p>
+      <h1 className="display t-xl">See it on you.</h1>
+      <p className="lede">
+        I picked these for your face shape and the hair you have now. Choose one and I’ll draw it on your own photo. It takes about 15 seconds. Your face and
+        skin stay exactly as they are. Only the hair changes.
+      </p>
       <label className="check">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-        Send my photo to Google’s Gemini image model to draw these. Nothing else leaves this device.
+        Send my photo to Google’s Gemini to draw these looks. Nothing else leaves this device.
       </label>
+      {!agreed && <p className="small">Tick the box and the buttons below switch on.</p>}
       {looks.map((look) => {
         const state = drawn[look.id]
         return (
           <article className="look" key={look.id}>
-            <h3 className="display t-m">{look.name}</h3>
+            <h2 className="display t-m">{look.name}</h2>
             <p>{look.why}</p>
             {state?.kind === 'done' && (
               <>
-                <img className="made" src={state.image} alt={`You with ${look.name.toLowerCase()}`} />
-                <a className="link" href={state.image} download={`${look.id}.png`}>
-                  Save the picture
+                <div className="pair">
+                  <figure>
+                    <FaceCrop photo={photo} zones={zones} hair />
+                    <figcaption>You now</figcaption>
+                  </figure>
+                  <figure>
+                    {/* the model keeps the framing, so the same crop shows the same head */}
+                    <FaceCrop photo={state.image} zones={zones} hair />
+                    <figcaption>{look.name}</figcaption>
+                  </figure>
+                </div>
+                <p className="small">Drawn by AI. A real cut will sit a little differently, so show this to your stylist as a guide.</p>
+                <a className="link" href={state.image} download={`${look.id}.jpg`}>
+                  Save the full picture
                 </a>
               </>
             )}
@@ -287,13 +325,11 @@ function Looks({ looks, photo }: { looks: Look[]; photo: string }) {
               </div>
             )}
             {state?.kind === 'error' && <p role="alert">{state.message}</p>}
-            {state?.kind !== 'done' && (
-              <div>
-                <button type="button" className="btn" disabled={!agreed || state?.kind === 'drawing'} onClick={() => draw(look)}>
-                  {state?.kind === 'drawing' ? 'Drawing you…' : state ? 'Try again' : 'Draw it on me'}
-                </button>
-              </div>
-            )}
+            <div>
+              <button type="button" className={state?.kind === 'done' ? 'btn btn-quiet' : 'btn'} disabled={!agreed || state?.kind === 'drawing'} onClick={() => draw(look)}>
+                {state?.kind === 'drawing' ? 'Drawing you…' : state?.kind === 'done' ? 'Draw it again' : state ? 'Try again' : 'Show me'}
+              </button>
+            </div>
           </article>
         )
       })}
@@ -370,7 +406,7 @@ function Hair(props: Props) {
           ))}
         </div>
       </section>
-      <Looks looks={guide.looks} photo={props.photo} />
+      <SeeItOnMe {...props} />
     </>
   )
 }
@@ -554,7 +590,7 @@ function Bestie({ ctx, focus, onFocus }: Props) {
             Ask
           </button>
         </form>
-        <p className="small">I answer from your plan first, on this device. For anything else, your question and a short summary of your plan go to a language model. Your photo never does.</p>
+        <p className="small">I answer from your plan first, on your phone. For anything else, your question and a short summary of your plan go to Google’s Gemini. Your photo never does.</p>
         <div ref={end} />
       </section>
       <section className="section">

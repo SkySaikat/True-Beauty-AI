@@ -1,3 +1,4 @@
+import { answered } from '../advice'
 import type { Answers, Reading } from '../types'
 
 /** Everything the app remembers. It lives on this device only. */
@@ -7,7 +8,8 @@ const KEY = 'tb.v2' // v2: the reading carries signals and the answers carry con
 export function loadSaved(): Saved | null {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Saved> | null
-    return saved?.reading?.signals && Array.isArray(saved.answers?.skinConcerns) && typeof saved.photo === 'string' ? (saved as Saved) : null
+    // an incomplete plan would crash the guide on every visit, so it is dropped and the person starts again
+    return saved?.reading?.signals && answered(saved.answers) && typeof saved.photo === 'string' ? (saved as Saved) : null
   } catch {
     return null
   }

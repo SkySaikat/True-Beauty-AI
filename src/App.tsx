@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { buildGuide, guessAnswers } from './advice'
+import { buildGuide, guessAnswers, photoSays } from './advice'
 import { forget, loadSaved, save } from './lib/store'
 import { FaceCrop, Home, type Tab } from './screens/Home'
 import { Camera, Consent, Questions, Scan, Welcome } from './screens/Start'
@@ -11,9 +11,9 @@ type Screen = 'welcome' | 'consent' | 'camera' | 'scan' | 'questions' | 'home'
 
 // What the bestie sounds like, shown before there is a photo. Each line comes with its colours.
 const SAMPLES: { line: string; fields: [string, string, string] }[] = [
-  { line: 'Your T-zone is shiny. Gel cleanser, light lotion.', fields: ['#C85A32', '#1F5A63', '#1B4D3E'] },
-  { line: 'Flakes? Leave the shampoo on for five minutes.', fields: ['#6E2233', '#C9952B', '#1F5A63'] },
-  { line: 'Sunscreen first. Then we talk about the marks.', fields: ['#1B4D3E', '#C85A32', '#C9952B'] },
+  { line: 'Your forehead and nose are shiny. Switch to a gel face wash.', fields: ['#C85A32', '#1F5A63', '#1B4D3E'] },
+  { line: 'Flakes on your shoulders? Leave the shampoo on for five minutes.', fields: ['#6E2233', '#C9952B', '#1F5A63'] },
+  { line: 'Dark marks fade faster with sunscreen every morning.', fields: ['#1B4D3E', '#C85A32', '#C9952B'] },
   { line: 'Your face is oval. Curtain bangs would suit you.', fields: ['#1F5A63', '#6E2233', '#C85A32'] },
 ]
 
@@ -121,6 +121,7 @@ export function App() {
         {screen === 'questions' && (
           <Questions
             guess={reading ? guessAnswers(reading) : {}}
+            why={reading ? photoSays(reading) : {}}
             onDone={(a) => {
               setAnswers(a)
               if (reading) save({ photo, reading, answers: a })
