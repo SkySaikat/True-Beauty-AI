@@ -3,6 +3,41 @@
 Status: approved to start P0. Revised 2026-12-31 so the free tier runs on the user's device at zero API cost.
 Source spec: [spec.md](spec.md). The spec is a suggestion. This plan overrides it, and section 4 lists every override.
 
+## 0. Where it stands and what changed (2026-12-31)
+
+The product direction changed after the first build was judged too thin. This section overrides the sections below wherever they disagree.
+
+**The product is now a bestie, not a colour report.** One selfie, then a plan: colours, haircut, a skin routine with real instructions (which moisturiser, which sunscreen, how long to ice, how long to brush), what to do before a date or an interview, and what to buy. The design is "mirror and bestie": the person's photo sits in fields of their own colours on one side, and the bestie talks on the other. Night theme has a spotlight, and the theme spreads from where it is tapped.
+
+**Built and working (free, on the device, no API cost):**
+
+- Camera with a live face outline, or a photo upload. Consent and an 18+ check come first.
+- A real reading of the photo: a neural face-landmark model (478 points) plus colour measurement of skin, eyes and hair. It produces a JSON reading, and the person can open it.
+- The advice engine: twelve seasons of colours, haircuts by face shape and texture, a morning and night routine, icing and brushing timers, six occasion plans, a product-type shelf, and question answering from the person's own reading.
+- A story-sized share picture of the season and palette. The photo is never on it.
+- Desktop layout, night theme, and everything saved on the device only.
+- The camera and the guide no longer need the backend or any keys, so a deployed copy works without setup.
+
+**Checked:** 59 automated tests pass. The whole flow was run on a real portrait in a browser, at phone and desktop sizes, in day and night.
+
+**Known limits, in order of importance:**
+
+1. **Colour accuracy is unproven.** Depth and undertone depend on the light in the photo. A brightly lit portrait of a medium-brown-skinned person read as "light". The app now says when it is unsure and offers a retake, but the thresholds need tuning on real selfies across skin tones before launch.
+2. **The live camera was not tested by the builder** (no camera in the test browser). Photo upload was.
+3. **Hair colour is a rough sample** above the forehead. A hair-segmentation model is the fix.
+4. **The face model's library reports usage metrics to Google** (not images). Disclose it in the privacy policy or block that host before launch.
+5. **Season colours, cuts and ingredient picks were written by the builder**, not checked against a colour-analysis source. Have a stylist read them.
+6. **The 60-second icing limit is our own cautious choice**; the source gives no number.
+
+**Next, in order:**
+
+1. Premium that can be tested: makeover pictures (Gemini image model) and open-ended bestie chat, through a Supabase Edge Function. Blocked on you: a Gemini API key, placed by you in the Supabase project's secrets.
+2. Stripe checkout for Premium, against the sandbox already set up (P6).
+3. A manual correction ("that's not my undertone") that rebuilds the plan.
+4. Accounts and saving across devices (P5), then the real shop.
+
+**Growth (the lead's own judgment, not researched yet):** the share picture is the loop. Next candidates are a "compare with a friend" link, one free makeover picture unlocked by inviting a friend (about 4 cents each), and a daily "what's the plan today" reason to return.
+
 ## 1. What we are building
 
 A mobile-first web app. A user takes a selfie, answers a few questions, and gets a free, warm, personal guide for their face: colours to wear, haircuts, and glow tips. The app remembers what it learns about each user and gets more useful over time. Native iOS and Android apps come later from the same code. Shopify comes in V2.

@@ -1,0 +1,182 @@
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createLiveTracker, MESH_CONTOURS } from '../analysis'
+import { coverMap, toCanvas } from '../lib/photo'
+import type { LiveHint, Pt, Reading } from '../types'
+
+/** The mirror: three nested fields of colour around whatever is being looked at. */
+export function Stage({ fields, live, children }: { fields: [string, string, string]; live: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null)
+  const vars = { '--field-1': fields[0], '--field-2': fields[1], '--field-3': fields[2] } as CSSProperties
+  return (
+    <section
+      ref={ref}
+      className="stage"
+      data-mode={live ? 'live' : 'nest'}
+      style={vars}
+      // the night spotlight follows the pointer; set straight on the element so nothing re-renders
+      onPointerMove={(e) => {
+        const box = e.currentTarget.getBoundingClientRect()
+        e.currentTarget.style.setProperty('--mx', `${e.clientX - box.left}px`)
+        e.currentTarget.style.setProperty('--my', `${e.clientY - box.top}px`)
+      }}
+    >
+      <div className="nest">
+        <i />
+        <i />
+        <div className="portrait">{children}</div>
+      </div>
+    </section>
+  )
+}
+
+/** The drawn sample person shown before there is a photo. */
+export function SamplePortrait({ drape }: { drape: string }) {
+  const vars = { '--skin': '#B9805A', '--hair': '#2B1B14', '--drape': drape } as CSSProperties
+  return (
+    <svg viewBox="0 0 300 380" preserveAspectRatio="xMidYMid slice" style={vars} aria-hidden="true">
+      <path className="hr" d="M78 150C70 56 230 56 222 150c10 80 18 140 28 190H50c10-50 18-110 28-190Z" />
+      <path className="sk" d="M30 380c6-80 70-110 120-110s114 30 120 110Z" />
+      <rect className="sk2" x="127" y="200" width="46" height="78" rx="18" />
+      <ellipse className="sk" cx="150" cy="150" rx="58" ry="74" />
+      <path className="hr" d="M152 74c-34 4-60 34-62 92-8-46 6-90 62-98Z" />
+      <path className="hr" d="M148 74c34 4 60 34 62 92 8-46-6-90-62-98Z" />
+      <path className="drape" d="M22 380c8-62 62-94 96-100 14 20 50 20 64 0 34 6 88 38 96 100Z" />
+    </svg>
+  )
+}
+
+function fit(canvas: HTMLCanvasElement) {
+  const ratio = devicePixelRatio || 1
+  const { clientWidth: w, clientHeight: h } = canvas
+  if (canvas.width !== Math.round(w * ratio)) canvas.width = Math.round(w * ratio)
+  if (canvas.height !== Math.round(h * ratio)) canvas.height = Math.round(h * ratio)
+  const ctx = canvas.getContext('2d')!
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+  ctx.clearRect(0, 0, w, h)
+  return { ctx, w, h }
+}
+
+function drawContours(ctx: CanvasRenderingContext2D, mesh: Pt[], map: (p: Pt) => Pt, upTo = MESH_CONTOURS.length) {
+  ctx.lineWidth = 1.5
+  ctx.strokeStyle = 'rgb(255 255 255 / .9)'
+  ctx.beginPath()
+  for (const [a, b] of MESH_CONTOURS.slice(0, upTo)) {
+    const p = mesh[a]
+    const q = mesh[b]
+    if (!p || !q) continue
+    const from = map(p)
+    const to = map(q)
+    ctx.moveTo(from.x, from.y)
+    ctx.lineTo(to.x, to.y)
+  }
+  ctx.stroke()
+}
+
+export type LiveState = LiveHint | 'ready' | 'no-face' | 'starting'
+export type LiveHandle = { capture(): HTMLCanvasElement | null }
+
+/** The camera, mirrored, with the face outline drawn on it as the model tracks it. */
+export const LiveView = forwardRef<LiveHandle, { onState: (s: LiveState) => void; onError: (message: string) => void }>(
+  function LiveView({ onState, onError }, ref) {
+    const video = useRef<HTMLVideoElement>(null)
+    const canvas = useRef<HTMLCanvasElement>(null)
+    const report = useRef({ onState, onError })
+    report.current = { onState, onError }
+
+    useImperativeHandle(ref, () => ({
+      capture: () => (video.current && video.current.videoWidth ? toCanvas(video.current, true) : null),
+    }))
+
+    useEffect(() => {
+      let stream: MediaStream | null = null
+      let stopTracking = () => {}
+      let cancelled = false
+      const el = video.current!
+
+      navigator.mediaDevices
+        .getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+        .then(async (s) => {
+          if (cancelled) return s.getTracks().forEach((t) => t.stop())
+          stream = s
+          el.srcObject = s
+          await el.play()
+          stopTracking = createLiveTracker(el, (frame) => {
+            const { ctx, w, h } = fit(canvas.current!)
+            if (!frame) return report.current.onState('no-face')
+            drawContours(ctx, frame.mesh, coverMap(el.videoWidth, el.videoHeight, w, h))
+            report.current.onState(frame.hint ?? 'ready')
+          })
+        })
+        .catch((error: unknown) => {
+          const denied = error instanceof DOMException && error.name === 'NotAllowedError'
+          report.current.onError(
+            denied
+              ? 'The camera is blocked for this site. Allow it in your browser, or use a photo instead.'
+              : "I couldn't open a camera on this device. Use a photo instead.",
+          )
+        })
+
+      return () => {
+        cancelled = true
+        stopTracking()
+        stream?.getTracks().forEach((t) => t.stop())
+      }
+    }, [])
+
+    return (
+      <div className="live">
+        <video ref={video} playsInline muted />
+        <canvas ref={canvas} />
+      </div>
+    )
+  },
+)
+
+/** The photo. While `scan` is set it draws what was read: the outline first, then where colour was sampled. */
+export function PhotoView({ photo, scan, busy }: { photo: string; scan?: { mesh: Pt[]; points: Reading['samplePoints'] }; busy?: boolean }) {
+  const img = useRef<HTMLImageElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    const el = img.current
+    const cv = canvas.current
+    if (!el || !cv || !loaded) return
+    if (!scan) return void fit(cv)
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const dots = [...scan.points.skin, ...scan.points.eyes, ...scan.points.hair]
+    const start = performance.now()
+    let frame = 0
+    const draw = (now: number) => {
+      const t = still ? 10 : (now - start) / 1000
+      const { ctx, w, h } = fit(cv)
+      const map = coverMap(el.naturalWidth, el.naturalHeight, w, h)
+      drawContours(ctx, scan.mesh, map, Math.ceil(MESH_CONTOURS.length * Math.min(1, t / 1.2)))
+      const shown = Math.floor(Math.max(0, t - 1.2) / 0.12)
+      dots.slice(0, shown).forEach((p, i) => {
+        const { x, y } = map(p)
+        const age = Math.min(1, (t - 1.2 - i * 0.12) / 0.5)
+        ctx.strokeStyle = `rgb(255 255 255 / ${1 - age})`
+        ctx.beginPath()
+        ctx.arc(x, y, 4 + age * 14, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.fillStyle = '#fff'
+        ctx.beginPath()
+        ctx.arc(x, y, 3.5, 0, Math.PI * 2)
+        ctx.fill()
+      })
+      if (t < 1.2 + dots.length * 0.12 + 0.6) frame = requestAnimationFrame(draw)
+    }
+    frame = requestAnimationFrame(draw)
+    return () => cancelAnimationFrame(frame)
+  }, [scan, loaded])
+
+  return (
+    <div>
+      <img ref={img} src={photo} alt="Your photo" onLoad={() => setLoaded(true)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      <canvas ref={canvas} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      {busy && <div className="scanline" style={{ position: 'absolute' }} />}
+    </div>
+  )
+}
