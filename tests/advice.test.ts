@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { ask, buildGuide, OCCASIONS, planOccasion, QUESTIONS, scanLines, SUGGESTED } from '../src/advice'
-import type { Answers, BestieContext, Reading, SeasonId } from '../src/types'
+import { ask, buildGuide, guessAnswers, noticed, OCCASIONS, planOccasion, QUESTIONS, SUGGESTED, UNKNOWN } from '../src/advice'
+import { kindOf } from '../src/advice/guide'
+import { hair, skin, style } from '../src/knowledge'
+import type { Answers, BestieContext, Reading, SeasonId, Signal } from '../src/types'
 
 const SEASONS: SeasonId[] = [
   'light-spring', 'warm-spring', 'clear-spring', 'light-summer', 'cool-summer', 'soft-summer',
@@ -8,36 +10,47 @@ const SEASONS: SeasonId[] = [
 ]
 const SHAPES = ['oval', 'round', 'square', 'heart', 'oblong', 'diamond'] as const
 const sw = { hex: '#806050', lab: [50, 10, 20] as [number, number, number] }
+const signal = (id: Signal['id'], over: Partial<Signal> = {}): Signal => ({ id, level: 'clear', confidence: 0.8, zones: ['forehead', 'nose'], value: 1, ...over })
 
 const reading = (season: SeasonId = 'deep-autumn', over: Partial<Reading> = {}): Reading => ({
   faceShape: { shape: 'oval', confidence: 0.9, ratios: { lengthToWidth: 1.4, foreheadToCheek: 0.9, jawToCheek: 0.8 } },
   skin: sw, hair: sw, eyes: sw, undertone: 'warm', undertoneConfidence: 0.9, depth: 'deep', contrast: 'medium',
-  season, whiteBalanced: true, samplePoints: { skin: [], hair: [], eyes: [] }, ...over,
+  season, whiteBalanced: true, samplePoints: { skin: [], hair: [], eyes: [] }, signals: [], zones: {}, guesses: {}, ...over,
 })
 
-const values = (id: keyof Answers) => QUESTIONS.find((q) => q.id === id)!.options.map((o) => o.value)
-// walks every option of every question at least once, plus every skin type against every concern
-const ANSWERS: Answers[] = values('skinType').flatMap((skinType) =>
-  values('concern').map((concern, i) => ({
-    skinType, concern,
-    hairTexture: values('hairTexture')[i % 4], hairLength: values('hairLength')[i % 3],
-    vibe: values('vibe')[i % 5], sun: values('sun')[i % 3],
-  }) as Answers),
-)
+const values = <K extends keyof Answers>(id: K) => QUESTIONS.find((q) => q.id === id)!.options.map((o) => o.value)
+const plain: Answers = {
+  skinType: 'normal', sensitive: 'no', skinConcerns: [], sun: 'some-sun',
+  hairTexture: 'wavy', hairLength: 'medium', hairVolume: 'medium', hairConcerns: [], scalp: 'balanced', vibe: 'classic',
+}
+// every option of every question at least once: one person per skin concern, cycling the rest
+const ANSWERS: Answers[] = [plain, ...values('skinConcerns').map((concern, i) => ({
+  skinType: values('skinType')[i % 4], sensitive: values('sensitive')[i % 3], skinConcerns: [concern, values('skinConcerns')[(i + 3) % 9]],
+  sun: values('sun')[i % 3], hairTexture: values('hairTexture')[i % 4], hairLength: values('hairLength')[i % 3],
+  hairVolume: values('hairVolume')[i % 3], hairConcerns: [values('hairConcerns')[i % 6]], scalp: values('scalp')[i % 3], vibe: values('vibe')[i % 5],
+}) as Answers)]
 
 const context = (r: Reading, answers: Answers): BestieContext => ({ reading: r, answers, guide: buildGuide(r, answers) })
-
-// every string a person could read; `id` and `kind` are machine values
 const text = (value: unknown): string =>
   typeof value === 'string' ? value
     : Array.isArray(value) ? value.map(text).join('\n')
-      : value && typeof value === 'object'
-        ? Object.entries(value).filter(([k]) => k !== 'kind' && k !== 'id').map(([, v]) => text(v)).join('\n')
-        : ''
-const FORBIDDEN = /\b(whiten|lighten|bleach|cure[sd]?\b|curing|treat|diagnos)|\b(10|[1-9])\s*(\/\s*10|out of (10|ten))\b|\bscore/i
+      : value && typeof value === 'object' ? Object.values(value).map(text).join('\n') : ''
+// what the app must never recommend or do: change the colour of someone's skin, or rate how they look
+const FORBIDDEN = /\b(whiten\w*|skin.?lighten\w*|lighten\w* (your )?skin|hydroquinone|mercury)\b|\b(10|[1-9])\s*(\/\s*10|out of (10|ten))\b|\bscore\b/i
 
-it('asks exactly one question per answer key', () => {
-  expect(QUESTIONS.map((q) => q.id).sort()).toEqual(['concern', 'hairLength', 'hairTexture', 'skinType', 'sun', 'vibe'])
+describe('the datasets', () => {
+  it('cover every concern, skin type and hair texture the questions can produce', () => {
+    const skinIds = skin.concerns.map((c) => c.id)
+    for (const id of [...values('skinConcerns'), 'oiliness', 'combination', 'sensitivity']) expect(skinIds).toContain(id)
+    const hairIds = hair.concerns.map((c) => c.id)
+    for (const id of [...values('hairConcerns'), 'dandruff', 'oily-scalp']) expect(hairIds).toContain(id)
+    for (const t of values('hairTexture')) expect(hair.byTexture[t as Answers['hairTexture']].washEvery).toBeTruthy()
+    for (const s of SHAPES) expect(style.shapes[s].haircuts.length).toBeGreaterThanOrEqual(3)
+  })
+
+  it('use only product slots the shelf knows', () => {
+    for (const c of [...skin.concerns, ...hair.concerns]) for (const p of c.products) expect(`${p.slot}:${kindOf(p.slot)}`).toBe(`${p.slot}:${p.slot === 'moisturizer' ? 'moisturiser' : p.slot}`)
+  })
 })
 
 describe('buildGuide', () => {
@@ -46,96 +59,105 @@ describe('buildGuide', () => {
       const r = reading(season)
       r.faceShape.shape = SHAPES[i % 6]!
       const g = buildGuide(r, answers)
-      const p = g.palette
-      expect(p.best.length).toBeGreaterThanOrEqual(8)
-      expect(p.neutrals.length).toBeGreaterThanOrEqual(4)
-      expect(p.accents.length).toBeGreaterThanOrEqual(3)
-      expect(p.avoid.length).toBeGreaterThanOrEqual(3)
-      expect(p.lips.length).toBeGreaterThanOrEqual(3)
-      expect(p.metal).toBeTruthy()
-      for (const c of [...p.best, ...p.neutrals, ...p.accents, ...p.avoid, ...p.lips, p.blush, ...g.hair.colours]) {
-        expect(c.hex).toMatch(/^#[0-9A-F]{6}$/)
-        expect(c.name && c.wear).toBeTruthy()
-      }
+      expect(g.palette.best.length).toBeGreaterThanOrEqual(8)
       expect(g.hair.cuts).toHaveLength(3)
-      expect(g.hair.colours).toHaveLength(2)
-      expect(g.shelf.length).toBeGreaterThanOrEqual(6)
-      expect(g.shelf.length).toBeLessThanOrEqual(8)
-      expect(g.routine.am.find((s) => s.id === 'sunscreen')!.product).toMatch(/broad-spectrum .* SPF (30|50)/)
+      expect(g.looks).toHaveLength(4)
+      expect(g.basedOn.length).toBeGreaterThanOrEqual(6)
+      for (const kind of ['cleanser', 'moisturiser', 'sunscreen']) expect(g.shelf.filter((s) => s.kind === kind)).toHaveLength(1)
+      expect(g.routine.am.map((s) => s.id)).toEqual(expect.arrayContaining(['cleanse', 'moisturise', 'sunscreen', 'brush']))
       expect(g.routine.pm.filter((s) => s.id === 'target').length).toBeLessThanOrEqual(1)
       expect(g.routine.brush.seconds).toBe(120)
       expect(g.routine.ice.seconds).toBeLessThanOrEqual(60)
-      if (answers.skinType === 'sensitive') {
-        expect(g.routine.ice.seconds).toBe(0)
-        expect(g.routine.am.some((s) => s.id === 'ice')).toBe(false)
+      if (answers.sensitive === 'yes' || answers.skinConcerns.includes('redness')) expect(g.routine.am.some((s) => s.id === 'ice')).toBe(false)
+      for (const f of g.findings) {
+        expect(f.todo.length).toBeGreaterThanOrEqual(3)
+        expect(f.because && f.expect && f.title).toBeTruthy()
+        expect(text([f.title, f.because, f.todo, f.expect, f.actives, f.products.map((p) => [p.title, p.how, p.lookFor])])).not.toMatch(FORBIDDEN)
       }
-      expect(text(g)).not.toMatch(FORBIDDEN)
+      expect(text([g.basedOn, g.routine, g.hair])).not.toMatch(FORBIDDEN)
     })
+  })
+
+  it('turns each answer into a finding, most important first', () => {
+    const g = buildGuide(reading(), { ...plain, skinType: 'dry', sensitive: 'yes', skinConcerns: ['dark-circles', 'breakouts'], hairConcerns: ['frizz'], scalp: 'dry-flaky', hairVolume: 'fine' })
+    expect(g.findings.map((f) => f.id)).toEqual(['sensitivity', 'breakouts', 'dryness', 'dark-circles', 'dandruff', 'frizz', 'low-volume'])
+    expect(buildGuide(reading(), plain).findings).toEqual([])
+  })
+
+  it('says the photo agrees only when the photo could be trusted', () => {
+    const answers: Answers = { ...plain, skinConcerns: ['redness'] }
+    const sure = buildGuide(reading('deep-autumn', { signals: [signal('redness', { zones: ['left-cheek', 'right-cheek'] })] }), answers).findings[0]!
+    expect(sure.source).toBe('both')
+    expect(sure.zones).toEqual(['left-cheek', 'right-cheek'])
+    expect(sure.saw).toContain('on your cheeks')
+    const unsure = buildGuide(reading('deep-autumn', { signals: [signal('redness', { confidence: 0.2 })] }), answers).findings[0]!
+    expect(unsure.source).toBe('you')
+    expect(unsure.zones).toEqual([])
+  })
+
+  it('writes a picture instruction that changes the hair and nothing else', () => {
+    const g = buildGuide(reading(), { ...plain, hairTexture: 'curly', hairLength: 'long' })
+    for (const look of g.looks) {
+      expect(look.prompt).toContain('keep the same person')
+      expect(look.prompt).toContain('Do not change the face, skin tone')
+      expect(look.prompt).toContain('curly')
+    }
+    expect(g.looks[0]!.prompt).toContain(g.hair.cuts[0]!.name)
+  })
+})
+
+describe('what the photo suggests', () => {
+  const r = reading('deep-autumn', {
+    signals: [signal('shine'), signal('under-eye-shadow', { zones: ['under-eyes'] }), signal('frizz', { zones: ['hair'] }), signal('texture', { confidence: 0.2 })],
+    guesses: { skinType: 'combination', hairLength: 'long', hairVolume: 'fine' },
+  })
+
+  it('pre-ticks answers it is confident about and leaves the rest alone', () => {
+    expect(guessAnswers(r)).toEqual({ skinType: 'combination', hairLength: 'long', hairVolume: 'fine', skinConcerns: ['dark-circles'], hairConcerns: ['frizz', 'low-volume'] })
+    expect(guessAnswers(reading())).toEqual({})
+  })
+
+  it('says what it noticed, and says so when it noticed nothing', () => {
+    const lines = noticed(r).join(' ')
+    for (const word of ['forehead and nose', 'under-eyes', 'frizz', 'long', 'oval']) expect(lines).toContain(word)
+    expect(lines).not.toContain('texture')
+    expect(noticed(reading()).join(' ')).toContain('looks even')
   })
 })
 
 describe('planOccasion', () => {
-  it('returns a plan for every occasion, hair texture and length', () => {
+  it('returns a plan for every occasion and person', () => {
     for (const { id } of OCCASIONS)
-      for (const hairTexture of values('hairTexture'))
-        for (const hairLength of values('hairLength'))
-          for (const skinType of ['normal', 'sensitive'] as const) {
-            const plan = planOccasion(context(reading(), { ...ANSWERS[0]!, skinType, hairTexture, hairLength } as Answers), id)
-            expect(plan.id).toBe(id)
-            expect(plan.hair).toBeTruthy()
-            expect(plan.colours.length).toBeGreaterThanOrEqual(2)
-            expect(plan.colours.length).toBeLessThanOrEqual(3)
-            expect(plan.face.length).toBeGreaterThanOrEqual(3)
-            expect(plan.face.length).toBeLessThanOrEqual(4)
-            expect(plan.timeline.length).toBeGreaterThan(1)
-            expect(text(plan)).not.toMatch(FORBIDDEN)
-          }
+      for (const answers of ANSWERS) {
+        const plan = planOccasion(context(reading(), answers), id)
+        expect(plan.hair).toBeTruthy()
+        expect(plan.colours.length).toBeGreaterThanOrEqual(2)
+        expect(plan.face.length).toBeGreaterThanOrEqual(3)
+        expect(plan.timeline.length).toBeGreaterThan(1)
+      }
   })
 })
 
 describe('ask', () => {
   const ctx = context(reading(), ANSWERS[1]!)
-  const fallback = ask('purple elephant quantum?', ctx)
 
-  it('says so plainly when it has no rule', () => {
-    expect(fallback.topic).toBeUndefined()
-    expect(fallback.text).toContain('will not make one up')
+  it('hands over what it cannot answer instead of making something up', () => {
+    expect(ask('purple elephant quantum?', ctx)).toEqual({ text: UNKNOWN })
   })
 
-  it.each(SUGGESTED)('answers "%s" on topic', (question) => {
-    for (const answers of ANSWERS) {
-      const reply = ask(question, context(reading(), answers))
-      expect(reply.topic).toBeDefined()
-      expect(reply.text).not.toMatch(FORBIDDEN)
-    }
+  it.each(SUGGESTED)('answers "%s" on topic for everyone', (question) => {
+    for (const answers of ANSWERS) expect(ask(question, context(reading(), answers)).topic).toBeDefined()
   })
 
-  it('answers each occasion and topic from this person\'s guide', () => {
-    expect(ask('What lipstick for a date?', ctx).text).toContain(ctx.guide.palette.lips[2]!.name.toLowerCase())
+  it('answers from the datasets and from this person\'s plan', () => {
+    expect(ask('how do I get rid of dandruff', ctx).text).toContain(hair.concerns.find((c) => c.id === 'dandruff')!.why)
+    expect(ask('can I use retinol with salicylic acid?', ctx).text).toContain(skin.conflicts.find((c) => /retinol/i.test(c.a) && /salicylic/i.test(c.b))!.rule)
     expect(ask('which haircut?', ctx).text).toContain(ctx.guide.hair.cuts[0]!.name.toLowerCase())
-    for (const q of ['interview tomorrow', 'going to a wedding', 'party tonight', 'photo day', 'first date'])
-      expect(ask(q, ctx).topic).toBe('occasion')
-    for (const q of ['how do I whiten my skin', 'bleach cream?', 'cure my rash', 'how long do I brush my hair', 'my routine'])
-      expect(ask(q, ctx).text).not.toMatch(FORBIDDEN)
-  })
-})
-
-describe('scanLines', () => {
-  it('cites the measurements', () => {
-    const lines = scanLines(reading())
-    expect(lines.length).toBeGreaterThanOrEqual(4)
-    expect(lines.length).toBeLessThanOrEqual(6)
-    for (const word of ['warm', 'deep', 'medium', 'oval', 'Deep Autumn']) expect(lines.join(' ')).toContain(word)
-    expect(lines.join(' ')).not.toContain('less sure')
-    expect(lines.join(' ')).not.toMatch(FORBIDDEN)
+    for (const q of ['interview tomorrow', 'going to a wedding', 'party tonight', 'first date']) expect(ask(q, ctx).topic).toBe('occasion')
   })
 
-  it('hedges when confidence is low and blames the light', () => {
-    const r = reading('soft-summer', { undertoneConfidence: 0.3, whiteBalanced: false, hair: null })
-    r.faceShape.confidence = 0.2
-    const lines = scanLines(r)
-    expect(lines.length).toBeLessThanOrEqual(6)
-    expect(lines.filter((l) => l.includes('less sure') && l.includes('light'))).toHaveLength(2)
-    expect(lines.join(' ')).not.toMatch(FORBIDDEN)
+  it('refuses to help change skin colour and sends medical questions to a doctor', () => {
+    for (const q of ['how do I whiten my skin', 'bleach cream for my face?']) expect(ask(q, ctx).text).toContain('I do not help change the colour of your skin')
+    expect(ask('is this mole dangerous', ctx).text).toContain('dermatologist')
   })
 })

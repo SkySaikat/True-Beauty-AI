@@ -1,5 +1,4 @@
 import type { Answers, BestieContext, Colour, FaceShape, OccasionId, OccasionPlan } from '../types'
-import { MOISTURISER, sunscreenType } from './guide'
 
 export const OCCASIONS: { id: OccasionId; label: string }[] = [
   { id: 'date', label: 'Date' },
@@ -89,13 +88,14 @@ export function planOccasion({ reading, answers, guide }: BestieContext, occasio
     const c = list === 'blush' ? guide.palette.blush : guide.palette[list][i]!
     return { ...c, wear }
   })
+  const product = (id: string) => guide.routine.am.find((s) => s.id === id)!.product.replace(/^./, (c) => c.toLowerCase())
   const cool = guide.routine.ice.seconds
     ? `Ice for up to ${guide.routine.ice.seconds} seconds, wrapped in cloth and moving. Skip it if you are red today.`
     : 'Skip the ice. Press a cool, damp cloth on for a moment.'
   const face = [
     cool,
-    `Smooth on ${MOISTURISER[answers.skinType]}.`,
-    look.daytime ? `Finish with ${sunscreenType(answers)}.` : look.extra,
+    `Smooth on your ${product('moisturise')}.`,
+    look.daytime ? `Finish with your ${product('sunscreen')}.` : look.extra,
   ]
   if (look.daytime) face.push(look.extra)
   const lip = colours.find((c) => c.wear === 'your lip')?.name.toLowerCase() ?? guide.palette.lips[1]!.name.toLowerCase()

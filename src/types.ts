@@ -13,6 +13,22 @@ export type SeasonId =
   | 'soft-autumn' | 'warm-autumn' | 'deep-autumn'
   | 'deep-winter' | 'cool-winter' | 'clear-winter'
 
+export type ZoneId = 'forehead' | 'nose' | 'left-cheek' | 'right-cheek' | 'chin' | 'under-eyes' | 'hair'
+/** A rectangle in the photo, normalised 0..1. Coarse on purpose: it marks an area, it does not describe a face. */
+export type Box = { x: number; y: number; w: number; h: number }
+
+/** Something visible in the photo that points at a skin or hair need. The photo suggests; the person confirms. */
+export type SignalId =
+  | 'shine' | 'redness' | 'under-eye-shadow' | 'texture' | 'spots' | 'uneven-tone' // skin
+  | 'frizz' | 'greys' // hair
+export type Signal = {
+  id: SignalId
+  level: 'none' | 'some' | 'clear'
+  confidence: number // 0..1: how far the light and sharpness of this photo let it be trusted
+  zones: ZoneId[] // where it showed
+  value: number // the raw measure, for tuning
+}
+
 /** What was measured from one photo. Holds no landmarks: face geometry is never stored. */
 export type Reading = {
   faceShape: {
@@ -31,6 +47,10 @@ export type Reading = {
   whiteBalanced: boolean
   /** Where pixels were read, normalised 0..1 in the photo. Used to show the scan. */
   samplePoints: { skin: Pt[]; hair: Pt[]; eyes: Pt[] }
+  signals: Signal[]
+  zones: Partial<Record<ZoneId, Box>>
+  /** Answers the photo suggests, offered as a first choice the person can change. Only confident guesses appear. */
+  guesses: Partial<Pick<Answers, 'skinType' | 'hairLength' | 'hairTexture' | 'hairVolume'>>
 }
 
 export type AnalysisResult =
@@ -43,18 +63,29 @@ export type LiveHint = 'come-closer' | 'move-back' | 'centre' | 'more-light' | '
 /** One camera frame. hint is null when the face is well placed. */
 export type LiveFrame = { mesh: Pt[]; hint: LiveHint | null }
 
+export type SkinConcernId =
+  | 'breakouts' | 'blackheads-pores' | 'dullness' | 'dryness' | 'redness'
+  | 'dark-spots' | 'dark-circles' | 'texture' | 'fine-lines'
+export type HairConcernId =
+  | 'frizz' | 'breakage' | 'low-volume' | 'thinning' | 'dandruff' | 'oily-scalp' | 'dry-ends' | 'greys'
+
 export type Answers = {
-  skinType: 'oily' | 'dry' | 'combination' | 'normal' | 'sensitive'
-  concern: 'breakouts' | 'dullness' | 'dryness' | 'dark-circles' | 'texture' | 'none'
+  skinType: 'oily' | 'dry' | 'combination' | 'normal'
+  sensitive: 'yes' | 'a-little' | 'no'
+  skinConcerns: SkinConcernId[] // empty means "nothing, just maintain"
+  sun: 'mostly-indoors' | 'some-sun' | 'lots-of-sun'
   hairTexture: 'straight' | 'wavy' | 'curly' | 'coily'
   hairLength: 'short' | 'medium' | 'long'
+  hairVolume: 'fine' | 'medium' | 'thick'
+  hairConcerns: HairConcernId[]
+  scalp: 'oily' | 'dry-flaky' | 'balanced'
   vibe: 'professional' | 'trendy' | 'classic' | 'bold' | 'soft'
-  sun: 'mostly-indoors' | 'some-sun' | 'lots-of-sun'
 }
 
 export type Question = {
   id: keyof Answers
   ask: string // in the bestie's voice
+  multi?: boolean // several options can be chosen; the answer is an array
   options: { value: string; label: string }[]
 }
 
@@ -62,11 +93,46 @@ export type Colour = { name: string; hex: string; wear: string }
 export type Step = { id: string; title: string; product: string; why: string; seconds?: number }
 export type ShelfItem = {
   id: string
-  kind: 'cleanser' | 'moisturiser' | 'sunscreen' | 'treatment' | 'lip' | 'hair' | 'tool'
+  kind:
+    | 'cleanser' | 'moisturiser' | 'sunscreen' | 'serum' | 'exfoliant' | 'eye' | 'mask' | 'lip'
+    | 'shampoo' | 'conditioner' | 'scalp' | 'styling' | 'tool'
   title: string // a product TYPE, never a brand
   lookFor: string[]
   skip: string[]
   why: string
+  how?: string // how and how often to use it
+}
+
+/** One thing the bestie noticed or was told, with what to do about it. The heart of the plan. */
+export type Finding = {
+  id: string
+  area: 'skin' | 'hair'
+  title: string // "Your T-zone is shiny"
+  saw: string // what in the photo or the answers led here
+  source: 'photo' | 'you' | 'both'
+  because: string // why it happens, one or two plain sentences
+  todo: string[] // what to do, most important first
+  avoid: string[]
+  actives: { name: string; does: string; how: string }[] // ingredients to look for, with strength and how often
+  products: ShelfItem[]
+  zones: ZoneId[]
+  expect: string // what changes and how soon
+  seeAPro?: string // when this is a job for a dermatologist
+}
+
+/** Style advice that names its reason: "Because your face is oval, ..." */
+export type BasedOn = {
+  topic: 'haircut' | 'glasses' | 'neckline' | 'jewellery' | 'brows' | 'facial-hair' | 'makeup' | 'colour'
+  because: string
+  advice: string
+}
+
+/** A look that can be rendered on the person's own photo by an image model. */
+export type Look = {
+  id: string
+  name: string
+  why: string // cites face shape, texture, length and volume
+  prompt: string // the full instruction for the image model, built from everything known
 }
 
 export type Guide = {
@@ -82,10 +148,21 @@ export type Guide = {
     lips: Colour[]
     blush: Colour
   }
-  hair: { cuts: { name: string; why: string }[]; skip: string; colours: Colour[]; tip: string }
+  hair: {
+    cuts: { name: string; why: string }[]
+    skip: string
+    colours: Colour[]
+    tip: string
+    care: { washEvery: string; detangle: string; dry: string; use: string[]; avoid: string[] }
+  }
+  oneAtATime: string // how to bring in new products safely
+  findings: Finding[] // most important first
+  basedOn: BasedOn[]
+  looks: Look[]
   routine: {
     am: Step[]
     pm: Step[]
+    weekly: Step[]
     ice: { seconds: number; how: string; skipIf: string }
     brush: { seconds: number; how: string }
   }

@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadFaceModel, analyzePhoto } from '../analysis'
-import { QUESTIONS, scanLines } from '../advice'
+import { noticed, QUESTIONS } from '../advice'
 import { fileToCanvas } from '../lib/photo'
 import type { AnalysisResult, Answers, Pt, Reading } from '../types'
-import { Say, Sq } from '../ui/bits'
+import { Say } from '../ui/bits'
 import type { LiveHandle, LiveState } from '../ui/Stage'
 
 export function Welcome({ line, onStart }: { line: string; onStart: () => void }) {
   return (
     <div className="col stack" style={{ gap: 22 }}>
-      <h1 className="display t-hero">One selfie. The whole plan.</h1>
+      <h1 className="display t-hero">One selfie. I’ll tell you what your skin and hair need.</h1>
       <p className="lede">
-        Your colours, your haircut, your skin routine, and what to do before tonight. Read from your own face, on your
-        own phone. Free.
+        What I notice, why it happens, what to do about it, and what to buy. Then the cut and colours that suit your
+        face. Free.
       </p>
       <p className="say swap" key={line} aria-hidden="true">
         “{line}”
@@ -58,8 +58,9 @@ export function Consent({ onCamera, onPhoto }: { onCamera: () => void; onPhoto: 
     <div className="col stack" style={{ gap: 20 }}>
       <h1 className="display t-xl">Before I look.</h1>
       <ul className="stack lede" style={{ gap: 10 }}>
-        <li>Your photo stays on this device. It is never uploaded.</li>
-        <li>I read colour and shape. I don’t identify you, and I don’t keep face measurements.</li>
+        <li>I read your photo on this device. It isn’t uploaded.</li>
+        <li>If you ask me to draw a new haircut on you, that one photo goes to an image model. I ask first, every time.</li>
+        <li>I don’t identify you, and I don’t keep face measurements.</li>
         <li>You can delete everything with one tap.</li>
       </ul>
       <label className="check">
@@ -165,23 +166,10 @@ export function Scan({ source, reading, onRead, onRetry, onNext }: { source: HTM
     )
   }
 
-  const lines = scanLines(reading)
-  const measured = [
-    { name: 'Skin', hex: reading.skin.hex },
-    { name: 'Eyes', hex: reading.eyes.hex },
-    ...(reading.hair ? [{ name: 'Hair', hex: reading.hair.hex }] : []),
-  ]
+  const lines = noticed(reading)
   return (
     <div className="col stack" style={{ gap: 20 }}>
-      <h1 className="display t-xl">Here’s what I see.</h1>
-      <div className="row" style={{ gap: 12, maxWidth: 360 }}>
-        {measured.map((m) => (
-          <div className="tile" key={m.name}>
-            <Sq colour={{ name: `${m.name} ${m.hex}`, hex: m.hex, wear: '' }} />
-            <span className="label">{m.name}</span>
-          </div>
-        ))}
-      </div>
+      <h1 className="display t-xl">Here’s what I notice.</h1>
       <div className="stack">
         {lines.slice(0, said).map((line, i) => (
           <Say key={line} text={line} onDone={i === said - 1 ? () => setTimeout(() => setSaid((n) => Math.max(n, i + 2)), 350) : undefined} />
@@ -190,7 +178,7 @@ export function Scan({ source, reading, onRead, onRetry, onNext }: { source: HTM
       {said > lines.length && (
         <div className="swap">
           <button type="button" className="btn" onClick={onNext}>
-            Build my plan
+            Next
           </button>
         </div>
       )}
@@ -198,17 +186,26 @@ export function Scan({ source, reading, onRead, onRetry, onNext }: { source: HTM
   )
 }
 
-export function Questions({ onDone }: { onDone: (answers: Answers) => void }) {
-  const [answers, setAnswers] = useState<Record<string, string>>({})
+type Draft = Partial<Record<keyof Answers, string | string[]>>
+
+/** The questions, with the photo's guesses already chosen. Every guess can be changed. */
+export function Questions({ guess, onDone }: { guess: Partial<Answers>; onDone: (answers: Answers) => void }) {
+  const [answers, setAnswers] = useState<Draft>(guess)
   const [index, setIndex] = useState(0)
   const question = QUESTIONS[index]!
+  const value = answers[question.id]
+  const chosen = Array.isArray(value) ? value : []
+  const guessed = guess[question.id] !== undefined
 
-  const pick = (value: string) => {
-    const next = { ...answers, [question.id]: value }
-    setAnswers(next)
-    // QUESTIONS has one entry per key of Answers, so the last answer completes the object
-    if (index === QUESTIONS.length - 1) onDone(next as Answers)
-    else setIndex(index + 1)
+  // QUESTIONS has one entry per key of Answers, so the last answer completes the object
+  const next = (all: Draft) => (index === QUESTIONS.length - 1 ? onDone(all as Answers) : setIndex(index + 1))
+  const pick = (option: string) => {
+    if (!question.multi) {
+      const all = { ...answers, [question.id]: option }
+      setAnswers(all)
+      return next(all)
+    }
+    setAnswers({ ...answers, [question.id]: chosen.includes(option) ? chosen.filter((v) => v !== option) : [...chosen, option] })
   }
 
   return (
@@ -219,20 +216,36 @@ export function Questions({ onDone }: { onDone: (answers: Answers) => void }) {
       <h1 className="display t-l swap" key={question.id}>
         {question.ask}
       </h1>
+      {guessed && (
+        <p className="say">
+          {question.multi ? 'I ticked what I noticed in your photo. Change anything I got wrong.' : 'My guess from your photo is marked. Tap it if I’m right, or pick another.'}
+        </p>
+      )}
       <div className="chips">
         {question.options.map((option) => (
-          <button type="button" className="chip" key={option.value} aria-pressed={answers[question.id] === option.value} onClick={() => pick(option.value)}>
+          <button
+            type="button"
+            className="chip"
+            key={option.value}
+            aria-pressed={question.multi ? chosen.includes(option.value) : value === option.value}
+            onClick={() => pick(option.value)}
+          >
             {option.label}
           </button>
         ))}
       </div>
-      {index > 0 && (
-        <div>
+      <div className="chips" style={{ alignItems: 'center', gap: 20 }}>
+        {question.multi && (
+          <button type="button" className="btn" onClick={() => next({ ...answers, [question.id]: chosen })}>
+            {chosen.length ? 'Next' : 'None of these'}
+          </button>
+        )}
+        {index > 0 && (
           <button type="button" className="link" onClick={() => setIndex(index - 1)}>
             Back
           </button>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   )
 }

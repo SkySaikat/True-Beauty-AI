@@ -1,0 +1,638 @@
+{
+  "version": 1,
+  "shapes": {
+    "oval": {
+      "oneLine": "Your face is longer than it is wide, with a soft curve at the jaw and a forehead a little wider than the chin. Most styles suit you.",
+      "goal": "Keep the balance you already have, and add a little structure or texture where you want more definition.",
+      "haircuts": [
+        {
+          "id": "long-center-part-waves",
+          "name": "Long center-part waves",
+          "why": "A center part keeps the balance of an oval face while soft waves add movement.",
+          "lengths": ["long"],
+          "textures": ["wavy", "curly"],
+          "describe": "Long hair parted down the center with soft waves that start at the cheekbones and fall past the shoulders, with no fringe."
+        },
+        {
+          "id": "soft-long-layers",
+          "name": "Soft long layers",
+          "why": "Layers from the cheekbones down add shape without changing the balance of the face.",
+          "lengths": ["long"],
+          "textures": ["straight", "wavy"],
+          "describe": "Long hair with sweeping layers that begin around the cheekbones and taper into the ends, parted to the side or in the middle, with optional curtain bangs."
+        },
+        {
+          "id": "shoulder-length-waves",
+          "name": "Shoulder-length waves",
+          "why": "A mid-length cut that ends at the shoulder frames the face without adding length.",
+          "lengths": ["medium"],
+          "textures": ["wavy", "curly"],
+          "describe": "Hair ending at the shoulder with a center part and loose waves, with a few face-framing pieces at the front."
+        },
+        {
+          "id": "angled-lob",
+          "name": "Angled lob",
+          "why": "A lob with weight at the ends suits oval proportions and keeps curls from puffing out.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Collarbone-length hair cut on an angle, longer at the front, with the ends falling just below the jaw and a side or center part."
+        },
+        {
+          "id": "chin-length-french-bob",
+          "name": "Chin-length French bob",
+          "why": "A bob with curled-in ends frames the jaw and works with the balanced proportions of an oval face.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Chin-length hair with a blunt line at the front and ends that curl inward toward the face, with no fringe or a soft side fringe."
+        },
+        {
+          "id": "side-swept-pixie",
+          "name": "Side-swept pixie",
+          "why": "Length on top in a short cut suits the even proportions of an oval face.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy"],
+          "describe": "Short sides and back with more length on top, swept to one side, and a few soft pieces on the forehead."
+        },
+        {
+          "id": "curly-pixie",
+          "name": "Curly pixie",
+          "why": "Short curls show off the shape of the face and suit curly hair.",
+          "lengths": ["short"],
+          "textures": ["curly", "coily"],
+          "describe": "Sides and back closely cropped, with a longer, curved swoop of curls on top and a short fringe that sits above the brows."
+        },
+        {
+          "id": "bixie",
+          "name": "Bixie",
+          "why": "A mix of pixie and bob gives a short cut with a little more shape at the ears.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy"],
+          "describe": "Short back and sides with longer layers on top that reach the jaw, a side part, and wispy bangs."
+        },
+        {
+          "id": "long-coily-layers",
+          "name": "Long coily layers",
+          "why": "Layered coils keep length and volume balanced around an oval face.",
+          "lengths": ["long"],
+          "textures": ["coily", "curly"],
+          "describe": "Long hair in defined coils or curls, with layers cut through the length so the curls sit evenly around the face, with some volume on top and a side part."
+        }
+      ],
+      "avoidCut": "Heavy, blunt one-length cuts with a low fringe that sits on the brow, since they flatten the balance of the face.",
+      "parting": "A center part suits long or medium hair. A deep side part suits short or layered cuts.",
+      "fringe": "Curtain bangs or micro-bangs both work. Keep a forward fringe light so it does not soften the features too much.",
+      "facialHair": "Most beard styles suit an oval face. Choose angular edges, and keep a moustache moderate with sharp edges so it does not shorten the face.",
+      "glasses": {
+        "wear": "Angular frames bring out your features. Bolder frames work if they fit the width of your face.",
+        "skip": "Very round frames, which soften the face too much, and oversized frames that dwarf it."
+      },
+      "necklines": {
+        "wear": "Most collars suit you, including classic spread, button-down, point and club collars. A classic spread or point collar gives a sharp, tailored look under a jacket.",
+        "skip": "Very wide cutaway collars, which can overwhelm the face."
+      },
+      "earrings": "Most earrings suit you. Drop or hoop earrings add a little length, and studs keep a clean look.",
+      "brows": "Keep a natural arch that follows the brow bone. A soft, groomed shape suits you best.",
+      "makeup": "Place blush on the apples of the cheeks and blend up toward the temples. Add a light highlight on the cheekbones and keep the contour soft.",
+      "hats": "Most hats suit you. A brim that sits close to the head keeps the proportions balanced."
+    },
+    "round": {
+      "oneLine": "Your face is about as wide as it is long, with soft cheeks and a rounded jaw. It is a warm, friendly shape that suits many cuts.",
+      "goal": "Add height and angles, and keep the sides from adding width, so the face looks longer and more defined.",
+      "haircuts": [
+        {
+          "id": "long-lob-layers",
+          "name": "Long lob with layers",
+          "why": "Length below the chin and layers through the ends draw the eye down and add length.",
+          "lengths": ["medium", "long"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Hair cut at least three inches below the chin and reaching toward the collarbone, with layers that start at the jawline and a deep side part."
+        },
+        {
+          "id": "shaggy-long-layers",
+          "name": "Shaggy long layers",
+          "why": "Face-framing layers around the cheekbones slim the look of the face.",
+          "lengths": ["long"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Long hair with soft layers, including pieces that start at the cheekbones, and a side part rather than a center part."
+        },
+        {
+          "id": "layered-lob-below-jaw",
+          "name": "Layered lob below the jaw",
+          "why": "A medium length that ends just below the jawline keeps the cheeks from looking wider.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Hair ending just below the jawline with layers through the mid-lengths and ends, and a sharp side-swept fringe."
+        },
+        {
+          "id": "side-swept-blunt-bob",
+          "name": "Blunt bob with side-swept bangs",
+          "why": "A sharp bob ending just below the chin adds the angles a round face can use.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Blunt bob ending just below the chin with a deep side part and side-swept bangs that reach at least halfway down the nose, with wispy ends."
+        },
+        {
+          "id": "pixie-height-on-top",
+          "name": "Pixie with height on top",
+          "why": "Lift on top makes the face look taller while the sides stay slim.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Tight at the sides and back, with more length and height on top, face-framing pieces, a side part and a soft fringe."
+        },
+        {
+          "id": "temple-undercut",
+          "name": "Undercut with short temples",
+          "why": "Short temples reduce the apparent width of the face while the top stays full.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy", "curly", "coily"],
+          "describe": "One or both temples cut very short or shaved, with the sides tapered and a longer top swept to one side. Works for any gender."
+        },
+        {
+          "id": "big-loose-curls",
+          "name": "Big loose curls",
+          "why": "Open, loose curls add height and movement without adding width.",
+          "lengths": ["medium", "long"],
+          "textures": ["curly", "coily"],
+          "describe": "Hair at collarbone length in big, loose curls, with volume at the crown and the sides kept close to the head."
+        },
+        {
+          "id": "medium-curtain-layers",
+          "name": "Medium curtain-fringe cut",
+          "why": "Soft side-swept bangs and layers add angles to a round face.",
+          "lengths": ["medium"],
+          "textures": ["wavy", "straight"],
+          "describe": "Collarbone-length hair with a deep side part, soft curtain bangs and layers that start at the cheekbones."
+        },
+        {
+          "id": "short-crop-height-on-top",
+          "name": "Short crop with height on top",
+          "why": "A short cut with height on top lengthens the face.",
+          "lengths": ["short"],
+          "textures": ["coily", "curly"],
+          "describe": "Short sides with a tapered neckline and a longer, lifted top with soft texture, with the coils kept close at the sides."
+        }
+      ],
+      "avoidCut": "Hair longer than the collarbone, or a flat, tight cut with extra volume at the sides, since both make the face look wider.",
+      "parting": "A deep side part. Avoid a center part.",
+      "fringe": "Side-swept or asymmetrical bangs kept fairly sharp. Avoid a full fringe that lies flat across the forehead.",
+      "facialHair": "A full beard with angular edges, or a boxed beard with hard lines, adds jaw structure. Keep a moustache thin and within the corners of the mouth, and avoid bushy styles.",
+      "glasses": {
+        "wear": "Square and rectangular frames, navigator and squarer cat-eye frames, oversized frames with a flat top, and clear frames that soften the look.",
+        "skip": "Especially round frames, small frames and overly rounded cat-eye frames."
+      },
+      "necklines": {
+        "wear": "Collars with a narrower spread and closer points, such as point or narrow-spread collars, which add length. Jackets with a structured shoulder also help. Sources disagree on collars for round faces, so try a few.",
+        "skip": "Very rounded collars, which echo the shape of the face."
+      },
+      "earrings": "Longer drop earrings or geometric shapes add length and angles. Avoid very round studs that echo the cheeks.",
+      "brows": "Keep brows with a defined angle rather than a flat or rounded line, and avoid placing them very low.",
+      "makeup": "Place blush higher, on the orbital bone and away from the apples, then blend it out. Contour under the cheekbones, at the temples and along the jawline. Use a matte or semi-matte formula.",
+      "hats": "A hat with some height on top and a shaped brim adds length to the face."
+    },
+    "square": {
+      "oneLine": "Your jaw and forehead are about as wide as your cheekbones, with strong, clear angles. That is a strong look that suits softness and texture around the jaw.",
+      "goal": "Soften the angles at the jaw and forehead with layers and movement, and keep the cheekbones as the focus.",
+      "haircuts": [
+        {
+          "id": "layered-bob",
+          "name": "Layered bob",
+          "why": "Layers around the cheekbones soften the angles of the jaw.",
+          "lengths": ["short", "medium"],
+          "textures": ["wavy", "curly"],
+          "describe": "Chin-to-shoulder bob with soft layers that start around the cheekbones and curl at the ends, with a side part."
+        },
+        {
+          "id": "bouncy-long-layers",
+          "name": "Bouncy long layers",
+          "why": "Layers that start at the chin break up the line of the jaw.",
+          "lengths": ["long"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Long hair with the first layer starting at the chin and cascading layers below, ends blow-dried with an inward curl and a deep side part."
+        },
+        {
+          "id": "textured-lob",
+          "name": "Textured lob",
+          "why": "Texture and layers soften a strong jawline without adding bulk.",
+          "lengths": ["medium"],
+          "textures": ["wavy", "straight"],
+          "describe": "Collarbone-length hair with layers through the ends, loose waves and a side fringe that falls to the cheekbones."
+        },
+        {
+          "id": "angled-bob",
+          "name": "Angled bob",
+          "why": "A longer front edge makes the face look longer and softens the jaw.",
+          "lengths": ["medium"],
+          "textures": ["straight"],
+          "describe": "Bob cut longer at the front and shorter at the back, ending near the jaw, with a deep side part."
+        },
+        {
+          "id": "shaggy-pixie",
+          "name": "Shaggy pixie",
+          "why": "Piecey texture balances a strong jawline in a short cut.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Short, textured cut with piecey layers on top and at the crown, longer on top than at the sides, with a soft fringe. Works for any gender."
+        },
+        {
+          "id": "bixie-side-bangs",
+          "name": "Bixie with side bangs",
+          "why": "Fluid layers soften the angles in a short cut.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy"],
+          "describe": "Short back and sides with fluid layers on top that reach the jaw and long side bangs that sweep across the cheekbone."
+        },
+        {
+          "id": "curly-bob",
+          "name": "Curly bob",
+          "why": "Voluminous curls show off the cheekbones and balance the jaw.",
+          "lengths": ["short", "medium"],
+          "textures": ["curly", "coily"],
+          "describe": "Chin-to-jaw-length curls with volume around the cheekbones, a soft side part and the curls kept full at the sides."
+        },
+        {
+          "id": "long-wolf-cut",
+          "name": "Long wolf cut",
+          "why": "Many layers and texture frame the jawline.",
+          "lengths": ["long"],
+          "textures": ["straight", "wavy"],
+          "describe": "Long hair with many feathered layers that start around the cheekbones and frame the jaw, with a side-swept fringe."
+        },
+        {
+          "id": "short-coily-crop",
+          "name": "Short coily crop",
+          "why": "Soft coils round out the angles of a strong jawline.",
+          "lengths": ["short"],
+          "textures": ["coily"],
+          "describe": "Short coils cut close at the sides and back, with volume on top and soft texture at the front, and no hard line at the hairline. Works for any gender."
+        },
+        {
+          "id": "sleek-jaw-length-bob",
+          "name": "Sleek bob below the jaw",
+          "why": "A bob that dips below the jaw with side bangs lifts the cheekbones.",
+          "lengths": ["medium"],
+          "textures": ["straight"],
+          "describe": "Sleek bob falling just below the jawline, with a deep side part and side-swept bangs grazing the cheekbones."
+        }
+      ],
+      "avoidCut": "Blunt, squared-off cuts with a hard line at the jaw or a squared fringe, since they sharpen the angles.",
+      "parting": "A deep side part balances the face. On long straight hair, a center part also works.",
+      "fringe": "Long, feathery, soft bangs or a side-swept fringe. Avoid squared-off, blunt fringes.",
+      "facialHair": "A fuller beard with volume over the chin softens a strong jaw. Trim the sides and keep the edges soft, and choose a thick, fuller moustache.",
+      "glasses": {
+        "wear": "Aviators, browlines, round frames, wayfarers (slightly trapezoid) and rimless frames, which soften the angles.",
+        "skip": "Overly square frames that are as tall as they are wide, since they can shorten the face."
+      },
+      "necklines": {
+        "wear": "Softer collars such as button-down or classic spread, which balance a strong jaw. Jackets with softer shoulders suit you.",
+        "skip": "Hard, sharply pointed collars, which echo the jaw."
+      },
+      "earrings": "Round or curved earrings soften the angles of the jaw. Avoid sharp geometric shapes.",
+      "brows": "Soft, slightly rounded brows soften a strong forehead line.",
+      "makeup": "Place blush on the apples of the cheeks and blend it toward the ears to soften. Or use a soft natural tone along the jawline like a light contour. Contour the sides of the forehead and jawline.",
+      "hats": "Brimmed hats with a slight curve soften the look. Avoid flat, boxy shapes."
+    },
+    "heart": {
+      "oneLine": "Your forehead and cheekbones are wider than your chin, with a narrower jaw. That balance makes a fuller lower face a great look.",
+      "goal": "Add fullness and volume around the jaw and chin, and keep the top of the face light.",
+      "haircuts": [
+        {
+          "id": "wavy-bob-below-chin",
+          "name": "Wavy bob below the chin",
+          "why": "Volume in the lower half balances the wider top of the face.",
+          "lengths": ["medium"],
+          "textures": ["wavy", "curly"],
+          "describe": "Bob or lob falling below the chin, with waves or curls that add volume through the lower half, and a side part."
+        },
+        {
+          "id": "long-layers-from-cheekbones",
+          "name": "Long layers from the cheekbones",
+          "why": "Layers that stop at the cheekbones and jaw add fullness at the lower face.",
+          "lengths": ["long"],
+          "textures": ["straight", "wavy"],
+          "describe": "Long hair with layers that start at the cheekbones and jawline, the ends left fuller, and a soft side-swept fringe."
+        },
+        {
+          "id": "side-swept-lob",
+          "name": "Side-swept lob",
+          "why": "A lob with soft side bangs softens the forehead without adding width.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Collarbone-length lob with soft side-swept bangs that avoid heavy or blunt lines, and a side part."
+        },
+        {
+          "id": "full-curly-lob",
+          "name": "Full curly lob",
+          "why": "Curls add fullness at the lower part of the face.",
+          "lengths": ["medium"],
+          "textures": ["curly", "coily"],
+          "describe": "Lob with full curls or coils, with volume kept in the lower half and the top kept close to the head."
+        },
+        {
+          "id": "soft-pixie-fuller-sides",
+          "name": "Soft pixie with fuller sides",
+          "why": "A short cut that keeps the sides full balances a wider forehead.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy"],
+          "describe": "Pixie with a short fringe or a side part, with the sides kept fuller rather than tight and light texture on top. Works for any gender."
+        },
+        {
+          "id": "short-crop-full-sides",
+          "name": "Short crop with full sides",
+          "why": "Fuller sides balance a narrow jaw in a short cut.",
+          "lengths": ["short"],
+          "textures": ["coily", "curly"],
+          "describe": "Short, closely shaped cut with a fuller shape at the sides and back and no height on top, so the lower face stays in proportion."
+        },
+        {
+          "id": "long-curtain-bangs",
+          "name": "Long hair with curtain bangs",
+          "why": "Curtain bangs soften a wide forehead while long hair adds fullness below.",
+          "lengths": ["long"],
+          "textures": ["wavy", "curly"],
+          "describe": "Long hair with curved curtain bangs that part in the middle and sweep to the sides, with waves that fall past the shoulders."
+        },
+        {
+          "id": "coily-bob",
+          "name": "Coily bob",
+          "why": "A bob with coils brings volume to the lower face.",
+          "lengths": ["medium"],
+          "textures": ["coily", "curly"],
+          "describe": "Chin-to-jaw-length bob with defined coils that add volume at the bottom, and a soft side part."
+        },
+        {
+          "id": "long-waves-side-part",
+          "name": "Long waves with a side part",
+          "why": "Long waves add weight at the bottom of the face.",
+          "lengths": ["long"],
+          "textures": ["wavy", "curly"],
+          "describe": "Long hair with a side part and waves weighted toward the ends, so the volume sits below the cheekbones."
+        }
+      ],
+      "avoidCut": "A short, tight cut with height on top, which adds weight to the forehead and leaves the jaw looking narrower.",
+      "parting": "A side part, which softens the forehead.",
+      "fringe": "Soft side-swept bangs or a curtain fringe. Avoid heavy or blunt bangs that add width at the top.",
+      "facialHair": "Fuller beard styles such as boxed, chin, circle goatee, full or balbo add bulk to the lower face. Keep a moustache small and trimmed, and a van dyke or pencil moustache adds chin structure.",
+      "glasses": {
+        "wear": "Oval, angular, rectangular and cat-eye frames, plus rimless or semi-rimless frames with a light top edge. Aviators work too.",
+        "skip": "Wide, heavy frames and very round frames, which add weight to the top of the face."
+      },
+      "necklines": {
+        "wear": "Collars with a little more spread that frame the jaw, such as button-down or classic collars, and jackets with a fuller lower cut.",
+        "skip": "Very narrow point collars, which add to the look of a narrow chin."
+      },
+      "earrings": "Drop earrings that hang toward the jaw add weight at the bottom of the face.",
+      "brows": "Soft, rounded brows that follow the natural arch.",
+      "makeup": "Use a little blush low on the cheeks and blend it up toward the temples. Keep the forehead light with less contour, and add a touch of bronzer along the jaw to balance.",
+      "hats": "Brims that are wider at the bottom, or a soft rounded crown, balance a wider forehead."
+    },
+    "oblong": {
+      "oneLine": "Your face is longer than it is wide, with a long line from forehead to chin. Width at the cheeks and sides balances that length.",
+      "goal": "Add width at the cheeks and sides, and keep height on top low, so the face looks shorter and more balanced.",
+      "haircuts": [
+        {
+          "id": "short-below-cheekbones-waves",
+          "name": "Short cut below the cheekbones",
+          "why": "A cut that ends below the cheekbones adds width at the sides.",
+          "lengths": ["short"],
+          "textures": ["wavy", "curly"],
+          "describe": "Hair cut just below the cheekbones and worn in soft waves or curls, with the volume kept at the sides rather than on top."
+        },
+        {
+          "id": "long-waves-from-temples",
+          "name": "Long waves from the temples",
+          "why": "Waves that start at the temples add width to the sides of the face.",
+          "lengths": ["long"],
+          "textures": ["wavy", "curly"],
+          "describe": "Long hair with soft waves or curls that begin at the temples or just below, with a side part and the top kept smooth."
+        },
+        {
+          "id": "shoulder-layers-curtain-bangs",
+          "name": "Shoulder-length layers with curtain bangs",
+          "why": "Curtain bangs add width across the forehead and shorten the look of the face.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Shoulder-length layers with curtain bangs that sweep to the sides, and a side part."
+        },
+        {
+          "id": "side-swept-fullness-at-cheeks",
+          "name": "Side-swept medium cut",
+          "why": "Fullness beside the cheeks adds width without height on top.",
+          "lengths": ["medium"],
+          "textures": ["wavy", "curly"],
+          "describe": "Hair that ends at the shoulder, with fullness kept beside the cheeks and a deep side sweep, and the top kept low."
+        },
+        {
+          "id": "classic-even-crop",
+          "name": "Classic even crop",
+          "why": "A balanced, even cut keeps the top flat so the sides add the width.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy"],
+          "describe": "Short, even scissor cut with the top kept flat and the sides left slightly fuller, with a side part. Works for any gender."
+        },
+        {
+          "id": "short-curly-crop",
+          "name": "Short curly crop",
+          "why": "Curls at the sides add width while the length on top stays low.",
+          "lengths": ["short"],
+          "textures": ["curly", "coily"],
+          "describe": "Short curls or coils with fullness at the sides and a low, rounded top, with the back kept close."
+        },
+        {
+          "id": "shoulder-layers-side-part",
+          "name": "Shoulder-length layers with a side part",
+          "why": "Layers that sit at the sides add width to the face.",
+          "lengths": ["medium", "long"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Shoulder-length to long layers with a side part, and layers that fall at the sides of the face."
+        },
+        {
+          "id": "long-curls-full-sides",
+          "name": "Long curls with full sides",
+          "why": "Full curls at the sides balance the length of the face.",
+          "lengths": ["long"],
+          "textures": ["curly", "coily"],
+          "describe": "Long hair in full curls or coils, with volume kept at the sides and the top kept smooth."
+        }
+      ],
+      "avoidCut": "Chin-length cuts that draw the eye down to the jaw, and extra height or volume on top.",
+      "parting": "A side part, which adds width at the forehead and sides.",
+      "fringe": "Side-swept or curtain bangs, which add width across the forehead.",
+      "facialHair": "A full or circle beard with volume at the sides and a shorter chin squares off the jaw. Voluminous sideburns add width to the cheeks, and large moustaches that extend past the corners of the mouth work well. Avoid a long natural beard.",
+      "glasses": {
+        "wear": "Square frames, cat-eye frames, aviators, bold frames, and oval frames slightly wider than your cheekbones, with enough depth to break up the length.",
+        "skip": "Narrow frames, shallow frames, oversized frames and very round frames."
+      },
+      "necklines": {
+        "wear": "Collars with a wider spread and a fuller knot, which add width at the neck.",
+        "skip": "Long, narrow point collars, which add to the length."
+      },
+      "earrings": "Wider or dangling earrings add width near the face.",
+      "brows": "Straight or softly angled brows keep the forehead from looking longer.",
+      "makeup": "Place blush across the cheekbones and blend it outward toward the ears to add width. Keep contour off the sides of the cheeks.",
+      "hats": "A brim that covers the top of the forehead shortens the face."
+    },
+    "diamond": {
+      "oneLine": "Your cheekbones are the widest point, with a narrower forehead and chin. That gives your face a striking, defined look that softens nicely with volume lower down.",
+      "goal": "Add volume and softness around the jaw and forehead, so the cheekbones are balanced by the rest of the face.",
+      "haircuts": [
+        {
+          "id": "butterfly-cut",
+          "name": "Butterfly cut",
+          "why": "Layers through the middle of the face add volume and soften the cheekbones.",
+          "lengths": ["medium", "long"],
+          "textures": ["straight", "wavy"],
+          "describe": "Shorter at the front with layers and wisps through the midsection, tapering longer at the back, with a soft side part."
+        },
+        {
+          "id": "shag",
+          "name": "Shag",
+          "why": "Textured layers add volume around the lower face and soften the cheekbones.",
+          "lengths": ["medium"],
+          "textures": ["wavy", "curly"],
+          "describe": "Layered shag with wisps around the cheekbones and the jaw, and a side-swept fringe."
+        },
+        {
+          "id": "layered-lob-volume",
+          "name": "Layered lob with volume",
+          "why": "A lob with layers from the chin adds fullness around the jaw.",
+          "lengths": ["medium"],
+          "textures": ["wavy", "curly", "straight"],
+          "describe": "Lob falling around the chin with many layers from the chin down, ends sitting just below the jawline, and a side part."
+        },
+        {
+          "id": "textured-pixie",
+          "name": "Textured pixie",
+          "why": "Height on top and face-framing layers balance broad cheekbones in a short cut.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Short cut with height on top, face-framing layers at the front, short sides and a side part. Works for any gender."
+        },
+        {
+          "id": "fuller-sides-crop",
+          "name": "Short cut with fuller sides",
+          "why": "Fuller sides keep the jaw from looking narrow in a short cut.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy", "coily"],
+          "describe": "Short cut with a classic front hairline, fuller sides, a softer side part and texture rather than sharp lines. Works for any gender."
+        },
+        {
+          "id": "a-line-bob",
+          "name": "A-line bob",
+          "why": "Longer at the front, the angle draws attention to the chin and lengthens the face.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Bob that is longer at the front and shorter at the back, ending near the chin, with a side part."
+        },
+        {
+          "id": "layers-curtain-bangs",
+          "name": "Layers with curtain bangs",
+          "why": "Curtain bangs soften the forehead and blend into the rest of the hair.",
+          "lengths": ["medium", "long"],
+          "textures": ["straight", "wavy"],
+          "describe": "Medium or long layers with soft curtain bangs that part in the middle and sweep to the sides."
+        },
+        {
+          "id": "loose-curls-updo",
+          "name": "Soft curls or a loose updo",
+          "why": "Curls around the jaw add width where the face is narrowest.",
+          "lengths": ["long"],
+          "textures": ["curly", "coily"],
+          "describe": "Soft, loose curls, or a messy bun with a few curls left around the jaw. Better for events than for daily wear."
+        }
+      ],
+      "avoidCut": "Sharp, blunt cuts that stop at the cheekbones, or a flat cut with no volume at the jaw, since both make the narrow areas look narrower.",
+      "parting": "A side part, which softens the forehead.",
+      "fringe": "Curtain bangs or a heavier fringe that covers the forehead. Avoid short, thin bangs that make the forehead look narrower.",
+      "facialHair": "A bushier, softer finish softens the angles. A narrow moustache keeps the cheekbones from looking wider. Avoid hard edges and low cheek lines.",
+      "glasses": {
+        "wear": "Rounder frames that soften angular features, top-heavy trapezoid frames that offset a narrower forehead, and squarer frames with rounded or bevelled corners.",
+        "skip": "Sharp geometric frames, and frames wide enough to exaggerate the narrow forehead."
+      },
+      "necklines": {
+        "wear": "Cutaway collars with a low, wide stance, which add fullness at the neck.",
+        "skip": "Point collars and button-down collars, which can narrow the look of the neck."
+      },
+      "earrings": "Drop earrings or styles that graze the shoulder add fullness around the jaw. Avoid very small studs.",
+      "brows": "Widen the brows slightly and keep a soft, full shape, which balances the cheekbones.",
+      "makeup": "Contour along the temples and chin to narrow those points. Use blush and highlighter across the cheeks and horizontal lines to add width, and keep lips soft and neutral or deep rather than bold.",
+      "hats": "Hats with a soft brim that sits lower on the forehead add softness without making the face look narrower."
+    }
+  },
+  "sources": [
+    {
+      "title": "Facial fit: glasses for round face shape",
+      "publisher": "All About Vision",
+      "url": "https://www.allaboutvision.com/eyewear/eyeglasses/fit/round-face-shape/"
+    },
+    {
+      "title": "Glasses for heart-shaped faces",
+      "publisher": "All About Vision",
+      "url": "https://www.allaboutvision.com/eyeglasses/frames-for-heart-shape-faces/"
+    },
+    {
+      "title": "Glasses for oblong face shape",
+      "publisher": "All About Vision",
+      "url": "https://www.allaboutvision.com/eyewear/eyeglasses/fit/glasses-for-oblong-face-shape/"
+    },
+    {
+      "title": "Round face shape",
+      "publisher": "Bespoke Unit",
+      "url": "https://bespokeunit.com/face-shapes/round/"
+    },
+    {
+      "title": "Heart face shape",
+      "publisher": "Bespoke Unit",
+      "url": "https://bespokeunit.com/face-shapes/heart"
+    },
+    {
+      "title": "Square face shape",
+      "publisher": "Bespoke Unit",
+      "url": "https://bespokeunit.com/face-shapes/square"
+    },
+    {
+      "title": "Oval face shape",
+      "publisher": "Bespoke Unit",
+      "url": "https://bespokeunit.com/face-shapes/oval"
+    },
+    {
+      "title": "Oblong face shape",
+      "publisher": "Bespoke Unit",
+      "url": "https://bespokeunit.com/face-shapes/oblong"
+    },
+    {
+      "title": "Diamond face shape",
+      "publisher": "Bespoke Unit",
+      "url": "https://bespokeunit.com/face-shapes/diamond"
+    },
+    {
+      "title": "The best hairstyle for your face shape",
+      "publisher": "Matrix",
+      "url": "https://www.matrix.com/blog/best-hairstyle-for-your-face-shape"
+    },
+    {
+      "title": "What are the best haircuts and hairstyles for square face shapes?",
+      "publisher": "L'Oreal Paris",
+      "url": "https://www.lorealparisusa.com/beauty-magazine/hair-style/hairstyle-trends/best-hairstyles-for-square-faces"
+    },
+    {
+      "title": "Best haircuts for diamond face shapes",
+      "publisher": "New Beauty",
+      "url": "https://www.newbeauty.com/view/best-haircuts-for-diamond-face-shapes"
+    },
+    {
+      "title": "Hairstyles for round faces",
+      "publisher": "Davines",
+      "url": "https://us.davines.com/blogs/news/hairstyles-for-round-faces"
+    },
+    {
+      "title": "The 36 most flattering haircuts and hair styles for oval faces",
+      "publisher": "PureWow",
+      "url": "https://www.purewow.com/beauty/haircuts-for-oval-faces"
+    },
+    {
+      "title": "Collar styles for an oval face shape",
+      "publisher": "The Vou",
+      "url": "https://thevou.com/blog/oval-face-shape-collar-styles-men"
+    }
+  ]
+}

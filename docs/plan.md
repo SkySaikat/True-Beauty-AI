@@ -3,40 +3,41 @@
 Status: approved to start P0. Revised 2026-12-31 so the free tier runs on the user's device at zero API cost.
 Source spec: [spec.md](spec.md). The spec is a suggestion. This plan overrides it, and section 4 lists every override.
 
-## 0. Where it stands and what changed (2026-12-31)
+## 0. Where it stands and what changed (2026-12-31, second revision)
 
-The product direction changed after the first build was judged too thin. This section overrides the sections below wherever they disagree.
+This section overrides the sections below wherever they disagree. The growth plan is in [growth.md](growth.md).
 
-**The product is now a bestie, not a colour report.** One selfie, then a plan: colours, haircut, a skin routine with real instructions (which moisturiser, which sunscreen, how long to ice, how long to brush), what to do before a date or an interview, and what to buy. The design is "mirror and bestie": the person's photo sits in fields of their own colours on one side, and the bestie talks on the other. Night theme has a spotlight, and the theme spreads from where it is tapped.
+**The point of the product.** True Beauty tells a person what their skin and hair need, and what to do and buy about it. "Your skin looks dry: this kind of cleanser, this cream, this night step." "Your scalp is flaky: this shampoo active, left on this long." Face-shape styling, colours and occasion plans come second. A beauty expert lives in the app as a dataset, so the person is never asked to be one.
 
-**Built and working (free, on the device, no API cost):**
+**How it works, and what it costs.**
 
-- Camera with a live face outline, or a photo upload. Consent and an 18+ check come first.
-- A real reading of the photo: a neural face-landmark model (478 points) plus colour measurement of skin, eyes and hair. It produces a JSON reading, and the person can open it.
-- The advice engine: twelve seasons of colours, haircuts by face shape and texture, a morning and night routine, icing and brushing timers, six occasion plans, a product-type shelf, and question answering from the person's own reading.
-- A story-sized share picture of the season and palette. The photo is never on it.
-- Desktop layout, night theme, and everything saved on the device only.
-- The camera and the guide no longer need the backend or any keys, so a deployed copy works without setup.
+| Part | Where it runs | Cost |
+|---|---|---|
+| Reading the photo: face shape, colouring, eight skin and hair signals, hair length and volume | On the phone (two small neural models plus measurement) | Zero |
+| The expertise: 12 skin concerns, 8 hair concerns, 4 hair textures, 6 face shapes | Three researched JSON datasets in `src/knowledge/` | Zero |
+| The plan: findings, routine, products, "because your face is oval" advice, answers to questions | Rules over the reading, the answers and the datasets | Zero |
+| Haircut and hair-colour pictures on the person's own photo | Gemini image model, through a Supabase function | About 4 cents a picture |
+| Questions the plan cannot answer | Gemini small text model, through a Supabase function | About a tenth of a cent |
 
-**Checked:** 59 automated tests pass. The whole flow was run on a real portrait in a browser, at phone and desktop sizes, in day and night.
+Everything paid is open for testing, with a daily cap of 12 pictures and 60 messages a person. The paywall comes later (P6).
 
-**Known limits, in order of importance:**
+**Built and checked.**
 
-1. **Colour accuracy is unproven.** Depth and undertone depend on the light in the photo. A brightly lit portrait of a medium-brown-skinned person read as "light". The app now says when it is unsure and offers a retake, but the thresholds need tuning on real selfies across skin tones before launch.
-2. **The live camera was not tested by the builder** (no camera in the test browser). Photo upload was.
-3. **Hair colour is a rough sample** above the forehead. A hair-segmentation model is the fix.
-4. **The face model's library reports usage metrics to Google** (not images). Disclose it in the privacy policy or block that host before launch.
-5. **Season colours, cuts and ingredient picks were written by the builder**, not checked against a colour-analysis source. Have a stylist read them.
-6. **The 60-second icing limit is our own cautious choice**; the source gives no number.
+- Photo to findings: the app says what it noticed, pre-ticks the answers it could see ("my guess from your photo"), and asks ten short questions. Each finding says why it happens, what to do, which product type and ingredient strength to use, what to skip, how long it takes, and when to see a dermatologist.
+- The face map: the photo zooms to the face, every checked area is marked, and each finding shows the crop of the photo it is about. On a phone the photo tucks into the corner when the person scrolls.
+- Routine (morning, night, weekly) with one new product at a time, icing and brushing timers, a shop list grouped by need, face-shape advice with its reasons, colours, occasion plans, and question answering.
+- "See it on you": four looks with the full instruction the image model will get. The photo leaves the device only after the person agrees.
+- 78 automated tests pass. The whole flow was run on a real portrait in a browser at phone and desktop sizes.
 
-**Next, in order:**
+**Not done, in order of importance.**
 
-1. Premium that can be tested: makeover pictures (Gemini image model) and open-ended bestie chat, through a Supabase Edge Function. Blocked on you: a Gemini API key, placed by you in the Supabase project's secrets.
-2. Stripe checkout for Premium, against the sandbox already set up (P6).
-3. A manual correction ("that's not my undertone") that rebuilds the plan.
-4. Accounts and saving across devices (P5), then the real shop.
-
-**Growth (the lead's own judgment, not researched yet):** the share picture is the loop. Next candidates are a "compare with a friend" link, one free makeover picture unlocked by inviting a friend (about 4 cents each), and a daily "what's the plan today" reason to return.
+1. **Gemini is not switched on.** The two functions are written (`supabase/functions/look`, `chat`) but not deployed, and no call to Gemini has ever been made. To turn on: deploy both functions, then add the secret `GEMINI_API_KEY` in the Supabase project (the owner does this; billing must be on for pictures). The model names and the request format come from the documentation and are unproven until the first real call.
+2. **Photo signals are first guesses.** Every threshold needs tuning on real selfies across skin tones, ages and lighting. The app only ever pre-ticks an answer; the person confirms. Least reliable: spots, greys, frizz and hair texture. Skin depth still reads too light on bright photos.
+3. **The datasets were not read by a professional.** Skin and hair come from the American Academy of Dermatology, Cleveland Clinic, DermNet, NHS and FDA pages, with sources kept in the JSON. Style comes from stylist and optician guides; earrings, brows and some makeup lines there are unsourced. Have a dermatologist and a stylist read them before launch.
+4. **Dandruff, thinning and breakage come from answers only.** A front selfie cannot show them. A second photo of the parting is the next step.
+5. **Cost exposure before going public.** A new guest session gets a fresh daily cap. Add a bot check and a spend limit on the Google account before sharing the link widely.
+6. **Wording is British in the app and American in the datasets.** Pick American for a United States launch.
+7. The live camera is still untested by the builder. The face library reports usage metrics to Google (not images); disclose it. Real products wait for the shop.
 
 ## 1. What we are building
 

@@ -1,17 +1,19 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createLiveTracker, MESH_CONTOURS } from '../analysis'
 import { coverMap, toCanvas } from '../lib/photo'
-import type { LiveHint, Pt, Reading } from '../types'
+import type { Box, LiveHint, Pt, Reading, ZoneId } from '../types'
 
 /** The mirror: three nested fields of colour around whatever is being looked at. */
-export function Stage({ fields, live, children }: { fields: [string, string, string]; live: boolean; children: ReactNode }) {
+export type StageMode = 'nest' | 'live' | 'map'
+
+export function Stage({ fields, mode, children }: { fields: [string, string, string]; mode: StageMode; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null)
   const vars = { '--field-1': fields[0], '--field-2': fields[1], '--field-3': fields[2] } as CSSProperties
   return (
     <section
       ref={ref}
       className="stage"
-      data-mode={live ? 'live' : 'nest'}
+      data-mode={mode}
       style={vars}
       // the night spotlight follows the pointer; set straight on the element so nothing re-renders
       onPointerMove={(e) => {
@@ -132,8 +134,11 @@ export const LiveView = forwardRef<LiveHandle, { onState: (s: LiveState) => void
   },
 )
 
-/** The photo. While `scan` is set it draws what was read: the outline first, then where colour was sampled. */
-export function PhotoView({ photo, scan, busy }: { photo: string; scan?: { mesh: Pt[]; points: Reading['samplePoints'] }; busy?: boolean }) {
+export type Zones = Partial<Record<ZoneId, Box>>
+
+/** The photo. While `scan` is set it draws what was read: the outline first, then where colour was sampled.
+    With `zones` it is a face map: every area that was checked is marked, and the `active` ones are lit. */
+export function PhotoView({ photo, scan, busy, zones, active = [] }: { photo: string; scan?: { mesh: Pt[]; points: Reading['samplePoints'] }; busy?: boolean; zones?: Zones; active?: ZoneId[] }) {
   const img = useRef<HTMLImageElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [loaded, setLoaded] = useState(false)
@@ -142,8 +147,44 @@ export function PhotoView({ photo, scan, busy }: { photo: string; scan?: { mesh:
     const el = img.current
     const cv = canvas.current
     if (!el || !cv || !loaded) return
-    if (!scan) return void fit(cv)
+    const frameEl = cv.parentElement!
+    if (!scan) {
+      const { ctx, w, h } = fit(cv)
+      const boxes = Object.values(zones ?? {})
+      if (!zones || !boxes.length) return void (frameEl.style.transform = '')
+      const map = coverMap(el.naturalWidth, el.naturalHeight, w, h)
+      // zoom the whole picture onto the head, so the map is about the face and not the room behind it
+      const lo = map({ x: Math.min(...boxes.map((b) => b.x)), y: Math.min(...boxes.map((b) => b.y)) })
+      const hi = map({ x: Math.max(...boxes.map((b) => b.x + b.w)), y: Math.max(...boxes.map((b) => b.y + b.h)) })
+      const zoom = Math.max(1, Math.min(w / ((hi.x - lo.x) * 1.25), h / ((hi.y - lo.y) * 1.25), 4))
+      const shift = (centre: number, size: number) => Math.min(0, Math.max(size - zoom * size, size / 2 - zoom * centre))
+      frameEl.style.transform = `translate(${shift((lo.x + hi.x) / 2, w)}px, ${shift((lo.y + hi.y) / 2, h)}px) scale(${zoom})`
+      for (const [id, box] of Object.entries(zones) as [ZoneId, Box][]) {
+        const a = map({ x: box.x, y: box.y })
+        const b = map({ x: box.x + box.w, y: box.y + box.h })
+        const lit = active.includes(id)
+        const tick = Math.min(14 / zoom, (b.x - a.x) / 3, (b.y - a.y) / 3)
+        ctx.lineWidth = (lit ? 3 : 2) / zoom
+        ctx.strokeStyle = lit ? '#fff' : 'rgb(255 255 255 / .7)'
+        if (lit) {
+          ctx.fillStyle = 'rgb(255 255 255 / .22)'
+          ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y)
+          ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y)
+          continue
+        }
+        // corner ticks only: the area is marked without boxing in the face
+        ctx.beginPath()
+        for (const [x, y, dx, dy] of [[a.x, a.y, 1, 1], [b.x, a.y, -1, 1], [a.x, b.y, 1, -1], [b.x, b.y, -1, -1]] as const) {
+          ctx.moveTo(x + dx * tick, y)
+          ctx.lineTo(x, y)
+          ctx.lineTo(x, y + dy * tick)
+        }
+        ctx.stroke()
+      }
+      return
+    }
 
+    frameEl.style.transform = ''
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches
     const dots = [...scan.points.skin, ...scan.points.eyes, ...scan.points.hair]
     const start = performance.now()
@@ -170,10 +211,10 @@ export function PhotoView({ photo, scan, busy }: { photo: string; scan?: { mesh:
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
-  }, [scan, loaded])
+  }, [scan, loaded, zones, active.join()])
 
   return (
-    <div>
+    <div className="zoomable">
       <img ref={img} src={photo} alt="Your photo" onLoad={() => setLoaded(true)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
       <canvas ref={canvas} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
       {busy && <div className="scanline" style={{ position: 'absolute' }} />}

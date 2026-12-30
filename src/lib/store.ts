@@ -2,12 +2,12 @@ import type { Answers, Reading } from '../types'
 
 /** Everything the app remembers. It lives on this device only. */
 export type Saved = { photo: string; reading: Reading; answers: Answers }
-const KEY = 'tb.v1'
+const KEY = 'tb.v2' // v2: the reading carries signals and the answers carry concerns
 
 export function loadSaved(): Saved | null {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Saved> | null
-    return saved?.reading?.season && saved.answers?.skinType && typeof saved.photo === 'string' ? (saved as Saved) : null
+    return saved?.reading?.signals && Array.isArray(saved.answers?.skinConcerns) && typeof saved.photo === 'string' ? (saved as Saved) : null
   } catch {
     return null
   }

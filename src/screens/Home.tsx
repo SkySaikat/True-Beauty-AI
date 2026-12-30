@@ -1,122 +1,351 @@
 import { useEffect, useRef, useState } from 'react'
-import { ask, OCCASIONS, planOccasion, SUGGESTED } from '../advice'
+import { ask, describe, OCCASIONS, planOccasion, SUGGESTED, UNKNOWN } from '../advice'
+import { askModel, renderLook } from '../lib/ai'
 import { shareCard } from '../lib/share'
-import type { BestieContext, Colour, OccasionId, Step } from '../types'
+import type { BasedOn, BestieContext, Box, Colour, Finding, Look, OccasionId, ShelfItem, Step, ZoneId } from '../types'
 import { cap, Say, Sq, Timer } from '../ui/bits'
 
 const TABS = [
-  ['you', 'You'],
-  ['glow', 'Glow'],
-  ['tonight', 'Tonight'],
-  ['shelf', 'Shelf'],
-  ['ask', 'Ask'],
+  ['skin', 'Skin'],
+  ['hair', 'Hair'],
+  ['style', 'Style'],
+  ['shop', 'Shop'],
+  ['bestie', 'Bestie'],
 ] as const
-type Tab = (typeof TABS)[number][0]
+export type Tab = (typeof TABS)[number][0]
 
-type Props = { ctx: BestieContext; focus: Colour; onFocus: (c: Colour) => void; onReset: () => void; onRetake: () => void }
+type Props = {
+  ctx: BestieContext
+  photo: string
+  tab: Tab
+  onTab: (tab: Tab) => void
+  onZones: (zones: ZoneId[]) => void
+  focus: Colour
+  onFocus: (c: Colour) => void
+  onReset: () => void
+  onRetake: () => void
+}
 
 export function Home(props: Props) {
-  const [tab, setTab] = useState<Tab>('you')
+  const { tab, onTab, onZones } = props
   const top = useRef<HTMLDivElement>(null)
-  useEffect(() => void top.current?.scrollIntoView({ block: 'nearest' }), [tab])
+  const opened = useRef(tab)
+  useEffect(() => {
+    onZones([])
+    // the plan opens on the face map; only a change of tab brings the new tab's top into view
+    if (opened.current !== tab) void top.current?.scrollIntoView({ block: 'nearest' })
+    opened.current = tab
+  }, [tab, onZones])
 
   return (
     <div className="col" ref={top}>
       <div className="tabs" role="tablist" aria-label="Your plan">
         {TABS.map(([id, label]) => (
-          <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => setTab(id)}>
+          <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => onTab(id)}>
             {label}
           </button>
         ))}
       </div>
       <div role="tabpanel" className="swap" key={tab}>
-        {tab === 'you' && <You {...props} />}
-        {tab === 'glow' && <Glow {...props} />}
-        {tab === 'tonight' && <Tonight {...props} />}
-        {tab === 'shelf' && <Shelf {...props} />}
-        {tab === 'ask' && <Ask {...props} />}
+        {tab === 'skin' && <Skin {...props} />}
+        {tab === 'hair' && <Hair {...props} />}
+        {tab === 'style' && <Style {...props} />}
+        {tab === 'shop' && <Shop {...props} />}
+        {tab === 'bestie' && <Bestie {...props} />}
       </div>
+      <section className="section chips" style={{ gap: 24 }}>
+        <button type="button" className="link" onClick={props.onRetake}>
+          Retake my photo
+        </button>
+        <button type="button" className="link" onClick={props.onReset}>
+          Delete everything and start over
+        </button>
+      </section>
     </div>
   )
 }
 
-function Tiles({ colours, focus, onFocus }: { colours: Colour[]; focus: Colour; onFocus: (c: Colour) => void }) {
+const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
+const count = (n: number, thing: string) => `${COUNT[n] ?? n} thing${n === 1 ? '' : 's'} your ${thing} needs.`
+const sentence = (titles: string[]) => cap(titles.map((t) => t.replace(/^./, (c) => c.toLowerCase())).join(', ')) + '.'
+
+/** The part of the person's own photo a finding is about, zoomed in. */
+function Crop({ photo, box, aspect }: { photo: string; box: Box; aspect: number }) {
+  // a square in pixels, a little wider than the area, centred on it
+  const w = Math.min(1, Math.max(box.w, box.h / aspect) * 1.2)
+  const h = w * aspect
+  const x = Math.min(Math.max(box.x + box.w / 2 - w / 2, 0), 1 - w)
+  const y = Math.min(Math.max(box.y + box.h / 2 - h / 2, 0), Math.max(0, 1 - h))
   return (
-    <div className="row">
-      {colours.map((c) => (
-        <Sq key={c.hex + c.name} colour={c} picked={focus.hex === c.hex} onPick={onFocus} />
-      ))}
+    <div className="crop">
+      <img src={photo} alt="" style={{ width: `${100 / w}%`, left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%` }} />
     </div>
   )
 }
 
-function You({ ctx, focus, onFocus, onReset, onRetake }: Props) {
-  const { guide, reading } = ctx
-  const { palette, hair } = guide
-  const [shared, setShared] = useState('')
-  // the last tile stretches so the grid never ends on a gap
-  const gap = (4 - ((palette.best.length + 3) % 4)) % 4
-  const { samplePoints: _points, ...raw } = reading
+/** The person's face, cropped from their photo, for the corner of the screen. */
+export function FaceCrop({ photo, zones }: { photo: string; zones: BestieContext['reading']['zones'] }) {
+  const aspect = useAspect(photo)
+  const boxes = Object.entries(zones).flatMap(([id, box]) => (id === 'hair' ? [] : box))
+  if (!aspect || !boxes.length) return <img src={photo} alt="" />
+  const x = Math.min(...boxes.map((b) => b.x))
+  const y = Math.min(...boxes.map((b) => b.y))
+  const box = { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y }
+  return <Crop photo={photo} box={box} aspect={aspect} />
+}
 
+function useAspect(photo: string) {
+  const [aspect, setAspect] = useState(0)
+  useEffect(() => {
+    const img = new Image()
+    img.onload = () => setAspect(img.naturalWidth / img.naturalHeight)
+    img.src = photo
+  }, [photo])
+  return aspect
+}
+
+function Product({ item }: { item: ShelfItem }) {
+  return (
+    <li>
+      <b>{cap(item.title)}</b>
+      <span>
+        {item.how ?? item.why} <span className="small">Look for: {item.lookFor.join(', ')}.</span>
+      </span>
+    </li>
+  )
+}
+
+function FindingCard({ f, photo, aspect, zones, onZones }: { f: Finding; photo: string; aspect: number; zones: BestieContext['reading']['zones']; onZones: Props['onZones'] }) {
+  const box = f.zones.map((z) => zones[z]).find(Boolean)
+  return (
+    <article className={box && aspect ? 'finding' : 'finding plain'} onPointerEnter={() => onZones(f.zones)} onPointerLeave={() => onZones([])}>
+      {box && aspect > 0 && <Crop photo={photo} box={box} aspect={aspect} />}
+      <div className="stack" style={{ gap: 6 }}>
+        <h2 className="display t-m">{f.title}</h2>
+        <p className="small">{f.saw}</p>
+        <p>{f.because}</p>
+      </div>
+      <div className="wide stack">
+        <p className="label">Do this</p>
+        <ol className="todo">
+          {f.todo.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ol>
+        {f.products.length > 0 && (
+          <>
+            <p className="label">Use</p>
+            <ul className="steps">
+              {f.products.map((item) => (
+                <Product key={item.id} item={item} />
+              ))}
+            </ul>
+          </>
+        )}
+        <p>
+          <b>What to expect.</b> {f.expect}
+        </p>
+      </div>
+      <details>
+        <summary className="link">Ingredients, what to skip, and when to see a pro</summary>
+        <div className="stack" style={{ marginBlock: 12 }}>
+          <ul className="steps">
+            {f.actives.map((a) => (
+              <li key={a.name}>
+                <b>{a.name}</b>
+                <span>
+                  {a.does} <span className="small">{a.how}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="label">Skip</p>
+          <ul className="dots">
+            {f.avoid.map((a) => (
+              <li key={a}>{a}</li>
+            ))}
+          </ul>
+          {f.seeAPro && (
+            <p>
+              <b>See a dermatologist.</b> {f.seeAPro}
+            </p>
+          )}
+        </div>
+      </details>
+    </article>
+  )
+}
+
+function Findings({ area, ctx, photo, onZones }: Props & { area: Finding['area'] }) {
+  const aspect = useAspect(photo)
+  const mine = ctx.guide.findings.filter((f) => f.area === area)
+  return (
+    <section className="section">
+      {mine.map((f) => (
+        <FindingCard key={f.id} f={f} photo={photo} aspect={aspect} zones={ctx.reading.zones} onZones={onZones} />
+      ))}
+    </section>
+  )
+}
+
+function Steps({ steps }: { steps: Step[] }) {
+  return (
+    <ol className="steps">
+      {steps.map((step) => (
+        <li key={step.id}>
+          <b>{step.title}</b>
+          <span>
+            <b>{cap(step.product)}.</b> {step.why}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Skin(props: Props) {
+  const { guide } = props.ctx
+  const { routine } = guide
+  const mine = guide.findings.filter((f) => f.area === 'skin')
   return (
     <>
       <section className="section">
-        <p className="label">You are a</p>
-        <h1 className="display t-hero">{guide.seasonName}</h1>
-        <p className="lede">{guide.tagline}</p>
-        <details>
-          <summary className="link">How I know</summary>
-          <p className="small" style={{ marginBlock: 10 }}>
-            This is the reading I took from your photo. Your undertone is {reading.undertone}, your depth is {reading.depth}, your
-            contrast is {reading.contrast}, and your face shape is {reading.faceShape.shape}.
-          </p>
-          <pre className="raw">{JSON.stringify(raw, null, 2)}</pre>
-          <p className="small" style={{ marginBlock: 10 }}>
-            Light changes what I see. If this doesn’t sound like you, take the photo again facing a window.
-          </p>
-          <button type="button" className="link" onClick={onRetake}>
-            Retake my photo
-          </button>
-        </details>
+        <h1 className="display t-xl">{mine.length ? count(mine.length, 'skin') : 'Your skin is in a good place.'}</h1>
+        <p className="lede">{mine.length ? `${sentence(mine.map((f) => f.title))} Most important first.` : 'Nothing to fix. The routine below keeps it that way.'}</p>
       </section>
-
+      {mine.length > 0 && <Findings {...props} area="skin" />}
       <section className="section">
-        <h2 className="display t-l">Wear these.</h2>
-        <div className="mosaic">
-          {palette.best.map((c, i) => (
-            <Sq key={c.hex} colour={c} picked={focus.hex === c.hex} onPick={onFocus} style={i === palette.best.length - 1 && gap ? { gridColumn: `span ${gap + 1}`, aspectRatio: 'auto' } : undefined} />
-          ))}
-        </div>
-        <p aria-live="polite">
-          <b>{focus.name}.</b> {cap(focus.wear)}
+        <h2 className="display t-l">Your routine.</h2>
+        <p className="note">
+          <b>One new product at a time.</b> {guide.oneAtATime}
         </p>
-        <p className="label">Your neutrals</p>
-        <Tiles colours={palette.neutrals} focus={focus} onFocus={onFocus} />
-        <p className="label">Your accents</p>
-        <Tiles colours={palette.accents} focus={focus} onFocus={onFocus} />
-        <p className="label">Lips and blush</p>
-        <Tiles colours={[...palette.lips, palette.blush]} focus={focus} onFocus={onFocus} />
-        <p>
-          <b>Jewellery.</b> {palette.metal}
-        </p>
-        <p className="label">Skip these near your face</p>
-        <div className="row" style={{ maxWidth: 300 }}>
-          {palette.avoid.map((c) => (
-            <Sq key={c.hex} colour={c} skip />
-          ))}
-        </div>
-        <div className="chips" style={{ alignItems: 'center', gap: 16 }}>
-          <button type="button" className="btn" onClick={() => shareCard(guide).then(setShared, () => setShared('I couldn’t make the picture on this device.'))}>
-            Share my colours
-          </button>
-          <span className="small" role="status">
-            {shared}
-          </span>
-        </div>
+        <h3 className="display t-m">Morning</h3>
+        <Steps steps={routine.am} />
+        <h3 className="display t-m">Night</h3>
+        <Steps steps={routine.pm} />
+        <h3 className="display t-m">Each week</h3>
+        <Steps steps={routine.weekly} />
       </section>
-
       <section className="section">
-        <h2 className="display t-l">Your hair.</h2>
+        <h2 className="display t-m">Ice</h2>
+        <p>{routine.ice.how}</p>
+        {routine.ice.seconds > 0 && <Timer seconds={routine.ice.seconds} title="Ice your face" />}
+        <p className="small">{routine.ice.skipIf}</p>
+      </section>
+      <section className="section">
+        <h2 className="display t-m">Brush</h2>
+        <p>{routine.brush.how}</p>
+        <Timer seconds={routine.brush.seconds} title="Brush your teeth" />
+        <p className="small">This is everyday care, not medical advice. For anything that won’t settle, see a dermatologist.</p>
+      </section>
+    </>
+  )
+}
+
+type Drawn = { kind: 'drawing' } | { kind: 'done'; image: string } | { kind: 'off' } | { kind: 'error'; message: string }
+
+/** Looks drawn on the person's own photo by the image model. The photo leaves the device only after they agree. */
+function Looks({ looks, photo }: { looks: Look[]; photo: string }) {
+  const [agreed, setAgreed] = useState(false)
+  const [drawn, setDrawn] = useState<Record<string, Drawn>>({})
+  const set = (id: string, state: Drawn) => setDrawn((d) => ({ ...d, [id]: state }))
+
+  const draw = async (look: Look) => {
+    set(look.id, { kind: 'drawing' })
+    const result = await renderLook(photo, look.prompt)
+    set(look.id, result.kind === 'ok' ? { kind: 'done', image: result.value } : result.kind === 'not-connected' ? { kind: 'off' } : { kind: 'error', message: result.message })
+  }
+
+  return (
+    <section className="section">
+      <h2 className="display t-l">See it on you.</h2>
+      <p className="lede">I can draw each of these on your own photo. Your face and skin stay exactly as they are. Only the hair changes.</p>
+      <label className="check">
+        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+        Send my photo to Google’s Gemini image model to draw these. Nothing else leaves this device.
+      </label>
+      {looks.map((look) => {
+        const state = drawn[look.id]
+        return (
+          <article className="look" key={look.id}>
+            <h3 className="display t-m">{look.name}</h3>
+            <p>{look.why}</p>
+            {state?.kind === 'done' && (
+              <>
+                <img className="made" src={state.image} alt={`You with ${look.name.toLowerCase()}`} />
+                <a className="link" href={state.image} download={`${look.id}.png`}>
+                  Save the picture
+                </a>
+              </>
+            )}
+            {state?.kind === 'off' && (
+              <div className="note stack" style={{ gap: 8 }}>
+                <p>
+                  <b>The picture maker isn’t switched on yet.</b> When it is, this is exactly what I’ll ask it to draw:
+                </p>
+                <p className="small">{look.prompt}</p>
+              </div>
+            )}
+            {state?.kind === 'error' && <p role="alert">{state.message}</p>}
+            {state?.kind !== 'done' && (
+              <div>
+                <button type="button" className="btn" disabled={!agreed || state?.kind === 'drawing'} onClick={() => draw(look)}>
+                  {state?.kind === 'drawing' ? 'Drawing you…' : state ? 'Try again' : 'Draw it on me'}
+                </button>
+              </div>
+            )}
+          </article>
+        )
+      })}
+    </section>
+  )
+}
+
+function Hair(props: Props) {
+  const { guide, answers, reading } = props.ctx
+  const { hair } = guide
+  const mine = guide.findings.filter((f) => f.area === 'hair')
+  return (
+    <>
+      <section className="section">
+        <h1 className="display t-xl">{mine.length ? count(mine.length, 'hair') : 'Your hair is in a good place.'}</h1>
+        <p className="lede">
+          {mine.length ? `${sentence(mine.map((f) => f.title))} ` : ''}Your hair is {answers.hairTexture}, {answers.hairLength} and {answers.hairVolume === 'medium' ? 'medium in volume' : answers.hairVolume}.
+        </p>
+      </section>
+      {mine.length > 0 && <Findings {...props} area="hair" />}
+      <section className="section">
+        <h2 className="display t-l">Everyday care for {answers.hairTexture} hair.</h2>
+        <ul className="steps">
+          <li>
+            <b>Wash</b>
+            <span>{hair.care.washEvery}</span>
+          </li>
+          <li>
+            <b>Detangle</b>
+            <span>{hair.care.detangle}</span>
+          </li>
+          <li>
+            <b>Dry</b>
+            <span>{hair.care.dry}</span>
+          </li>
+        </ul>
+        <p className="label">Use</p>
+        <ul className="dots">
+          {hair.care.use.map((u) => (
+            <li key={u}>{u}</li>
+          ))}
+        </ul>
+        <p className="label">Skip</p>
+        <ul className="dots">
+          {hair.care.avoid.map((u) => (
+            <li key={u}>{u}</li>
+          ))}
+        </ul>
+        <p>{hair.tip}</p>
+      </section>
+      <section className="section">
+        <h2 className="display t-l">Cuts for your {reading.faceShape.shape} face.</h2>
         <ul className="steps">
           {hair.cuts.map((cut) => (
             <li key={cut.name}>
@@ -140,73 +369,196 @@ function You({ ctx, focus, onFocus, onReset, onRetake }: Props) {
             </div>
           ))}
         </div>
-        <p>{hair.tip}</p>
       </section>
+      <Looks looks={guide.looks} photo={props.photo} />
+    </>
+  )
+}
 
+const TOPIC: Record<BasedOn['topic'], string> = {
+  haircut: 'Hair',
+  neckline: 'Collars and necklines',
+  glasses: 'Glasses',
+  makeup: 'Makeup',
+  'facial-hair': 'Beard and moustache',
+  jewellery: 'Jewellery',
+  colour: 'Colour',
+  brows: 'Brows',
+}
+
+function Tiles({ colours, focus, onFocus }: { colours: Colour[]; focus: Colour; onFocus: (c: Colour) => void }) {
+  return (
+    <div className="row">
+      {colours.map((c) => (
+        <Sq key={c.hex + c.name} colour={c} picked={focus.hex === c.hex} onPick={onFocus} />
+      ))}
+    </div>
+  )
+}
+
+function Style({ ctx, focus, onFocus }: Props) {
+  const { guide, reading } = ctx
+  const { palette } = guide
+  const [shared, setShared] = useState('')
+  // the last tile stretches so the grid never ends on a gap
+  const gap = (4 - ((palette.best.length + 3) % 4)) % 4
+
+  return (
+    <>
       <section className="section">
-        <h2 className="display t-m">See the haircut on you.</h2>
-        <p className="lede">Makeover pictures of your own face are part of Premium. It isn’t open yet.</p>
-        <div>
-          <button type="button" className="link" onClick={onReset}>
-            Delete my photo and start over
+        <h1 className="display t-xl">What suits you, and why.</h1>
+        <p className="lede">
+          Your face is {reading.faceShape.shape} and your colouring is {guide.seasonName}. {guide.tagline}
+        </p>
+      </section>
+      <section className="section">
+        {guide.basedOn.map((b) => (
+          <div className="because" key={b.because + b.topic}>
+            <p className="label">{TOPIC[b.topic]}</p>
+            <p className="say">{b.because}.</p>
+            <p>{b.advice}</p>
+          </div>
+        ))}
+      </section>
+      <section className="section">
+        <h2 className="display t-l">Wear these.</h2>
+        <div className="mosaic">
+          {palette.best.map((c, i) => (
+            <Sq key={c.hex} colour={c} picked={focus.hex === c.hex} onPick={onFocus} style={i === palette.best.length - 1 && gap ? { gridColumn: `span ${gap + 1}`, aspectRatio: 'auto' } : undefined} />
+          ))}
+        </div>
+        <p aria-live="polite">
+          <b>{focus.name}.</b> {cap(focus.wear)}
+        </p>
+        <p className="label">Your neutrals</p>
+        <Tiles colours={palette.neutrals} focus={focus} onFocus={onFocus} />
+        <p className="label">Your accents</p>
+        <Tiles colours={palette.accents} focus={focus} onFocus={onFocus} />
+        <p className="label">Lips and blush</p>
+        <Tiles colours={[...palette.lips, palette.blush]} focus={focus} onFocus={onFocus} />
+        <p className="label">Skip these near your face</p>
+        <div className="row" style={{ maxWidth: 300 }}>
+          {palette.avoid.map((c) => (
+            <Sq key={c.hex} colour={c} skip />
+          ))}
+        </div>
+        <div className="chips" style={{ alignItems: 'center', gap: 16 }}>
+          <button type="button" className="btn" onClick={() => shareCard(guide).then(setShared, () => setShared('I couldn’t make the picture on this device.'))}>
+            Share my colours
           </button>
+          <span className="small" role="status">
+            {shared}
+          </span>
         </div>
       </section>
     </>
   )
 }
 
-function Steps({ steps }: { steps: Step[] }) {
-  return (
-    <ol className="steps">
-      {steps.map((step) => (
-        <li key={step.id}>
-          <b>{step.title}</b>
-          <span>
-            <b>{cap(step.product)}.</b> {step.why}
-          </span>
-        </li>
-      ))}
-    </ol>
-  )
-}
+const SHELVES: [string, ShelfItem['kind'][]][] = [
+  ['Start with these three', ['cleanser', 'moisturiser', 'sunscreen']],
+  ['For your skin', ['serum', 'exfoliant', 'eye', 'mask']],
+  ['For your hair', ['shampoo', 'conditioner', 'scalp', 'styling']],
+  ['Finishing touches', ['lip', 'tool']],
+]
 
-function Glow({ ctx }: Props) {
-  const { routine } = ctx.guide
+function Shop({ ctx }: Props) {
   return (
     <>
       <section className="section">
-        <h1 className="display t-xl">Your glow routine.</h1>
-        <h2 className="display t-m">Morning</h2>
-        <Steps steps={routine.am} />
+        <h1 className="display t-xl">What to buy.</h1>
+        <p className="lede">Our shop opens soon. Until then, this is your list. It tells you what to look for on the label, so it works in any store.</p>
       </section>
-      <section className="section">
-        <h2 className="display t-m">Night</h2>
-        <Steps steps={routine.pm} />
-      </section>
-      <section className="section">
-        <h2 className="display t-m">Ice</h2>
-        <p>{routine.ice.how}</p>
-        <Timer seconds={routine.ice.seconds} title="Ice your face" />
-        <p className="small">{routine.ice.skipIf}</p>
-      </section>
-      <section className="section">
-        <h2 className="display t-m">Brush</h2>
-        <p>{routine.brush.how}</p>
-        <Timer seconds={routine.brush.seconds} title="Brush your teeth" />
-        <p className="small">This is everyday care, not medical advice. For anything that won’t settle, see a dermatologist.</p>
-      </section>
+      {SHELVES.map(([title, kinds]) => {
+        const items = ctx.guide.shelf.filter((item) => kinds.includes(item.kind))
+        return items.length ? (
+          <section className="section" key={title}>
+            <h2 className="display t-l">{title}</h2>
+            {items.map((item) => (
+              <div className="because" key={item.id}>
+                <h3 className="display t-m">{cap(item.title)}</h3>
+                <p className="small">{item.why}</p>
+                {item.how && <p>{item.how}</p>}
+                <ul className="steps">
+                  <li>
+                    <b>Look for</b>
+                    <span>{cap(item.lookFor.join(', '))}</span>
+                  </li>
+                  <li>
+                    <b>Skip</b>
+                    <span>{cap(item.skip.join(', '))}</span>
+                  </li>
+                </ul>
+              </div>
+            ))}
+          </section>
+        ) : null
+      })}
     </>
   )
 }
 
-function Tonight({ ctx, focus, onFocus }: Props) {
+function Bestie({ ctx, focus, onFocus }: Props) {
   const [occasion, setOccasion] = useState<OccasionId | null>(null)
+  const [thread, setThread] = useState<{ me: boolean; text: string }[]>([])
+  const [draft, setDraft] = useState('')
+  const [thinking, setThinking] = useState(false)
+  const end = useRef<HTMLDivElement>(null)
   const plan = occasion && planOccasion(ctx, occasion)
+
+  const send = async (question: string) => {
+    const text = question.trim()
+    if (!text || thinking) return
+    setDraft('')
+    setThread((t) => [...t, { me: true, text }])
+    let reply = ask(text, ctx).text
+    // what the plan already answers stays on the device and costs nothing; only the rest goes to the language model
+    if (reply === UNKNOWN) {
+      setThinking(true)
+      const result = await askModel(text, describe(ctx))
+      setThinking(false)
+      if (result.kind === 'ok') reply = result.value
+      else if (result.kind === 'error') reply = result.message
+    }
+    setThread((t) => [...t, { me: false, text: reply }])
+  }
+  useEffect(() => {
+    if (thread.length) void end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [thread])
+
   return (
     <>
       <section className="section">
-        <h1 className="display t-xl">What’s the plan?</h1>
+        <h1 className="display t-xl">Ask me anything.</h1>
+        <div className="thread" aria-live="polite">
+          {thread.map((m, i) => (m.me ? <p className="me" key={i}>{m.text}</p> : <Say key={i} text={m.text} />))}
+          {thinking && <p className="say">Thinking…</p>}
+        </div>
+        <div className="chips">
+          {SUGGESTED.map((q) => (
+            <button type="button" className="chip" key={q} onClick={() => send(q)}>
+              {q}
+            </button>
+          ))}
+        </div>
+        <form
+          className="chips"
+          style={{ flexWrap: 'nowrap' }}
+          onSubmit={(e) => {
+            e.preventDefault()
+            void send(draft)
+          }}
+        >
+          <input className="field" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Why is my skin…" aria-label="Your question" />
+          <button type="submit" className="btn">
+            Ask
+          </button>
+        </form>
+        <p className="small">I answer from your plan first, on this device. For anything else, your question and a short summary of your plan go to a language model. Your photo never does.</p>
+        <div ref={end} />
+      </section>
+      <section className="section">
+        <h2 className="display t-l">Got plans?</h2>
         <div className="chips">
           {OCCASIONS.map((o) => (
             <button type="button" className="chip" key={o.id} aria-pressed={occasion === o.id} onClick={() => setOccasion(o.id)}>
@@ -217,7 +569,7 @@ function Tonight({ ctx, focus, onFocus }: Props) {
       </section>
       {plan && (
         <section className="section swap" key={plan.id}>
-          <h2 className="display t-l">{plan.headline}</h2>
+          <h2 className="display t-m">{plan.headline}</h2>
           <p>
             <b>Hair.</b> {plan.hair}
           </p>
@@ -233,7 +585,7 @@ function Tonight({ ctx, focus, onFocus }: Props) {
             ))}
           </div>
           <p className="label">Face</p>
-          <ul className="stack" style={{ gap: 8 }}>
+          <ul className="dots">
             {plan.face.map((step) => (
               <li key={step}>{step}</li>
             ))}
@@ -250,77 +602,5 @@ function Tonight({ ctx, focus, onFocus }: Props) {
         </section>
       )}
     </>
-  )
-}
-
-function Shelf({ ctx }: Props) {
-  return (
-    <>
-      <section className="section">
-        <h1 className="display t-xl">Your shelf.</h1>
-        <p className="lede">Our shop opens soon. Until then, take this list to any store. It is picked for your skin, not for a brand.</p>
-      </section>
-      {ctx.guide.shelf.map((item) => (
-        <section className="section" key={item.id}>
-          <h2 className="display t-m">{cap(item.title)}</h2>
-          <p>{item.why}</p>
-          <ul className="steps">
-            <li>
-              <b>Look for</b>
-              <span>{cap(item.lookFor.join(', '))}</span>
-            </li>
-            <li>
-              <b>Skip</b>
-              <span>{cap(item.skip.join(', '))}</span>
-            </li>
-          </ul>
-        </section>
-      ))}
-    </>
-  )
-}
-
-function Ask({ ctx }: Props) {
-  const [thread, setThread] = useState<{ me: boolean; text: string }[]>([])
-  const [draft, setDraft] = useState('')
-  const end = useRef<HTMLDivElement>(null)
-
-  const send = (question: string) => {
-    const text = question.trim()
-    if (!text) return
-    setDraft('')
-    setThread((t) => [...t, { me: true, text }, { me: false, text: ask(text, ctx).text }])
-  }
-  useEffect(() => void end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), [thread])
-
-  return (
-    <section className="section">
-      <h1 className="display t-xl">Ask me anything.</h1>
-      <div className="thread" aria-live="polite">
-        {thread.map((m, i) => (m.me ? <p className="me" key={i}>{m.text}</p> : <Say key={i} text={m.text} />))}
-      </div>
-      <div className="chips">
-        {SUGGESTED.map((q) => (
-          <button type="button" className="chip" key={q} onClick={() => send(q)}>
-            {q}
-          </button>
-        ))}
-      </div>
-      <form
-        className="chips"
-        style={{ flexWrap: 'nowrap' }}
-        onSubmit={(e) => {
-          e.preventDefault()
-          send(draft)
-        }}
-      >
-        <input className="field" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="What should I wear to…" aria-label="Your question" />
-        <button type="submit" className="btn">
-          Ask
-        </button>
-      </form>
-      <p className="small">I answer from your reading, on this device. Open-ended chat arrives with Premium.</p>
-      <div ref={end} />
-    </section>
   )
 }

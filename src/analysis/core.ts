@@ -1,7 +1,9 @@
 // On-device face readings. Pure functions, no DOM.
 // Styling attributes only. Never infer ethnicity, age, gender or attractiveness.
 
-import type { Contrast, Depth, FaceShape, LiveHint, Pt, Reading, SeasonId, Undertone } from '../types'
+import type {
+  Contrast, Depth, FaceShape, LiveHint, Pt, Reading, SeasonId, Signal, SignalId, Undertone, ZoneId,
+} from '../types'
 
 export type Rgb = [number, number, number]
 export type Lab = [number, number, number]
@@ -23,6 +25,34 @@ export const T = {
   hair: { minSkinDistance: 20, minShare: 0.3 }, // Lab distance from skin; share of the band that must be hair
   // Face height and centre offset as a share of the frame; tilt of the eye line in degrees.
   live: { minHeight: 0.35, maxHeight: 0.8, maxOffset: 0.18, maxTilt: 12 },
+
+  // Everything below is in L*a*b* units, or pixels of a face scaled to `facePx` across. All FIRST GUESSES.
+  facePx: 256,
+  // [some, clear] for each signal's raw value.
+  level: {
+    shine: [0.04, 0.12], redness: [3, 6], 'under-eye-shadow': [6, 12], texture: [12, 28],
+    spots: [5, 12], 'uneven-tone': [2.5, 4.5], frizz: [0.4, 0.75], greys: [0.05, 0.18],
+  } satisfies Record<SignalId, [number, number]>,
+  // The most a perfect photo is trusted for each signal.
+  trust: {
+    shine: 0.9, redness: 0.8, 'under-eye-shadow': 0.8, texture: 0.7,
+    spots: 0.6, 'uneven-tone': 0.7, frizz: 0.55, greys: 0.6,
+  } satisfies Record<SignalId, number>,
+  confidentClear: 0.5, // under this confidence a signal is never reported as 'clear'
+  // Each pair is [no trust, full trust]. The last two run downwards.
+  photo: {
+    facePx: [80, 240], sharpness: [8, 40], brightP95: [90, 150],
+    sideDelta: [22, 8], clipped: [0.15, 0.02],
+  },
+  shine: { lighter: 12, chromaShare: 0.75, noseFactor: 1.8 }, // the nose ridge always catches some light
+  detail: { clip: 30 }, // caps one Laplacian step, so a single hard edge cannot set texture or sharpness
+  spots: { radius: 6, darker: 6, redder: 5, minArea: 3, maxArea: 60, maxSide: 10, zoneCount: 2 },
+  greys: { lighter: 20, maxChroma: 12, allGreyL: 60, minPixels: 60 },
+  frizz: { radius: 3, minOutline: 40 },
+  // Cells of hair needed; reach below the chin in face heights; width plus height around the face.
+  hairShape: { minCells: 150, shortDrop: 0.1, mediumDrop: 0.6, fineVolume: 0.4, thickVolume: 0.85 },
+  strands: { block: 8, straight: 0.6, curly: 0.25, straightRagged: 0.3, curlyRagged: 0.55 },
+  guess: { skinType: 0.6, hairShape: 0.4, hairTexture: 0.85 },
 }
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x))
@@ -148,13 +178,279 @@ export function brightnessP95(data: Uint8ClampedArray): number {
   return l[Math.floor(l.length * 0.95)] ?? 0
 }
 
+// ---- What the skin and hair show. Pure functions of numbers; index.ts gathers the pixels. ----
+
+/** A rectangle of pixels in reading order. null marks a pixel that is not what is being measured. */
+export type Grid<V> = { w: number; h: number; px: (V | null)[] }
+export type FaceZone = Exclude<ZoneId, 'hair' | 'under-eyes'>
+export type SkinPatches = Partial<Record<FaceZone, Grid<Rgb>>> & {
+  /** Under each eye, and the cheek just below it: one pair per side. */
+  underEyes: { under: Grid<Rgb>; below: Grid<Rgb> }[]
+}
+/** The hair mask around the head, with where the face sits in the same cells. */
+export type HairMask = Grid<true> & { face: { left: number; right: number; top: number; chin: number } }
+export type Hair = { mask: HairMask; rgb: Rgb[]; coherence: number | null }
+export type PhotoStats = { facePx: number; sharpness: number; sideDelta: number; imageP95: number; clipped: number }
+type Measure = { value: number; zones: ZoneId[] }
+
+const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length
+const ramp = (x: number, [from, to]: number[]) => clamp((x - from!) / (to! - from!), 0, 1)
+const labs = (g: Grid<Rgb> | undefined): Lab[] => (g?.px ?? []).flatMap((p) => (p ? [srgbToLab(p)] : []))
+const medianLab = (px: Lab[]): Lab | null =>
+  px.length ? [0, 1, 2].map((i) => median(px.map((p) => p[i]!))) as Lab : null
+const zoneLabs = (patches: SkinPatches, zones: readonly FaceZone[]) =>
+  zones.flatMap((zone) => { const px = labs(patches[zone]); return px.length ? [{ zone, px }] : [] })
+const CHEEKS = ['left-cheek', 'right-cheek'] as const
+
+/** 0..1: how far the light, sharpness and size of this photo let anything fine be trusted. */
+export function photoQuality(s: PhotoStats): number {
+  const q = T.photo
+  return ramp(s.facePx, q.facePx) * ramp(s.sharpness, q.sharpness) * ramp(s.imageP95, q.brightP95) *
+    ramp(s.sideDelta, q.sideDelta) * ramp(s.clipped, q.clipped)
+}
+
+/** Variance of the Laplacian of L*, over pixels whose four neighbours are also present. */
+export function detailEnergy(g: Grid<Rgb>): number | null {
+  const L = g.px.map((p) => (p ? srgbToLab(p)[0] : null))
+  const out: number[] = []
+  for (let y = 1; y < g.h - 1; y++)
+    for (let x = 1; x < g.w - 1; x++) {
+      const i = y * g.w + x
+      const c = L[i], n = L[i - g.w], s = L[i + g.w], w = L[i - 1], e = L[i + 1]
+      if (c != null && n != null && s != null && w != null && e != null) {
+        out.push(clamp(4 * c - n - s - w - e, -T.detail.clip, T.detail.clip))
+      }
+    }
+  if (!out.length) return null
+  const m = mean(out)
+  return mean(out.map((v) => (v - m) ** 2))
+}
+
+export function shine(patches: SkinPatches): Measure | null {
+  const zones = zoneLabs(patches, ['forehead', 'nose', ...CHEEKS, 'chin'])
+  const ref = medianLab(zones.flatMap((z) => z.px))
+  if (!ref) return null
+  const refC = Math.hypot(ref[1], ref[2])
+  const shares = zones.filter((z) => z.zone !== 'chin').map(({ zone, px }) => {
+    const bright = px.filter(([L, a, b]) => L > ref[0] + T.shine.lighter && Math.hypot(a, b) < refC * T.shine.chromaShare)
+    return { zone, share: bright.length / px.length / (zone === 'nose' ? T.shine.noseFactor : 1) }
+  })
+  if (!shares.length) return null
+  return { value: Math.max(...shares.map((s) => s.share)),
+    zones: shares.filter((s) => s.share >= T.level.shine[0]).map((s) => s.zone) }
+}
+
+export function redness(patches: SkinPatches): Measure | null {
+  const base = zoneLabs(patches, ['forehead', 'chin']).map((z) => medianLab(z.px)![1])
+  const red = zoneLabs(patches, [...CHEEKS, 'nose'])
+  if (!base.length || !red.length) return null
+  const deltas = red.map(({ zone, px }) => ({ zone, d: medianLab(px)![1] - mean(base) }))
+  return { value: Math.max(...deltas.map((d) => d.d)),
+    zones: deltas.filter((d) => d.d >= T.level.redness[0]).map((d) => d.zone) }
+}
+
+export function underEyeShadow(patches: SkinPatches): Measure | null {
+  const drops = patches.underEyes.flatMap(({ under, below }) => {
+    const u = medianLab(labs(under)), b = medianLab(labs(below))
+    return u && b ? [b[0] - u[0]] : []
+  })
+  return drops.length ? { value: mean(drops), zones: ['under-eyes'] } : null
+}
+
+export function texture(patches: SkinPatches): Measure | null {
+  const found = (['forehead', ...CHEEKS] as const).flatMap((zone) => {
+    const g = patches[zone], v = g ? detailEnergy(g) : null
+    return v === null ? [] : [{ zone, v }]
+  })
+  if (!found.length) return null
+  return { value: median(found.map((f) => f.v)),
+    zones: found.filter((f) => f.v >= T.level.texture[0]).map((f) => f.zone) }
+}
+
+/** Small blobs darker or redder than the skin around them. */
+function countSpots(g: Grid<Rgb>): { count: number; area: number } {
+  const t = T.spots, lab = g.px.map((p) => (p ? srgbToLab(p) : null))
+  const flagged = lab.map((c, i) => {
+    if (!c) return false
+    const x = i % g.w, y = Math.floor(i / g.w)
+    let L = 0, a = 0, n = 0
+    for (let v = Math.max(0, y - t.radius); v <= Math.min(g.h - 1, y + t.radius); v++)
+      for (let u = Math.max(0, x - t.radius); u <= Math.min(g.w - 1, x + t.radius); u++) {
+        const o = lab[v * g.w + u]
+        if (o) { L += o[0]; a += o[1]; n++ }
+      }
+    return L / n - c[0] > t.darker || c[1] - a / n > t.redder
+  })
+  let count = 0
+  for (let start = 0; start < flagged.length; start++) {
+    if (!flagged[start]) continue
+    flagged[start] = false
+    const stack = [start]
+    let area = 0, x0 = g.w, x1 = 0, y0 = g.h, y1 = 0
+    while (stack.length) {
+      const i = stack.pop()!, x = i % g.w, y = Math.floor(i / g.w)
+      area++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y)
+      for (const j of [x > 0 ? i - 1 : -1, x < g.w - 1 ? i + 1 : -1, i - g.w, i + g.w]) {
+        if (flagged[j]) { flagged[j] = false; stack.push(j) }
+      }
+    }
+    // Long thin runs are stray hairs or creases, large areas are shadow.
+    if (area >= t.minArea && area <= t.maxArea && x1 - x0 < t.maxSide && y1 - y0 < t.maxSide) count++
+  }
+  return { count, area: lab.filter(Boolean).length }
+}
+
+/** Spots per 10,000 pixels of skin. */
+export function spots(patches: SkinPatches): Measure | null {
+  const found = (['forehead', ...CHEEKS, 'chin'] as const).flatMap((zone) => {
+    const g = patches[zone]
+    return g ? [{ zone, ...countSpots(g) }] : []
+  })
+  const area = found.reduce((s, f) => s + f.area, 0)
+  if (!area) return null
+  return { value: found.reduce((s, f) => s + f.count, 0) / area * 10000,
+    zones: found.filter((f) => f.count >= T.spots.zoneCount).map((f) => f.zone) }
+}
+
+/** Spread of the zones' colour. Only a* and b* are compared: shading mostly moves L*. */
+export function unevenTone(patches: SkinPatches): Measure | null {
+  const found = zoneLabs(patches, ['forehead', ...CHEEKS, 'chin']).map(({ zone, px }) => ({ zone, lab: medianLab(px)! }))
+  if (found.length < 3) return null
+  const a = mean(found.map((f) => f.lab[1])), b = mean(found.map((f) => f.lab[2]))
+  const far = found.map((f) => ({ zone: f.zone, d: Math.hypot(f.lab[1] - a, f.lab[2] - b) }))
+  return { value: Math.sqrt(mean(far.map((f) => f.d ** 2))),
+    zones: far.filter((f) => f.d >= T.level['uneven-tone'][0]).map((f) => f.zone) }
+}
+
+/** Cells that differ from the smoothed mask, per cell of the smoothed outline. */
+export function frizz({ w, h, px }: HairMask): Measure | null {
+  const r = T.frizz.radius
+  const smooth = px.map((_, i) => {
+    const x = i % w, y = Math.floor(i / w)
+    let on = 0, n = 0
+    for (let v = Math.max(0, y - r); v <= Math.min(h - 1, y + r); v++)
+      for (let u = Math.max(0, x - r); u <= Math.min(w - 1, x + r); u++) { n++; if (px[v * w + u]) on++ }
+    return on * 2 > n
+  })
+  let differ = 0, outline = 0
+  for (let y = 1; y < h - 1; y++)
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x
+      if (smooth[i] !== Boolean(px[i])) differ++
+      if (smooth[i] && !(smooth[i - 1] && smooth[i + 1] && smooth[i - w] && smooth[i + w])) outline++
+    }
+  return outline >= T.frizz.minOutline ? { value: differ / outline, zones: ['hair'] } : null
+}
+
+/** Share of hair pixels that are light and low in colour compared with the rest. */
+export function greys(rgb: Rgb[]): Measure | null {
+  const t = T.greys
+  if (rgb.length < t.minPixels) return null
+  const px = rgb.map(srgbToLab), mid = medianLab(px)!
+  // A head that is mostly grey has no darker "rest" to compare with.
+  const floor = mid[0] > t.allGreyL && Math.hypot(mid[1], mid[2]) < t.maxChroma ? t.allGreyL : mid[0] + t.lighter
+  const grey = px.filter(([L, a, b]) => L > floor && Math.hypot(a, b) < t.maxChroma)
+  return { value: grey.length / px.length, zones: ['hair'] }
+}
+
+/** Always all eight. A signal that could not be measured is 'none' at confidence 0. */
+export function readSignals(patches: SkinPatches | null, hair: Hair | null, quality: number): Signal[] {
+  const found: Record<SignalId, Measure | null> = {
+    shine: patches && shine(patches),
+    redness: patches && redness(patches),
+    'under-eye-shadow': patches && underEyeShadow(patches),
+    texture: patches && texture(patches),
+    spots: patches && spots(patches),
+    'uneven-tone': patches && unevenTone(patches),
+    frizz: hair && frizz(hair.mask),
+    greys: hair && greys(hair.rgb),
+  }
+  return (Object.keys(found) as SignalId[]).map((id) => {
+    const m = found[id]
+    if (!m) return { id, level: 'none', confidence: 0, zones: [], value: 0 }
+    const confidence = T.trust[id] * quality
+    const [some, clear] = T.level[id]
+    const level = m.value >= clear && confidence >= T.confidentClear ? 'clear' : m.value >= some ? 'some' : 'none'
+    return { id, level, confidence, zones: level === 'none' ? [] : m.zones, value: m.value }
+  })
+}
+
+/** How much the strands in the hair run one way, 0..1, from blocks of luminance gradients. */
+export function strandCoherence(g: Grid<number>): number | null {
+  const b = T.strands.block
+  let along = 0, total = 0
+  for (let y0 = 0; y0 + b <= g.h; y0 += b)
+    for (let x0 = 0; x0 + b <= g.w; x0 += b) {
+      let xx = 0, yy = 0, xy = 0
+      // Central differences: one-sided ones share a pixel and read plain noise as running diagonally.
+      for (let y = y0 + 1; y < y0 + b - 1; y++)
+        for (let x = x0 + 1; x < x0 + b - 1; x++) {
+          const i = y * g.w + x
+          const w = g.px[i - 1], e = g.px[i + 1], n = g.px[i - g.w], s = g.px[i + g.w]
+          if (w == null || e == null || n == null || s == null) continue
+          xx += (e - w) ** 2; yy += (s - n) ** 2; xy += (e - w) * (s - n)
+        }
+      along += Math.hypot(xx - yy, 2 * xy); total += xx + yy
+    }
+  return total ? along / total : null
+}
+
+/** Where the hair reaches, measured against the face. */
+export function hairShape({ w, h, px, face }: HairMask) {
+  let cells = 0, top = h, bottom = -1, left = w, right = -1
+  const cheekRow = (face.top + face.chin) / 2
+  px.forEach((on, i) => {
+    if (!on) return
+    const x = i % w, y = Math.floor(i / w)
+    cells++
+    top = Math.min(top, y); bottom = Math.max(bottom, y)
+    if (y >= face.top && y <= cheekRow) { left = Math.min(left, x); right = Math.max(right, x) }
+  })
+  if (cells < T.hairShape.minCells) return null
+  const faceH = face.chin - face.top, faceW = face.right - face.left
+  return {
+    drop: (bottom - face.chin) / faceH,
+    width: right < 0 ? 1 : Math.max(1, (right - left + 1) / faceW),
+    height: Math.max(0, (face.top - top) / faceH),
+    cutTop: top === 0, cutBottom: bottom === h - 1,
+  }
+}
+
+export function makeGuesses(signals: Signal[], hair: Hair | null, quality: number): Reading['guesses'] {
+  const out: Reading['guesses'] = {}
+  const oil = signals.find((s) => s.id === 'shine')
+  if (oil && oil.level === 'clear' && oil.confidence >= T.guess.skinType &&
+    oil.zones.includes('forehead') && oil.zones.includes('nose')) {
+    const cheeks = CHEEKS.filter((c) => oil.zones.includes(c)).length
+    if (cheeks === 2) out.skinType = 'oily'
+    else if (cheeks === 0) out.skinType = 'combination'
+  }
+  const shape = hair && hairShape(hair.mask)
+  if (!shape || quality < T.guess.hairShape) return out
+  const t = T.hairShape
+  const length = shape.drop <= t.shortDrop ? 'short' : shape.drop <= t.mediumDrop ? 'medium' : 'long'
+  // Hair that runs out of the frame may be longer or fuller than what is seen.
+  if (length === 'long' || !shape.cutBottom) out.hairLength = length
+  const volume = shape.width - 1 + shape.height
+  if (volume >= t.thickVolume) out.hairVolume = 'thick'
+  else if (!shape.cutTop) out.hairVolume = volume <= t.fineVolume ? 'fine' : 'medium'
+  const ragged = frizz(hair.mask)?.value, c = hair.coherence, s = T.strands
+  if (quality >= T.guess.hairTexture && ragged !== undefined && c !== null) {
+    if (c >= s.straight && ragged <= s.straightRagged) out.hairTexture = 'straight'
+    else if (c <= s.curly && ragged >= s.curlyRagged) out.hairTexture = 'curly'
+  }
+  return out
+}
+
 export type Samples = { skin: Rgb[]; sclera: Rgb[]; eyes: Rgb[]; hair: Rgb[] }
 
-export function buildReading({ points, samples, imageP95, samplePoints }: {
+export function buildReading({ points, samples, imageP95, samplePoints, looked }: {
   points: Pt[] // pixels
   samples: Samples
   imageP95: number
   samplePoints: Reading['samplePoints']
+  /** What the signals are read from. hair is null when there is no hair mask. */
+  looked?: { patches: SkinPatches; hair: Hair | null; stats: PhotoStats; zones: Reading['zones'] }
 }): { kind: 'ok'; reading: Reading } | { kind: 'poor-photo'; reason: string } {
   const skinRgb = medianRgb(samples.skin), eyeRgb = medianRgb(samples.eyes)
   if (!skinRgb || !eyeRgb) {
@@ -162,7 +458,8 @@ export function buildReading({ points, samples, imageP95, samplePoints }: {
   }
   const rawSkinLab = srgbToLab(skinRgb)
   // The band above the forehead also catches forehead on short hair or a high hairline: keep only what is not skin.
-  const notSkin = samples.hair.filter((px) => {
+  // Pixels from the hair mask are already known to be hair, however close to the skin colour.
+  const notSkin = looked?.hair ? samples.hair : samples.hair.filter((px) => {
     const lab = srgbToLab(px)
     return Math.hypot(lab[0] - rawSkinLab[0], lab[1] - rawSkinLab[1], lab[2] - rawSkinLab[2]) > T.hair.minSkinDistance
   })
@@ -183,6 +480,9 @@ export function buildReading({ points, samples, imageP95, samplePoints }: {
   const u = T.undertone, { h } = hueChroma(skin.lab)
   const margin = Math.min(Math.abs(h - u.warmHue), Math.abs(h - u.coolHue))
 
+  const quality = looked ? photoQuality(looked.stats) : 0
+  const signals = readSignals(looked?.patches ?? null, looked?.hair ?? null, quality)
+
   return { kind: 'ok', reading: {
     faceShape: classifyFaceShape(faceRatios(points)),
     skin, hair, eyes,
@@ -193,6 +493,9 @@ export function buildReading({ points, samples, imageP95, samplePoints }: {
     season: classifySeason(skin.lab, hair?.lab[0], eyes.lab[0], contrast),
     whiteBalanced: white !== null,
     samplePoints,
+    signals,
+    zones: looked?.zones ?? {},
+    guesses: makeGuesses(signals, looked?.hair ?? null, quality),
   } }
 }
 

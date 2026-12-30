@@ -1,0 +1,2475 @@
+{
+  "version": 1,
+  "basics": {
+    "cleanse": {
+      "how": "Wet your face with lukewarm water, massage in a gentle cleanser with your fingertips, rinse well and pat dry. No scrubbing, sponges or rough cloths.",
+      "howOften": "Twice a day, morning and night, plus after heavy sweating. If you only manage once, make it at night."
+    },
+    "moisturise": {
+      "how": "Smooth it on while your skin is still a little damp, morning and night. Gel if you are oily, cream if you are dry. Put any treatment on first, then moisturiser, then sunscreen in the morning."
+    },
+    "sunscreen": {
+      "spf": "Broad-spectrum SPF 30 or higher. Choose SPF 50 and water-resistant for long days outside.",
+      "amount": "At least one teaspoon for your face, about two finger-lengths. Do not forget your neck, ears and lips.",
+      "reapply": "Every two hours when you are outside, and right after swimming or sweating. Put it on about 15 to 30 minutes before you head out.",
+      "byExposure": {
+        "mostly-indoors": "Wear SPF 30 or higher each morning, and top up before you step out for a while.",
+        "some-sun": "Wear SPF 30 or higher, reapply every two hours while outdoors, and add a hat or shade.",
+        "lots-of-sun": "Wear SPF 50 or higher, water-resistant. Reapply every two hours and after sweating or swimming, with a wide-brimmed hat, sunglasses and shade at midday."
+      }
+    },
+    "ice": {
+      "seconds": 60,
+      "how": "Wrap an ice cube in thin soft cloth and glide it in small circles for about a minute, two at most. Keep it moving, do it no more than once a day, then moisturise. It may calm puffiness for a while, but it is not proven to do more.",
+      "skipIf": "Skip it if your skin is thin or sensitive, you have rosacea or visible broken capillaries, broken or sunburned skin, Raynaud's, reduced feeling (for example from diabetes), or a recent peel, laser or facial surgery."
+    },
+    "patchTest": "Before using something new on your face, put a coin-sized amount on your inner arm twice a day for 7 to 10 days, as thickly as you would normally. Rinse-off products stay on about five minutes. No redness, itching or swelling means you can try it. If you react, wash it off and stop.",
+    "sources": [
+      {
+        "title": "Face washing 101",
+        "publisher": "American Academy of Dermatology",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-basics/care/face-washing-101"
+      },
+      {
+        "title": "How to pick the right moisturizer for your skin",
+        "publisher": "American Academy of Dermatology",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/pick-moisturizer"
+      },
+      {
+        "title": "How to apply sunscreen",
+        "publisher": "American Academy of Dermatology",
+        "url": "https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen"
+      },
+      {
+        "title": "Sunscreen",
+        "publisher": "Skin Cancer Foundation",
+        "url": "https://www.skincancer.org/skin-cancer-prevention/sun-protection/sunscreen/"
+      },
+      {
+        "title": "Sunscreen: how to help protect your skin from the sun",
+        "publisher": "U.S. Food and Drug Administration",
+        "url": "https://www.fda.gov/drugs/understanding-over-counter-medicines/sunscreen-how-help-protect-your-skin-sun"
+      },
+      {
+        "title": "Facial icing: is ice good for your face?",
+        "publisher": "Cleveland Clinic",
+        "url": "https://health.clevelandclinic.org/facial-icing"
+      },
+      {
+        "title": "Ice for face",
+        "publisher": "Healthline",
+        "url": "https://www.healthline.com/health/ice-for-face"
+      },
+      {
+        "title": "How to test skin care products",
+        "publisher": "American Academy of Dermatology",
+        "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products"
+      },
+      {
+        "title": "Acne: treatment",
+        "publisher": "NHS",
+        "url": "https://www.nhs.uk/conditions/acne/treatment/"
+      }
+    ]
+  },
+  "concerns": [
+    {
+      "id": "dryness",
+      "name": "Dry skin",
+      "looksLike": [
+        "Your face feels tight, especially after washing.",
+        "You see flakes or rough, scaly patches.",
+        "Your skin looks a bit dull.",
+        "It itches or has tiny cracks.",
+        "Fine lines show up more than usual."
+      ],
+      "why": "Your outer layer of skin is not holding enough water. Cold or dry air, hot water, harsh cleansers and age all play a part.",
+      "do": [
+        "Moisturise morning and night, and right after washing while your skin is still damp.",
+        "Choose a cream or ointment over a thin lotion.",
+        "Wash with lukewarm water and a gentle cleanser, and keep showers to 5 to 10 minutes.",
+        "Run a clean humidifier where you sleep if the air is dry.",
+        "Put petroleum jelly on dry lips."
+      ],
+      "avoid": [
+        "Hot water and long showers.",
+        "Fragrance and alcohol in your products.",
+        "Scrubbing flaky skin.",
+        "Rubbing your face dry. Pat instead."
+      ],
+      "ingredients": [
+        {
+          "name": "Ceramides",
+          "does": "Help your skin hold on to water.",
+          "strength": "any",
+          "howOften": "Morning and night",
+          "caution": "Very gentle for most people. Patch test any new product.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Glycerin",
+          "does": "Draws water into the outer layer of your skin.",
+          "strength": "any",
+          "howOften": "Morning and night",
+          "caution": "Very gentle for most people.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Hyaluronic acid",
+          "does": "Holds water so skin feels plumper.",
+          "strength": "any",
+          "howOften": "Morning and night, on damp skin, then moisturiser on top",
+          "caution": "Very gentle for most people.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Petrolatum (petroleum jelly)",
+          "does": "Seals water in.",
+          "strength": "any",
+          "howOften": "At night on the driest spots, and on lips whenever you like",
+          "caution": "Can feel heavy on breakout-prone areas.",
+          "evidence": "strong"
+        },
+        {
+          "name": "Urea",
+          "does": "Softens rough skin and draws in water.",
+          "strength": "about 3 to 10% for everyday moisturising",
+          "howOften": "Once or twice a day",
+          "caution": "Can sting on cracked skin. Keep it away from your eyes.",
+          "evidence": "moderate"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Fragrance (perfume)",
+          "why": "It is a common cause of stinging and irritation. \"Unscented\" can still hide fragrance, so look for \"fragrance-free\"."
+        },
+        {
+          "name": "Drying alcohols in toners and astringents",
+          "why": "They strip your skin and can sting."
+        },
+        {
+          "name": "Retinoids, for now",
+          "why": "They can dry you out more. Wait until your skin is comfortable."
+        },
+        {
+          "name": "Gritty scrubs",
+          "why": "Scrubbing irritates skin and can make things look worse."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Cream or hydrating cleanser",
+          "lookFor": [
+            "gentle",
+            "fragrance-free",
+            "glycerin",
+            "ceramides"
+          ],
+          "skip": [
+            "fragrance",
+            "alcohol",
+            "deodorant soap"
+          ],
+          "how": "Massage on with your fingertips, rinse with lukewarm water and pat dry. Once or twice a day.",
+          "when": "both"
+        },
+        {
+          "slot": "serum",
+          "type": "Hydrating serum",
+          "lookFor": [
+            "hyaluronic acid",
+            "glycerin"
+          ],
+          "skip": [
+            "fragrance",
+            "drying alcohol"
+          ],
+          "how": "Smooth onto damp skin before your moisturiser.",
+          "when": "both"
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Rich cream",
+          "lookFor": [
+            "ceramides",
+            "glycerin",
+            "hyaluronic acid",
+            "shea butter",
+            "dimethicone",
+            "fragrance-free"
+          ],
+          "skip": [
+            "fragrance",
+            "alcohol"
+          ],
+          "how": "Apply to damp skin morning and night, and again whenever you feel tight.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "A lighter cream is usually enough.",
+            "dry": "Use a thick cream or ointment.",
+            "combination": "Use the cream on dry patches and something lighter on your forehead, nose and chin.",
+            "normal": "A medium cream works well."
+          }
+        },
+        {
+          "slot": "mask",
+          "type": "Overnight ointment layer",
+          "lookFor": [
+            "petrolatum",
+            "fragrance-free"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Dab a thin layer over your driest spots as the last step at night.",
+          "when": "pm"
+        },
+        {
+          "slot": "lip",
+          "type": "Plain lip ointment",
+          "lookFor": [
+            "petrolatum",
+            "fragrance-free"
+          ],
+          "skip": [
+            "fragrance",
+            "menthol",
+            "camphor"
+          ],
+          "how": "Apply whenever your lips feel dry. Switch if it stings.",
+          "when": "both"
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "broad-spectrum",
+            "SPF 30 or higher",
+            "water-resistant"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Pick an oil-free, non-comedogenic one.",
+            "dry": "Pick a cream one.",
+            "combination": "A light lotion usually suits the whole face.",
+            "normal": "Pick whichever you will happily wear every day."
+          }
+        }
+      ],
+      "ifSensitive": "Keep to three steps: gentle cleanser, plain fragrance-free cream, sunscreen. Add anything else one at a time.",
+      "expect": "Tightness often eases within days. Flaky patches can take a few weeks of steady moisturising. It tends to come back if you stop.",
+      "seeAPro": "See a dermatologist if it does not improve with this routine, or if it is red, cracked, bleeding, painful or very itchy. It can be a sign of eczema or another health issue.",
+      "sources": [
+        {
+          "title": "Dermatologists' top tips for relieving dry skin",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/dermatologists-tips-relieve-dry-skin"
+        },
+        {
+          "title": "How to pick the right moisturizer for your skin",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/pick-moisturizer"
+        },
+        {
+          "title": "Dry skin",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/dry-skin"
+        },
+        {
+          "title": "Urea",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/urea"
+        }
+      ]
+    },
+    {
+      "id": "oiliness",
+      "name": "Oily skin",
+      "looksLike": [
+        "Your face looks shiny a few hours after washing.",
+        "Makeup slides off or cakes.",
+        "Your pores look more noticeable.",
+        "You often get blackheads or pimples."
+      ],
+      "why": "Your oil glands are busier than average. Genes, hormones, heat and humidity all turn them up.",
+      "do": [
+        "Wash morning and night, and after sweating, with a gentle foaming cleanser.",
+        "Still moisturise, just with a light one.",
+        "Pick products labelled oil-free and non-comedogenic (they will not clog pores).",
+        "Press blotting paper on shiny spots. Do not rub.",
+        "Take off all makeup before bed."
+      ],
+      "avoid": [
+        "Scrubbing.",
+        "Harsh or alcohol-based washes, which can leave you oilier.",
+        "Washing again and again.",
+        "Sleeping in makeup."
+      ],
+      "ingredients": [
+        {
+          "name": "Salicylic acid",
+          "does": "Gets into pores and helps clear oil and dead skin.",
+          "strength": "0.5 to 2%",
+          "howOften": "Start once a day or every other day",
+          "caution": "Can dry or sting. Use it less if it does. If you are pregnant, keep it to 2% or lower and check with your doctor.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Niacinamide",
+          "does": "May help calm oil and make pores look smaller.",
+          "strength": "usually 5% or less",
+          "howOften": "Once or twice a day",
+          "caution": "Rarely it itches or stings. Patch test first and do not stack several products that contain it.",
+          "evidence": "limited"
+        },
+        {
+          "name": "Glycolic or lactic acid",
+          "does": "Gentle chemical exfoliation that can cut down shine.",
+          "strength": "10% or less",
+          "howOften": "Start once or twice a week at night",
+          "caution": "Makes skin burn more easily, so wear sunscreen while you use it and for a week after. Stop if it stings and stays sore.",
+          "evidence": "limited"
+        },
+        {
+          "name": "Zinc oxide (in sunscreen)",
+          "does": "A mineral sun filter that is kind to breakout-prone skin.",
+          "strength": "any",
+          "howOften": "Every morning",
+          "caution": "Can leave a pale cast. A tinted one helps.",
+          "evidence": "moderate"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Drying alcohols in toners and astringents",
+          "why": "They strip your skin and can sting."
+        },
+        {
+          "name": "Gritty scrubs",
+          "why": "Scrubbing irritates skin and can make things look worse."
+        },
+        {
+          "name": "Heavy oils and rich balms",
+          "why": "They can clog your pores."
+        },
+        {
+          "name": "Fragrance (perfume)",
+          "why": "It is a common cause of stinging and irritation. \"Unscented\" can still hide fragrance, so look for \"fragrance-free\"."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Gentle foaming cleanser",
+          "lookFor": [
+            "oil-free",
+            "non-comedogenic",
+            "gentle"
+          ],
+          "skip": [
+            "oil-based",
+            "alcohol"
+          ],
+          "how": "Wash with your fingertips and lukewarm water, morning and night.",
+          "when": "both"
+        },
+        {
+          "slot": "serum",
+          "type": "Light oil-control serum",
+          "lookFor": [
+            "niacinamide"
+          ],
+          "skip": [
+            "heavy oils",
+            "fragrance"
+          ],
+          "how": "Apply after cleansing, before moisturiser.",
+          "when": "both"
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Oil-free gel moisturiser",
+          "lookFor": [
+            "oil-free",
+            "non-comedogenic",
+            "hyaluronic acid"
+          ],
+          "skip": [
+            "heavy oils",
+            "fragrance"
+          ],
+          "how": "Apply a thin layer after cleansing.",
+          "when": "both"
+        },
+        {
+          "slot": "exfoliant",
+          "type": "Salicylic acid leave-on or wash",
+          "lookFor": [
+            "salicylic acid 0.5 to 2%"
+          ],
+          "skip": [
+            "gritty scrub beads",
+            "high alcohol"
+          ],
+          "how": "Start a few evenings a week. Build up only if your skin stays comfortable.",
+          "when": "pm"
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "broad-spectrum",
+            "SPF 30 or higher",
+            "oil-free",
+            "non-comedogenic",
+            "zinc oxide"
+          ],
+          "skip": [
+            "oils",
+            "fragrance"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "A matte or gel finish helps with shine.",
+            "dry": "Choose an oil-free lotion.",
+            "combination": "A light fluid suits both areas.",
+            "normal": "Choose a light oil-free one."
+          }
+        }
+      ],
+      "ifSensitive": "Skip the daily acid. Use a mild cleanser and light moisturiser, and try the acid once or twice a week after a patch test.",
+      "expect": "Shine can be managed, not switched off. Give a new routine a few weeks, and expect it to vary with the weather and your hormones.",
+      "seeAPro": "See a dermatologist if the oil bothers you despite this, comes with lots of breakouts or scaly red patches, or appears alongside irregular periods or new hair growth.",
+      "sources": [
+        {
+          "title": "How to control oily skin",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/oily-skin"
+        },
+        {
+          "title": "Seborrhoea (oily skin)",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/seborrhoea"
+        },
+        {
+          "title": "OTC Monograph M006: topical acne drug products",
+          "publisher": "U.S. Food and Drug Administration",
+          "url": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M006-Topical%20Acne%20drug%20products%20for%20OTC%20Human%20Use%2011.23.2021.pdf"
+        },
+        {
+          "title": "Acne treatment during pregnancy",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/diseases/acne/derm-treat/pregnancy"
+        },
+        {
+          "title": "Alpha hydroxy acids",
+          "publisher": "U.S. Food and Drug Administration",
+          "url": "https://www.fda.gov/cosmetics/cosmetic-ingredients/alpha-hydroxy-acids"
+        }
+      ]
+    },
+    {
+      "id": "combination",
+      "name": "Combination skin",
+      "looksLike": [
+        "Your forehead, nose and chin get shiny.",
+        "Your cheeks or around your eyes feel dry or tight.",
+        "Blackheads gather on your nose while your cheeks flake.",
+        "One moisturiser never feels right all over."
+      ],
+      "why": "Some parts of your face make more oil than others. Genes, hormones and the seasons shape it.",
+      "do": [
+        "Treat your face as two zones: moisturise dry areas well and go light on the T-zone.",
+        "Wash morning and night with a gentle, water-based foaming cleanser.",
+        "Put oil-control products only where you are oily.",
+        "Keep the routine short and simple.",
+        "Adjust with the weather: richer when it is cold and dry, lighter when it is humid."
+      ],
+      "avoid": [
+        "Strong oily-skin products all over your face.",
+        "Heavy cream on your forehead, nose and chin.",
+        "Overwashing.",
+        "Scrubbing."
+      ],
+      "ingredients": [
+        {
+          "name": "Niacinamide",
+          "does": "May help balance oil and support your skin barrier.",
+          "strength": "usually 5% or less",
+          "howOften": "Once or twice a day",
+          "caution": "Rarely it itches or stings. Patch test first and do not stack several products that contain it.",
+          "evidence": "limited"
+        },
+        {
+          "name": "Hyaluronic acid",
+          "does": "Adds water without oil.",
+          "strength": "any",
+          "howOften": "Morning and night",
+          "caution": "Very gentle for most people.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Ceramides",
+          "does": "Comfort the dry areas and support your barrier.",
+          "strength": "any",
+          "howOften": "Morning and night",
+          "caution": "Very gentle for most people.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Salicylic acid",
+          "does": "Helps clear pores on the oily zone.",
+          "strength": "0.5 to 2%",
+          "howOften": "A few times a week, T-zone only",
+          "caution": "Keep it off dry patches. If you are pregnant, check with your doctor.",
+          "evidence": "moderate"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Drying alcohols in toners and astringents",
+          "why": "They strip your skin and can sting."
+        },
+        {
+          "name": "Gritty scrubs",
+          "why": "Scrubbing irritates skin and can make things look worse."
+        },
+        {
+          "name": "Fragrance (perfume)",
+          "why": "It is a common cause of stinging and irritation. \"Unscented\" can still hide fragrance, so look for \"fragrance-free\"."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Water-based foaming cleanser",
+          "lookFor": [
+            "gentle",
+            "water-based",
+            "non-comedogenic"
+          ],
+          "skip": [
+            "alcohol",
+            "harsh soap"
+          ],
+          "how": "Wash morning and night with lukewarm water.",
+          "when": "both"
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Light lotion, plus a cream for dry spots",
+          "lookFor": [
+            "hyaluronic acid",
+            "ceramides",
+            "non-comedogenic"
+          ],
+          "skip": [
+            "fragrance",
+            "heavy oils"
+          ],
+          "how": "Lotion where you get shiny, cream only where you feel dry.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "A gel all over is plenty.",
+            "dry": "Cream on the cheeks, lotion on the T-zone.",
+            "combination": "Cream on dry areas, gel or nothing on the T-zone.",
+            "normal": "A light lotion all over."
+          }
+        },
+        {
+          "slot": "exfoliant",
+          "type": "T-zone salicylic acid",
+          "lookFor": [
+            "salicylic acid 0.5 to 2%"
+          ],
+          "skip": [
+            "gritty scrub beads"
+          ],
+          "how": "Apply to forehead, nose and chin a few evenings a week.",
+          "when": "pm"
+        },
+        {
+          "slot": "serum",
+          "type": "Balancing serum",
+          "lookFor": [
+            "niacinamide",
+            "hyaluronic acid"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Smooth all over before moisturiser.",
+          "when": "both"
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "broad-spectrum",
+            "SPF 30 or higher",
+            "water-resistant"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Pick an oil-free, non-comedogenic one.",
+            "dry": "Pick a cream one.",
+            "combination": "A light lotion usually suits the whole face.",
+            "normal": "Pick whichever you will happily wear every day."
+          }
+        }
+      ],
+      "ifSensitive": "Drop the acid. Use one gentle cleanser, a plain lotion, and a touch of extra cream on dry spots.",
+      "expect": "Comfort often improves within a week or two. Your balance will still shift with seasons and hormones.",
+      "seeAPro": "See a dermatologist if you have stubborn flaky or red patches, painful breakouts, or you cannot find a routine that does not sting.",
+      "sources": [
+        {
+          "title": "What is my skin type?",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/understanding-skin-types"
+        },
+        {
+          "title": "How to pick the right moisturizer for your skin",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/pick-moisturizer"
+        },
+        {
+          "title": "How often should you wash your face?",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/how-often-should-you-wash-your-face"
+        },
+        {
+          "title": "OTC Monograph M006: topical acne drug products",
+          "publisher": "U.S. Food and Drug Administration",
+          "url": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M006-Topical%20Acne%20drug%20products%20for%20OTC%20Human%20Use%2011.23.2021.pdf"
+        }
+      ]
+    },
+    {
+      "id": "sensitivity",
+      "name": "Sensitive skin",
+      "looksLike": [
+        "New products often sting or burn.",
+        "Your skin itches or tingles easily.",
+        "It turns red or flaky after weather, sweat or friction.",
+        "You have had rashes from cosmetics before."
+      ],
+      "why": "Your skin barrier lets irritants in more easily and your nerves react faster. It can sit alongside eczema, rosacea or allergies.",
+      "do": [
+        "Keep your routine to a gentle cleanser, a plain moisturiser and sunscreen.",
+        "Choose fragrance-free, soap-free products.",
+        "Add one new product at a time and test it first.",
+        "Use cool to lukewarm water and pat dry.",
+        "Note what sets you off so you can dodge it."
+      ],
+      "avoid": [
+        "Fragrance and perfumed products.",
+        "Scrubs, brushes and washcloths.",
+        "Acids and other exfoliants while you are reacting.",
+        "Harsh soaps and hot water."
+      ],
+      "ingredients": [
+        {
+          "name": "Ceramides",
+          "does": "Support your skin barrier.",
+          "strength": "any",
+          "howOften": "Morning and night",
+          "caution": "Very gentle for most people.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Glycerin",
+          "does": "Keeps water in without fuss.",
+          "strength": "any",
+          "howOften": "Morning and night",
+          "caution": "Very gentle for most people.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Petrolatum (petroleum jelly)",
+          "does": "Shields sore, dry spots.",
+          "strength": "any",
+          "howOften": "Whenever you need it",
+          "caution": "Can feel heavy where you break out.",
+          "evidence": "strong"
+        },
+        {
+          "name": "Zinc oxide or titanium dioxide",
+          "does": "Mineral sun filters that usually sting less.",
+          "strength": "any",
+          "howOften": "Every morning",
+          "caution": "Can leave a pale cast.",
+          "evidence": "moderate"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Fragrance (perfume)",
+          "why": "It is a common cause of stinging and irritation. \"Unscented\" can still hide fragrance, so look for \"fragrance-free\"."
+        },
+        {
+          "name": "Alcohol, menthol and camphor",
+          "why": "They sting and irritate reactive skin."
+        },
+        {
+          "name": "Acid exfoliants and scrubs",
+          "why": "They can set off a flare."
+        },
+        {
+          "name": "\"Natural\", botanical or herbal mixes and essential oils",
+          "why": "Natural does not mean gentle, and they can carry hidden fragrance."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Soap-free gentle cleanser",
+          "lookFor": [
+            "fragrance-free",
+            "soap-free",
+            "for sensitive skin"
+          ],
+          "skip": [
+            "fragrance",
+            "alcohol",
+            "exfoliating beads"
+          ],
+          "how": "Use your fingertips, rinse with lukewarm water and pat dry. If mornings sting, just rinse with water.",
+          "when": "both"
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Plain barrier cream",
+          "lookFor": [
+            "ceramides",
+            "glycerin",
+            "fragrance-free"
+          ],
+          "skip": [
+            "fragrance",
+            "essential oils",
+            "acids"
+          ],
+          "how": "Apply to slightly damp skin morning and night.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "A light non-comedogenic cream.",
+            "dry": "A thicker cream.",
+            "combination": "Cream on dry areas, lighter elsewhere.",
+            "normal": "A simple cream or lotion."
+          }
+        },
+        {
+          "slot": "mask",
+          "type": "Night-time comfort ointment",
+          "lookFor": [
+            "petrolatum",
+            "fragrance-free"
+          ],
+          "skip": [
+            "fragrance",
+            "botanical extracts"
+          ],
+          "how": "Dab onto sore or dry patches before bed.",
+          "when": "pm"
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "mineral",
+            "zinc oxide",
+            "titanium dioxide",
+            "fragrance-free",
+            "SPF 30 or higher"
+          ],
+          "skip": [
+            "fragrance",
+            "alcohol"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Choose a non-comedogenic fluid.",
+            "dry": "Choose a creamy one.",
+            "combination": "Choose a light lotion.",
+            "normal": "Choose any gentle mineral one."
+          }
+        }
+      ],
+      "ifSensitive": "This is your routine already. If something stings, stop it and go back to cleanser, cream and sunscreen.",
+      "expect": "Stinging often settles within a few weeks once triggers are gone. Flare-ups can still happen.",
+      "seeAPro": "See a dermatologist for swelling, blisters, a rash that stays, or if you cannot work out what is causing it. They can patch test you for allergies.",
+      "sources": [
+        {
+          "title": "Sensitive skin",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/sensitive-skin"
+        },
+        {
+          "title": "What is my skin type?",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/understanding-skin-types"
+        },
+        {
+          "title": "How to test skin care products",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products"
+        },
+        {
+          "title": "How to pick the right moisturizer for your skin",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-basics/dry/pick-moisturizer"
+        }
+      ]
+    },
+    {
+      "id": "breakouts",
+      "name": "Breakouts",
+      "looksLike": [
+        "Red or tender pimples.",
+        "Small white or skin-coloured bumps.",
+        "Blackheads mixed in with spots.",
+        "Marks left behind where spots were."
+      ],
+      "why": "Pores get blocked with oil and dead skin, and bacteria can add swelling. Hormones often play a big part.",
+      "do": [
+        "Wash gently twice a day and after sweating.",
+        "Pick one active ingredient, use a thin layer over the whole area that breaks out, and give it 6 to 8 weeks.",
+        "Use a light non-comedogenic moisturiser and sunscreen.",
+        "Keep hair off your face, and wash it more often if it is oily.",
+        "Take makeup off at night."
+      ],
+      "avoid": [
+        "Picking, popping or squeezing. It slows healing and can scar.",
+        "Scrubs and harsh toners.",
+        "Switching products every few days.",
+        "Toothpaste on spots.",
+        "Tanning."
+      ],
+      "ingredients": [
+        {
+          "name": "Benzoyl peroxide",
+          "does": "Targets the bacteria behind red pimples.",
+          "strength": "2.5 to 10% (start at 2.5%)",
+          "howOften": "Once a day, building up only if comfortable",
+          "caution": "Dries and can sting. It can fade the colour of towels, pillowcases and clothes. Skip it if your skin is very sensitive. Ask your doctor first if pregnant.",
+          "evidence": "strong"
+        },
+        {
+          "name": "Adapalene",
+          "does": "A retinoid that keeps pores from clogging.",
+          "strength": "0.1% without prescription in the US",
+          "howOften": "At night, every other night at first",
+          "caution": "Skip it if you are pregnant, trying to be, or breastfeeding. It can sting and flake at first and makes skin more sun-sensitive. Do not use it on broken or sunburned skin. In some countries it needs a prescription.",
+          "evidence": "strong"
+        },
+        {
+          "name": "Salicylic acid",
+          "does": "Unclogs pores, best for blackheads and white bumps.",
+          "strength": "0.5 to 2%",
+          "howOften": "Once a day, or a few times a week",
+          "caution": "Can dry or sting. If pregnant, keep it to 2% or lower and check with your doctor.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Azelaic acid",
+          "does": "Helps with spots and the marks they leave.",
+          "strength": "whatever the non-prescription label offers; stronger ones need a prescription",
+          "howOften": "Once or twice a day",
+          "caution": "Can tingle or irritate. Tell your doctor if you have asthma and it flares.",
+          "evidence": "moderate"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Gritty scrubs",
+          "why": "Scrubbing irritates skin and can make things look worse."
+        },
+        {
+          "name": "Drying alcohols in toners and astringents",
+          "why": "They strip your skin and can sting."
+        },
+        {
+          "name": "Heavy, pore-clogging oils",
+          "why": "They can feed new breakouts."
+        },
+        {
+          "name": "Toothpaste",
+          "why": "It does not help spots and can irritate."
+        },
+        {
+          "name": "Steroid creams you were not prescribed",
+          "why": "They can cause pimples, thin your skin and leave marks."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Gentle non-comedogenic cleanser",
+          "lookFor": [
+            "gentle",
+            "alcohol-free",
+            "non-comedogenic"
+          ],
+          "skip": [
+            "gritty beads",
+            "alcohol"
+          ],
+          "how": "Wash with fingertips morning and night.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "A foaming one, or one with salicylic acid.",
+            "dry": "A creamy one with no acids.",
+            "combination": "A gentle gel or foam.",
+            "normal": "A gentle gel."
+          }
+        },
+        {
+          "slot": "serum",
+          "type": "One spot-fighting leave-on",
+          "lookFor": [
+            "benzoyl peroxide 2.5%",
+            "or adapalene 0.1%",
+            "or azelaic acid"
+          ],
+          "skip": [
+            "several actives in one go"
+          ],
+          "how": "Thin layer at night on areas that break out, on clean dry skin. Choose just one.",
+          "when": "pm",
+          "bySkinType": {
+            "oily": "Benzoyl peroxide or adapalene gel.",
+            "dry": "Azelaic acid, or adapalene every other night with cream.",
+            "combination": "Apply only to the areas that break out.",
+            "normal": "Any one of the three."
+          }
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Light oil-free moisturiser",
+          "lookFor": [
+            "non-comedogenic",
+            "oil-free"
+          ],
+          "skip": [
+            "heavy oils",
+            "fragrance"
+          ],
+          "how": "Apply morning and night, especially if your active dries you out.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "Gel.",
+            "dry": "Light cream.",
+            "combination": "Gel on the T-zone, lotion on dry spots.",
+            "normal": "Lotion."
+          }
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "broad-spectrum",
+            "SPF 30 or higher",
+            "water-resistant",
+            "non-comedogenic"
+          ],
+          "skip": [
+            "oils",
+            "fragrance"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Pick an oil-free, non-comedogenic one.",
+            "dry": "Pick a cream one.",
+            "combination": "A light lotion usually suits the whole face.",
+            "normal": "Pick whichever you will happily wear every day."
+          }
+        }
+      ],
+      "ifSensitive": "Start with azelaic acid or a low salicylic acid every other night, with moisturiser. Skip benzoyl peroxide.",
+      "expect": "Fewer spots in about 4 to 8 weeks, and clearer skin around 16 weeks. Stick with it.",
+      "seeAPro": "See a dermatologist for deep or painful lumps, spots that scar, no change after a few months, or if breakouts are getting you down. If you are pregnant or trying, ask before using any acne product.",
+      "sources": [
+        {
+          "title": "Adult acne treatment",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+        },
+        {
+          "title": "Acne: tips for managing",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/diseases/acne/skin-care/tips"
+        },
+        {
+          "title": "Acne: treatment",
+          "publisher": "NHS",
+          "url": "https://www.nhs.uk/conditions/acne/treatment/"
+        },
+        {
+          "title": "OTC Monograph M006: topical acne drug products",
+          "publisher": "U.S. Food and Drug Administration",
+          "url": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M006-Topical%20Acne%20drug%20products%20for%20OTC%20Human%20Use%2011.23.2021.pdf"
+        },
+        {
+          "title": "Acne treatment during pregnancy",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/diseases/acne/derm-treat/pregnancy"
+        },
+        {
+          "title": "Benzoyl peroxide",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/benzoyl-peroxide"
+        },
+        {
+          "title": "Azelaic acid",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/azelaic-acid"
+        }
+      ]
+    },
+    {
+      "id": "blackheads-pores",
+      "name": "Blackheads and visible pores",
+      "looksLike": [
+        "Tiny dark dots on your nose, chin or cheeks.",
+        "Pores that look large, especially in the T-zone.",
+        "Skin that feels a bit bumpy or grainy there.",
+        "They do not hurt."
+      ],
+      "why": "Oil and dead skin fill the pore. The dark colour is from how light hits the plug, not dirt.",
+      "do": [
+        "Cleanse twice a day with a gentle non-comedogenic wash.",
+        "Use salicylic acid to clear inside pores.",
+        "Add a retinoid at night if your skin copes.",
+        "Wear sunscreen daily.",
+        "Choose makeup that says non-comedogenic and remove it every night."
+      ],
+      "avoid": [
+        "Squeezing or digging with nails.",
+        "Scrubbing.",
+        "Hot water.",
+        "Makeup that is not non-comedogenic."
+      ],
+      "ingredients": [
+        {
+          "name": "Salicylic acid",
+          "does": "Dissolves what is clogging the pore.",
+          "strength": "0.5 to 2%",
+          "howOften": "Daily or every other day",
+          "caution": "Ease off if you get dry or sore. If pregnant, keep it to 2% or lower and check with your doctor.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Adapalene",
+          "does": "Breaks up clogs and helps stop new ones.",
+          "strength": "0.1% without prescription in the US",
+          "howOften": "At night, every other night at first",
+          "caution": "Skip it if you are pregnant, trying to be, or breastfeeding. It can sting and flake at first and makes skin more sun-sensitive. Do not use it on broken or sunburned skin.",
+          "evidence": "strong"
+        },
+        {
+          "name": "Retinol",
+          "does": "A gentler retinoid for pores and texture.",
+          "strength": "the lowest strength you can find to start",
+          "howOften": "At night, every other night",
+          "caution": "Skip it if you are pregnant, trying to be, or breastfeeding. It can sting and flake at first and makes skin more sun-sensitive. Do not use it on broken or sunburned skin.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Niacinamide",
+          "does": "May make pores look less obvious. It cannot shrink them.",
+          "strength": "usually 5% or less",
+          "howOften": "Once or twice a day",
+          "caution": "Rarely it itches or stings. Patch test first and do not stack several products that contain it.",
+          "evidence": "limited"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Gritty scrubs",
+          "why": "Scrubbing irritates skin and can make things look worse."
+        },
+        {
+          "name": "Pore-clogging oils",
+          "why": "They add to the plug."
+        },
+        {
+          "name": "Drying alcohols in toners and astringents",
+          "why": "They strip your skin and can sting."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Salicylic acid cleanser",
+          "lookFor": [
+            "salicylic acid",
+            "non-comedogenic"
+          ],
+          "skip": [
+            "gritty beads",
+            "oils"
+          ],
+          "how": "Use once a day, with a mild cleanser at the other wash if you feel dry.",
+          "when": "pm",
+          "bySkinType": {
+            "oily": "Daily at night.",
+            "dry": "A few times a week only.",
+            "combination": "Focus on the T-zone.",
+            "normal": "Once a day."
+          }
+        },
+        {
+          "slot": "serum",
+          "type": "Retinoid gel or serum",
+          "lookFor": [
+            "adapalene 0.1% or retinol"
+          ],
+          "skip": [
+            "other strong actives on the same night"
+          ],
+          "how": "Pea-sized amount for the whole face, every other night to start.",
+          "when": "pm"
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Oil-free moisturiser",
+          "lookFor": [
+            "non-comedogenic",
+            "oil-free",
+            "niacinamide"
+          ],
+          "skip": [
+            "heavy oils"
+          ],
+          "how": "Apply morning and night.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "Gel.",
+            "dry": "Light cream.",
+            "combination": "Gel on the T-zone, lotion elsewhere.",
+            "normal": "Lotion."
+          }
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "broad-spectrum",
+            "SPF 30 or higher",
+            "non-comedogenic"
+          ],
+          "skip": [
+            "oils",
+            "fragrance"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Pick an oil-free, non-comedogenic one.",
+            "dry": "Pick a cream one.",
+            "combination": "A light lotion usually suits the whole face.",
+            "normal": "Pick whichever you will happily wear every day."
+          }
+        }
+      ],
+      "ifSensitive": "Use salicylic acid two or three times a week and skip the retinoid until your skin is calm.",
+      "expect": "Give it 6 to 8 weeks. Blackheads can come back, and pore size itself does not change much.",
+      "seeAPro": "See a dermatologist for deep blackheads that need removing, spots with pain or swelling, or no change after a couple of months.",
+      "sources": [
+        {
+          "title": "Blackheads",
+          "publisher": "Cleveland Clinic",
+          "url": "https://my.clevelandclinic.org/health/diseases/22038-blackheads"
+        },
+        {
+          "title": "What can treat large facial pores?",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/face/treat-large-pores"
+        },
+        {
+          "title": "Adult acne treatment",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/diseases/acne/diy/adult-acne-treatment"
+        },
+        {
+          "title": "OTC Monograph M006: topical acne drug products",
+          "publisher": "U.S. Food and Drug Administration",
+          "url": "https://www.accessdata.fda.gov/drugsatfda_docs/omuf/monographs/OTC%20Monograph_M006-Topical%20Acne%20drug%20products%20for%20OTC%20Human%20Use%2011.23.2021.pdf"
+        },
+        {
+          "title": "Niacinamide: what it is and skin benefits",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/niacinamide"
+        }
+      ]
+    },
+    {
+      "id": "dullness",
+      "name": "Dull skin",
+      "looksLike": [
+        "Your skin looks flat and tired, without its usual glow.",
+        "It feels slightly rough.",
+        "Makeup sits patchily.",
+        "Flaky bits catch the light."
+      ],
+      "why": "Dead cells linger on the surface, often with dryness or sun exposure. Cell turnover slows with age.",
+      "do": [
+        "Wear sunscreen every morning.",
+        "Moisturise morning and night.",
+        "Exfoliate gently once or twice a week.",
+        "Cleanse at night so makeup and grime do not sit on your skin.",
+        "Try vitamin C in the morning."
+      ],
+      "avoid": [
+        "Scrubbing hard or exfoliating daily from the start.",
+        "Exfoliating skin that is dry, peeling, cut or sunburned.",
+        "Layering several acids.",
+        "Tanning."
+      ],
+      "ingredients": [
+        {
+          "name": "Lactic acid",
+          "does": "Loosens dead cells gently so skin looks fresher.",
+          "strength": "10% or less",
+          "howOften": "Once or twice a week at night",
+          "caution": "Makes skin burn more easily, so wear sunscreen while you use it and for a week after. Stop if it stings and stays sore.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Glycolic acid",
+          "does": "A stronger option for brightness and smoothness.",
+          "strength": "10% or less",
+          "howOften": "Once or twice a week at night",
+          "caution": "Makes skin burn more easily, so wear sunscreen while you use it and for a week after. Stop if it stings and stays sore.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Vitamin C",
+          "does": "An antioxidant that can help skin look brighter.",
+          "strength": "any",
+          "howOften": "Each morning, under sunscreen",
+          "caution": "Can tingle. Patch test. Keep it away from light and replace it about every six months.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Niacinamide",
+          "does": "May help with a tired, uneven look.",
+          "strength": "usually 5% or less",
+          "howOften": "Once or twice a day",
+          "caution": "Rarely it itches or stings. Patch test first and do not stack several products that contain it.",
+          "evidence": "limited"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Gritty scrubs",
+          "why": "Scrubbing irritates skin and can make things look worse."
+        },
+        {
+          "name": "Strong at-home peels",
+          "why": "Some can burn or injure skin. Leave deeper peels to a professional."
+        },
+        {
+          "name": "Drying alcohols in toners and astringents",
+          "why": "They strip your skin and can sting."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Gentle cleanser",
+          "lookFor": [
+            "gentle",
+            "fragrance-free"
+          ],
+          "skip": [
+            "gritty beads",
+            "alcohol"
+          ],
+          "how": "Wash morning and night.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "Foaming.",
+            "dry": "Cream.",
+            "combination": "Water-based foam.",
+            "normal": "Gel."
+          }
+        },
+        {
+          "slot": "serum",
+          "type": "Vitamin C serum",
+          "lookFor": [
+            "ascorbic acid",
+            "opaque bottle"
+          ],
+          "skip": [
+            "exfoliating acids in the same step"
+          ],
+          "how": "A few drops after cleansing in the morning.",
+          "when": "am"
+        },
+        {
+          "slot": "exfoliant",
+          "type": "Mild acid exfoliant",
+          "lookFor": [
+            "lactic acid",
+            "glycolic acid",
+            "10% or less"
+          ],
+          "skip": [
+            "gritty scrub beads"
+          ],
+          "how": "Once or twice a week at night, then moisturise.",
+          "when": "weekly",
+          "bySkinType": {
+            "oily": "Glycolic or salicylic may suit you.",
+            "dry": "Choose lactic acid.",
+            "combination": "Focus on where you look flat, go easy on dry spots.",
+            "normal": "Either acid."
+          }
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Hydrating moisturiser",
+          "lookFor": [
+            "glycerin",
+            "hyaluronic acid",
+            "ceramides"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Apply morning and night, and right after exfoliating.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "Gel.",
+            "dry": "Cream.",
+            "combination": "Lotion, cream on dry spots.",
+            "normal": "Lotion."
+          }
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "broad-spectrum",
+            "SPF 30 or higher",
+            "water-resistant"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Pick an oil-free, non-comedogenic one.",
+            "dry": "Pick a cream one.",
+            "combination": "A light lotion usually suits the whole face.",
+            "normal": "Pick whichever you will happily wear every day."
+          }
+        }
+      ],
+      "ifSensitive": "Try lactic acid once a week after a patch test, or skip acids and just moisturise and use sunscreen. Darker skin should also go gently, as irritation can leave marks.",
+      "expect": "Skin can look fresher within a few weeks. The glow fades if you stop.",
+      "seeAPro": "See a dermatologist if dullness comes with new patches, lasting peeling, or you want stronger peels.",
+      "sources": [
+        {
+          "title": "How to safely exfoliate at home",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+        },
+        {
+          "title": "Alpha hydroxy acid facial treatments",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/alpha-hydroxy-acid-facial-treatments"
+        },
+        {
+          "title": "Alpha hydroxy acids",
+          "publisher": "U.S. Food and Drug Administration",
+          "url": "https://www.fda.gov/cosmetics/cosmetic-ingredients/alpha-hydroxy-acids"
+        },
+        {
+          "title": "Products for younger-looking skin",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/anti-aging-skin-care"
+        },
+        {
+          "title": "The correct order for skin care products",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/proper-skin-care-product-order"
+        }
+      ]
+    },
+    {
+      "id": "redness",
+      "name": "Redness",
+      "looksLike": [
+        "Cheeks, nose, chin or forehead look flushed. On deeper skin this can be harder to see and may feel warm instead.",
+        "You flush with heat, spicy food, hot drinks or stress.",
+        "Skincare or water stings.",
+        "Tiny visible blood vessels or small bumps."
+      ],
+      "why": "Reactive skin, sun, heat and irritating products can all cause it. Ongoing redness is often rosacea, which a doctor needs to confirm.",
+      "do": [
+        "Wear SPF 30 or higher every day, ideally a mineral one.",
+        "Cleanse gently with your fingertips and moisturise after.",
+        "Track your triggers and avoid the ones you find.",
+        "Patch test new products.",
+        "Keep cool and use lukewarm water. A green-tinted concealer can mask redness."
+      ],
+      "avoid": [
+        "Alcohol, camphor, menthol and fragrance.",
+        "Glycolic acid, lactic acid and urea on your face.",
+        "Scrubs, sponges and washcloths.",
+        "Ice on visible broken capillaries.",
+        "Steroid creams unless your doctor prescribed them."
+      ],
+      "ingredients": [
+        {
+          "name": "Azelaic acid",
+          "does": "Can help calm redness and bumps.",
+          "strength": "whatever the non-prescription label offers; stronger ones need a prescription",
+          "howOften": "Once a day, building to twice",
+          "caution": "May sting at first. Patch test.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Niacinamide",
+          "does": "May ease redness and support your barrier.",
+          "strength": "usually 5% or less",
+          "howOften": "Once or twice a day",
+          "caution": "Rarely it itches or stings. Patch test first and do not stack several products that contain it.",
+          "evidence": "limited"
+        },
+        {
+          "name": "Ceramides",
+          "does": "Support a calmer skin barrier.",
+          "strength": "any",
+          "howOften": "Morning and night",
+          "caution": "Very gentle for most people.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Zinc oxide or titanium dioxide",
+          "does": "Mineral sun protection that usually stings less.",
+          "strength": "any",
+          "howOften": "Every morning",
+          "caution": "Can leave a pale cast. A tinted one helps.",
+          "evidence": "moderate"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Fragrance (perfume)",
+          "why": "It is a common cause of stinging and irritation. \"Unscented\" can still hide fragrance, so look for \"fragrance-free\"."
+        },
+        {
+          "name": "Alcohol, camphor, menthol and sodium lauryl sulfate",
+          "why": "They are common irritants for red-prone skin."
+        },
+        {
+          "name": "Glycolic acid, lactic acid and urea",
+          "why": "Dermatologists advise keeping them off red-prone faces."
+        },
+        {
+          "name": "Steroid creams",
+          "why": "They can make facial redness worse."
+        },
+        {
+          "name": "Gritty scrubs",
+          "why": "Scrubbing irritates skin and can make things look worse."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Mild non-soap cleanser",
+          "lookFor": [
+            "fragrance-free",
+            "for sensitive skin",
+            "non-comedogenic"
+          ],
+          "skip": [
+            "sodium lauryl sulfate",
+            "alcohol",
+            "menthol"
+          ],
+          "how": "Wash gently twice a day, rinse with your fingertips and pat dry.",
+          "when": "both"
+        },
+        {
+          "slot": "serum",
+          "type": "Calming serum",
+          "lookFor": [
+            "azelaic acid",
+            "or niacinamide"
+          ],
+          "skip": [
+            "acids like glycolic or lactic",
+            "fragrance"
+          ],
+          "how": "Thin layer at night to start, under moisturiser.",
+          "when": "pm"
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Soothing cream",
+          "lookFor": [
+            "ceramides",
+            "fragrance-free",
+            "for sensitive skin"
+          ],
+          "skip": [
+            "fragrance",
+            "urea",
+            "lactic acid"
+          ],
+          "how": "Apply once your skin is dry after washing, morning and night.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "A light cream.",
+            "dry": "A richer cream.",
+            "combination": "Cream on dry areas, lighter on the T-zone.",
+            "normal": "A cream."
+          }
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "mineral",
+            "zinc oxide",
+            "titanium dioxide",
+            "fragrance-free",
+            "tinted",
+            "SPF 30 or higher"
+          ],
+          "skip": [
+            "fragrance",
+            "alcohol"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Non-comedogenic fluid.",
+            "dry": "Creamy formula.",
+            "combination": "Light lotion.",
+            "normal": "Any gentle mineral formula."
+          }
+        }
+      ],
+      "ifSensitive": "Use only cleanser, cream and mineral sunscreen until things settle, then try the calming serum every other night.",
+      "expect": "Stinging may ease in a few weeks. Azelaic acid can take up to 12 weeks. Redness that is rosacea tends to come and go.",
+      "seeAPro": "See a doctor if redness stays, you get bumps or visible vessels, or your nose skin thickens. Get urgent care for a painful, red, gritty or light-sensitive eye or blurred vision.",
+      "sources": [
+        {
+          "title": "Rosacea skin care tips",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/diseases/acne-and-rosacea/rosacea/6-rosacea-skin-care-tips-dermatologists-give-their-patients"
+        },
+        {
+          "title": "Rosacea",
+          "publisher": "NHS",
+          "url": "https://www.nhs.uk/conditions/rosacea/"
+        },
+        {
+          "title": "Rosacea",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/rosacea"
+        },
+        {
+          "title": "Niacinamide: what it is and skin benefits",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/niacinamide"
+        },
+        {
+          "title": "Azelaic acid",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/azelaic-acid"
+        }
+      ]
+    },
+    {
+      "id": "dark-spots",
+      "name": "Dark spots and uneven tone",
+      "looksLike": [
+        "Flat brown, grey or reddish marks where a spot, bite or cut healed.",
+        "Freckle-like patches on sunny areas.",
+        "Patchy, uneven colour across cheeks or forehead.",
+        "Marks that get darker after sun."
+      ],
+      "why": "Your skin made extra pigment after sun, breakouts, injury or hormone changes.",
+      "do": [
+        "Wear sunscreen every day. It comes first, or nothing else will work well.",
+        "Choose a tinted one with iron oxide, which also blocks visible light.",
+        "Calm the cause, such as breakouts or irritation.",
+        "Add one tone-evening product and give it months.",
+        "Wear a wide-brimmed hat and limit sun between 10 and 2."
+      ],
+      "avoid": [
+        "Picking at spots.",
+        "Tanning.",
+        "Harsh scrubs or strong peels, which can leave new marks.",
+        "Unlabelled or imported skin-bleaching creams."
+      ],
+      "ingredients": [
+        {
+          "name": "Vitamin C",
+          "does": "Helps fade marks and even your tone.",
+          "strength": "any",
+          "howOften": "Each morning, under sunscreen",
+          "caution": "Can tingle. Patch test.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Azelaic acid",
+          "does": "Helps even out marks left by breakouts. A choice often used in pregnancy, so ask your doctor.",
+          "strength": "whatever the non-prescription label offers; stronger ones need a prescription",
+          "howOften": "Once or twice a day",
+          "caution": "May irritate. Stop if it burns or if you see patches paler than your skin.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Retinol or adapalene",
+          "does": "Speeds up skin renewal so marks fade.",
+          "strength": "start with the lowest you can find",
+          "howOften": "At night, every other night",
+          "caution": "Skip it if you are pregnant, trying to be, or breastfeeding. It can sting and flake at first and makes skin more sun-sensitive. Do not use it on broken or sunburned skin. Irritation itself can leave marks, so go slowly.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Glycolic acid",
+          "does": "Sheds pigmented surface cells.",
+          "strength": "10% or less",
+          "howOften": "A few nights a week",
+          "caution": "Makes skin burn more easily, so wear sunscreen while you use it and for a week after. Stop if it stings and stays sore.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Niacinamide",
+          "does": "May help fade marks. Around 5% has been studied.",
+          "strength": "usually 5% or less",
+          "howOften": "Once or twice a day",
+          "caution": "Rarely it itches or stings. Patch test first and do not stack several products that contain it.",
+          "evidence": "limited"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Hydroquinone",
+          "why": "The FDA warns against using it without a prescription. It can cause rashes and lasting discolouration."
+        },
+        {
+          "name": "Mercury (also written calomel, mercurous, mercuric or Hg)",
+          "why": "It is toxic and can harm your kidneys and nerves. It is banned from these creams but still turns up in some."
+        },
+        {
+          "name": "Steroid creams",
+          "why": "Hidden steroids can thin your skin and cause pimples and lasting marks."
+        },
+        {
+          "name": "Liquid bleach",
+          "why": "Never put it on your skin."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Gentle cleanser",
+          "lookFor": [
+            "gentle",
+            "fragrance-free"
+          ],
+          "skip": [
+            "gritty beads",
+            "fragrance"
+          ],
+          "how": "Wash morning and night.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "Foaming.",
+            "dry": "Cream.",
+            "combination": "Water-based foam.",
+            "normal": "Gel."
+          }
+        },
+        {
+          "slot": "serum",
+          "type": "Morning vitamin C serum",
+          "lookFor": [
+            "ascorbic acid"
+          ],
+          "skip": [
+            "hydroquinone",
+            "mercury"
+          ],
+          "how": "Apply after cleansing, before moisturiser.",
+          "when": "am"
+        },
+        {
+          "slot": "serum",
+          "type": "Night tone-evening serum",
+          "lookFor": [
+            "azelaic acid",
+            "or retinol",
+            "or niacinamide"
+          ],
+          "skip": [
+            "hydroquinone",
+            "steroids",
+            "mercury"
+          ],
+          "how": "Pick one. Use every other night at first, then nightly if comfortable.",
+          "when": "pm"
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Barrier moisturiser",
+          "lookFor": [
+            "ceramides",
+            "glycerin",
+            "non-comedogenic"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Apply morning and night.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "Gel.",
+            "dry": "Cream.",
+            "combination": "Lotion.",
+            "normal": "Lotion."
+          }
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "tinted",
+            "iron oxide",
+            "broad-spectrum",
+            "SPF 30 or higher (50 is even better)",
+            "water-resistant"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Tinted, non-comedogenic.",
+            "dry": "Tinted cream.",
+            "combination": "Tinted fluid.",
+            "normal": "Tinted, any texture you like."
+          }
+        }
+      ],
+      "ifSensitive": "Start with sunscreen and niacinamide. Add azelaic acid a few nights a week only if your skin stays calm.",
+      "expect": "Mild marks often fade over 6 to 12 months. Deeper ones can take years, and sun brings them back.",
+      "seeAPro": "See a dermatologist if a spot changes shape, colour or size, bleeds or itches, or marks do not budge after several months.",
+      "sources": [
+        {
+          "title": "How to fade dark spots",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/fade-dark-spots"
+        },
+        {
+          "title": "Hyperpigmentation",
+          "publisher": "Cleveland Clinic",
+          "url": "https://my.clevelandclinic.org/health/diseases/21885-hyperpigmentation"
+        },
+        {
+          "title": "Postinflammatory hyperpigmentation",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/postinflammatory-hyperpigmentation"
+        },
+        {
+          "title": "Warning on skin products with mercury and/or hydroquinone",
+          "publisher": "U.S. Food and Drug Administration",
+          "url": "https://www.fda.gov/consumers/health-fraud-scams/fda-warns-consumers-skin-products-containing-mercury-andor-hydroquinone"
+        },
+        {
+          "title": "Niacinamide: what it is and skin benefits",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/niacinamide"
+        },
+        {
+          "title": "Pregnancy skin care",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/pregnancy-skin-care"
+        }
+      ]
+    },
+    {
+      "id": "dark-circles",
+      "name": "Dark circles",
+      "looksLike": [
+        "Under your eyes looks blue, purple, brown or darker than the rest of your face.",
+        "You look tired even after resting.",
+        "Shadows or puffiness under the eyes.",
+        "They look stronger after a short night."
+      ],
+      "why": "Often genes, thinner skin with age, poor sleep, allergies, eye rubbing or sun. Creams can only help some of these.",
+      "do": [
+        "Aim for at least seven hours of sleep.",
+        "Wear sunscreen and sunglasses.",
+        "Hold a cool compress under your eyes for puffiness.",
+        "Sleep with your head slightly raised.",
+        "Look after allergies or eczema, and use concealer whenever you like."
+      ],
+      "avoid": [
+        "Rubbing your eyes.",
+        "Smoking and heavy drinking.",
+        "Strong acids close to the eyes.",
+        "Trying a brand-new product right on your eye area first."
+      ],
+      "ingredients": [
+        {
+          "name": "Caffeine",
+          "does": "Narrows blood vessels so eyes can look less puffy for a while.",
+          "strength": "any",
+          "howOften": "Each morning",
+          "caution": "Effect is temporary. Stop if it stings.",
+          "evidence": "limited"
+        },
+        {
+          "name": "Vitamin C",
+          "does": "May help even out brown-toned circles.",
+          "strength": "any",
+          "howOften": "Once a day",
+          "caution": "The eye area is delicate. Patch test and stop if it stings.",
+          "evidence": "limited"
+        },
+        {
+          "name": "Hyaluronic acid",
+          "does": "Plumps dry under-eye skin so shadows can look softer.",
+          "strength": "any",
+          "howOften": "Morning and night",
+          "caution": "Very gentle for most people.",
+          "evidence": "limited"
+        },
+        {
+          "name": "Retinol (made for eyes)",
+          "does": "May smooth thin skin over time.",
+          "strength": "the lowest you can find",
+          "howOften": "Every other night",
+          "caution": "Skip it if you are pregnant, trying to be, or breastfeeding. It can sting and flake at first and makes skin more sun-sensitive. Do not use it on broken or sunburned skin.",
+          "evidence": "limited"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Fragrance (perfume)",
+          "why": "It is a common cause of stinging and irritation. \"Unscented\" can still hide fragrance, so look for \"fragrance-free\"."
+        },
+        {
+          "name": "Hydroquinone",
+          "why": "Only with a prescription and a doctor watching. The FDA warns against shop-bought creams with it."
+        },
+        {
+          "name": "Glycolic acid and strong peels near the eyes",
+          "why": "This skin is thin and easy to irritate."
+        }
+      ],
+      "products": [
+        {
+          "slot": "eye",
+          "type": "Caffeine eye gel",
+          "lookFor": [
+            "caffeine",
+            "fragrance-free"
+          ],
+          "skip": [
+            "fragrance",
+            "strong acids"
+          ],
+          "how": "Tap a tiny amount under each eye each morning.",
+          "when": "am"
+        },
+        {
+          "slot": "eye",
+          "type": "Night eye cream",
+          "lookFor": [
+            "hyaluronic acid",
+            "ceramides",
+            "fragrance-free"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Pat on before your moisturiser at night.",
+          "when": "pm"
+        },
+        {
+          "slot": "cleanser",
+          "type": "Gentle cleanser safe around eyes",
+          "lookFor": [
+            "gentle",
+            "fragrance-free"
+          ],
+          "skip": [
+            "gritty beads",
+            "fragrance"
+          ],
+          "how": "Remove eye makeup softly. Never drag.",
+          "when": "pm"
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Plain face moisturiser",
+          "lookFor": [
+            "ceramides",
+            "glycerin"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Apply gently around the eyes, morning and night.",
+          "when": "both"
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "mineral",
+            "broad-spectrum",
+            "SPF 30 or higher",
+            "fragrance-free"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Pick an oil-free, non-comedogenic one.",
+            "dry": "Pick a cream one.",
+            "combination": "A light lotion usually suits the whole face.",
+            "normal": "Pick whichever you will happily wear every day."
+          }
+        }
+      ],
+      "ifSensitive": "Stick to a cool compress, plain moisturiser and mineral sunscreen.",
+      "expect": "Puffiness can improve the same day. Colour changes are slow and small, and inherited or hollow-shaped circles may not change with creams.",
+      "seeAPro": "See a doctor if only one eye is affected, swelling is a lot, or the circles keep getting worse.",
+      "sources": [
+        {
+          "title": "Dark circles under eyes",
+          "publisher": "Cleveland Clinic",
+          "url": "https://my.clevelandclinic.org/health/diseases/23128-dark-circles-under-eyes"
+        },
+        {
+          "title": "Is caffeine good for your skin?",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/benefits-of-caffeine-for-skin-care"
+        },
+        {
+          "title": "The correct order for skin care products",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/proper-skin-care-product-order"
+        },
+        {
+          "title": "Retinol",
+          "publisher": "Cleveland Clinic",
+          "url": "https://my.clevelandclinic.org/health/treatments/23293-retinol"
+        }
+      ]
+    },
+    {
+      "id": "texture",
+      "name": "Rough or bumpy texture",
+      "looksLike": [
+        "Skin feels like sandpaper.",
+        "Lots of tiny goosebump-like bumps, often on cheeks or upper arms.",
+        "Little bumps that are skin-coloured, red or brown.",
+        "Foundation catches on uneven spots."
+      ],
+      "why": "Dead skin builds up and can plug follicles, often with dryness. Small harmless bumps like this are called keratosis pilaris and often run in families.",
+      "do": [
+        "Moisturise often, especially on damp skin after washing.",
+        "Smooth with a gentle acid or urea a few times a week.",
+        "Use a mild cleanser and lukewarm water.",
+        "Run a humidifier when the air is dry.",
+        "Wear sunscreen daily."
+      ],
+      "avoid": [
+        "Scrubbing hard.",
+        "Hot, long showers and bar soap.",
+        "Picking the bumps.",
+        "Using exfoliants more than the label says."
+      ],
+      "ingredients": [
+        {
+          "name": "Urea",
+          "does": "Softens and smooths rough skin.",
+          "strength": "about 3 to 10% on your face",
+          "howOften": "Once a day",
+          "caution": "Can sting. Keep away from eyes and broken skin.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Lactic acid",
+          "does": "Loosens built-up cells and adds moisture.",
+          "strength": "10% or less",
+          "howOften": "A few nights a week",
+          "caution": "Makes skin burn more easily, so wear sunscreen while you use it and for a week after. Stop if it stings and stays sore.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Glycolic acid",
+          "does": "Smooths the surface over time.",
+          "strength": "10% or less",
+          "howOften": "A few nights a week",
+          "caution": "Makes skin burn more easily, so wear sunscreen while you use it and for a week after. Stop if it stings and stays sore.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Salicylic acid",
+          "does": "Helps unplug follicles.",
+          "strength": "0.5 to 2%",
+          "howOften": "A few times a week",
+          "caution": "Can dry you out. If pregnant, check with your doctor.",
+          "evidence": "limited"
+        },
+        {
+          "name": "Retinol",
+          "does": "Keeps follicles from plugging.",
+          "strength": "the lowest you can find to start",
+          "howOften": "Every other night",
+          "caution": "Skip it if you are pregnant, trying to be, or breastfeeding. It can sting and flake at first and makes skin more sun-sensitive. Do not use it on broken or sunburned skin.",
+          "evidence": "limited"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Gritty scrubs",
+          "why": "Scrubbing irritates skin and can make things look worse."
+        },
+        {
+          "name": "Fragrance (perfume)",
+          "why": "It is a common cause of stinging and irritation. \"Unscented\" can still hide fragrance, so look for \"fragrance-free\"."
+        },
+        {
+          "name": "Drying alcohols in toners and astringents",
+          "why": "They strip your skin and can sting."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Mild cleanser",
+          "lookFor": [
+            "gentle",
+            "fragrance-free"
+          ],
+          "skip": [
+            "bar soap",
+            "gritty beads"
+          ],
+          "how": "Wash morning and night with lukewarm water.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "A gel, or a salicylic acid one.",
+            "dry": "Cream.",
+            "combination": "Water-based foam.",
+            "normal": "Gel."
+          }
+        },
+        {
+          "slot": "exfoliant",
+          "type": "Smoothing acid lotion",
+          "lookFor": [
+            "lactic acid",
+            "glycolic acid",
+            "salicylic acid"
+          ],
+          "skip": [
+            "scrub beads"
+          ],
+          "how": "A few nights a week, on clean skin. Do not use on the same night as a retinoid.",
+          "when": "pm"
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Softening cream",
+          "lookFor": [
+            "urea",
+            "ceramides",
+            "oil-free"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Apply to damp skin morning and night.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "Oil-free light cream.",
+            "dry": "Thicker cream.",
+            "combination": "Cream on rough spots, lighter elsewhere.",
+            "normal": "Cream."
+          }
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "broad-spectrum",
+            "SPF 30 or higher",
+            "water-resistant"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Pick an oil-free, non-comedogenic one.",
+            "dry": "Pick a cream one.",
+            "combination": "A light lotion usually suits the whole face.",
+            "normal": "Pick whichever you will happily wear every day."
+          }
+        }
+      ],
+      "ifSensitive": "Skip the acids. Use a fragrance-free cream daily and try low urea after a patch test.",
+      "expect": "Skin can feel smoother in a few weeks. Keratosis pilaris cannot be cured, so keep up a gentle routine.",
+      "seeAPro": "See a dermatologist if bumps are painful, spreading, very itchy, leave scars, or do not improve with home care.",
+      "sources": [
+        {
+          "title": "Keratosis pilaris: self-care",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/diseases/a-z/keratosis-pilaris-self-care"
+        },
+        {
+          "title": "Keratosis pilaris",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/keratosis-pilaris"
+        },
+        {
+          "title": "How to safely exfoliate at home",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+        },
+        {
+          "title": "Urea",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/urea"
+        },
+        {
+          "title": "Alpha hydroxy acids",
+          "publisher": "U.S. Food and Drug Administration",
+          "url": "https://www.fda.gov/cosmetics/cosmetic-ingredients/alpha-hydroxy-acids"
+        }
+      ]
+    },
+    {
+      "id": "fine-lines",
+      "name": "Fine lines",
+      "looksLike": [
+        "Small creases around your eyes or mouth.",
+        "Lines on your forehead that linger a bit after you relax.",
+        "Lines that stand out more when your skin is dry.",
+        "Skin that feels a little less springy."
+      ],
+      "why": "Skin naturally makes less collagen and holds less moisture with time, and sun speeds it up.",
+      "do": [
+        "Wear sunscreen every single day. It matters most.",
+        "Moisturise morning and night.",
+        "Try a low retinol at night and build up slowly.",
+        "Add vitamin C in the morning.",
+        "Give any new product about three months."
+      ],
+      "avoid": [
+        "Tanning, indoors or out.",
+        "Smoking.",
+        "Doubling up the same active in several products.",
+        "Harsh scrubs."
+      ],
+      "ingredients": [
+        {
+          "name": "Retinol",
+          "does": "Speeds skin renewal and can soften fine lines.",
+          "strength": "the lowest you can find to start",
+          "howOften": "Every other night, pea-sized amount",
+          "caution": "Skip it if you are pregnant, trying to be, or breastfeeding. It can sting and flake at first and makes skin more sun-sensitive. Do not use it on broken or sunburned skin. Pause it a few days before waxing.",
+          "evidence": "strong"
+        },
+        {
+          "name": "Vitamin C",
+          "does": "An antioxidant that supports collagen.",
+          "strength": "any",
+          "howOften": "Each morning, under sunscreen",
+          "caution": "Can tingle. Patch test.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Hyaluronic acid",
+          "does": "Plumps skin so lines look softer for a while.",
+          "strength": "any",
+          "howOften": "Morning and night",
+          "caution": "Very gentle for most people.",
+          "evidence": "moderate"
+        },
+        {
+          "name": "Niacinamide",
+          "does": "May soften the look of fine lines.",
+          "strength": "usually 5% or less",
+          "howOften": "Once or twice a day",
+          "caution": "Rarely it itches or stings. Patch test first and do not stack several products that contain it.",
+          "evidence": "limited"
+        },
+        {
+          "name": "Glycolic acid",
+          "does": "Can smooth fine lines with regular use.",
+          "strength": "10% or less",
+          "howOften": "A few nights a week, not with retinol",
+          "caution": "Makes skin burn more easily, so wear sunscreen while you use it and for a week after. Stop if it stings and stays sore.",
+          "evidence": "moderate"
+        }
+      ],
+      "skipIngredients": [
+        {
+          "name": "Gritty scrubs",
+          "why": "Scrubbing irritates skin and can make things look worse."
+        },
+        {
+          "name": "Fragrance (perfume)",
+          "why": "It is a common cause of stinging and irritation. \"Unscented\" can still hide fragrance, so look for \"fragrance-free\"."
+        },
+        {
+          "name": "Retinoids during pregnancy or breastfeeding",
+          "why": "They can put a baby at risk. Vitamin C and sunscreen are good stand-ins."
+        }
+      ],
+      "products": [
+        {
+          "slot": "cleanser",
+          "type": "Gentle non-stripping cleanser",
+          "lookFor": [
+            "gentle",
+            "fragrance-free"
+          ],
+          "skip": [
+            "gritty beads",
+            "exfoliating cleanser with your retinol"
+          ],
+          "how": "Wash once or twice a day.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "Foaming.",
+            "dry": "Cream.",
+            "combination": "Water-based foam.",
+            "normal": "Gel."
+          }
+        },
+        {
+          "slot": "serum",
+          "type": "Vitamin C serum",
+          "lookFor": [
+            "ascorbic acid",
+            "opaque bottle"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Every morning before moisturiser.",
+          "when": "am"
+        },
+        {
+          "slot": "serum",
+          "type": "Retinol night serum",
+          "lookFor": [
+            "retinol"
+          ],
+          "skip": [
+            "a second retinoid product"
+          ],
+          "how": "Pea-sized, every other night at first. Put moisturiser underneath if it stings.",
+          "when": "pm",
+          "bySkinType": {
+            "oily": "A light gel or serum.",
+            "dry": "A retinol in a cream base.",
+            "combination": "A serum, go easy on dry spots.",
+            "normal": "Any texture."
+          }
+        },
+        {
+          "slot": "moisturiser",
+          "type": "Hydrating moisturiser",
+          "lookFor": [
+            "ceramides",
+            "glycerin",
+            "hyaluronic acid"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Morning and night.",
+          "when": "both",
+          "bySkinType": {
+            "oily": "Gel.",
+            "dry": "Cream.",
+            "combination": "Lotion, cream on dry spots.",
+            "normal": "Lotion or cream."
+          }
+        },
+        {
+          "slot": "eye",
+          "type": "Eye moisturiser",
+          "lookFor": [
+            "hyaluronic acid",
+            "fragrance-free"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Pat on before moisturiser at night.",
+          "when": "pm"
+        },
+        {
+          "slot": "sunscreen",
+          "type": "Broad-spectrum sunscreen",
+          "lookFor": [
+            "broad-spectrum",
+            "SPF 30 or higher",
+            "water-resistant"
+          ],
+          "skip": [
+            "fragrance"
+          ],
+          "how": "Use at least a teaspoon on your face every morning, as your last skin care step. Reapply every two hours when you are outside.",
+          "when": "am",
+          "bySkinType": {
+            "oily": "Pick an oil-free, non-comedogenic one.",
+            "dry": "Pick a cream one.",
+            "combination": "A light lotion usually suits the whole face.",
+            "normal": "Pick whichever you will happily wear every day."
+          }
+        }
+      ],
+      "ifSensitive": "Use retinol twice a week over moisturiser, or skip it and rely on sunscreen, moisturiser and hyaluronic acid.",
+      "expect": "Plumping shows quickly but fades. Retinol takes about three months and the change is modest.",
+      "seeAPro": "See a dermatologist for deeper wrinkles or if you want stronger options.",
+      "sources": [
+        {
+          "title": "Products for younger-looking skin",
+          "publisher": "Cleveland Clinic",
+          "url": "https://health.clevelandclinic.org/anti-aging-skin-care"
+        },
+        {
+          "title": "Retinol",
+          "publisher": "Cleveland Clinic",
+          "url": "https://my.clevelandclinic.org/health/treatments/23293-retinol"
+        },
+        {
+          "title": "Retinoid or retinol?",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/anti-aging/retinoid-retinol"
+        },
+        {
+          "title": "Alpha hydroxy acid facial treatments",
+          "publisher": "DermNet",
+          "url": "https://dermnetnz.org/topics/alpha-hydroxy-acid-facial-treatments"
+        },
+        {
+          "title": "Pregnancy skin care",
+          "publisher": "American Academy of Dermatology",
+          "url": "https://www.aad.org/public/everyday-care/skin-care-secrets/routine/pregnancy-skin-care"
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "a": "Retinol or adapalene",
+      "b": "Glycolic or lactic acid",
+      "why": "Both can irritate, so together they can leave you red and peeling.",
+      "rule": "Alternate nights."
+    },
+    {
+      "a": "Retinol or adapalene",
+      "b": "Salicylic acid",
+      "why": "Both dry your skin.",
+      "rule": "Salicylic acid in the morning and retinoid at night, or alternate days."
+    },
+    {
+      "a": "Retinol or adapalene",
+      "b": "Benzoyl peroxide",
+      "why": "Two strong actives together raise the chance of dryness and irritation.",
+      "rule": "Use one at a time unless a doctor or a ready-made combination label says otherwise."
+    },
+    {
+      "a": "Benzoyl peroxide",
+      "b": "Salicylic acid",
+      "why": "Two acne products at once dry and irritate more.",
+      "rule": "Pick one. If your skin gets sore, use only one acne product at a time."
+    },
+    {
+      "a": "Vitamin C",
+      "b": "Glycolic or lactic acid",
+      "why": "Layering them can upset your skin.",
+      "rule": "Vitamin C in the morning, acid at night."
+    },
+    {
+      "a": "Vitamin C",
+      "b": "Retinol",
+      "why": "Stacking them can be a lot for your skin.",
+      "rule": "Vitamin C in the morning, retinol at night. Add them one at a time."
+    },
+    {
+      "a": "Retinol",
+      "b": "Morning use",
+      "why": "Sunlight weakens retinol and it makes skin more sun-sensitive.",
+      "rule": "Use it only at night and wear sunscreen by day."
+    },
+    {
+      "a": "Glycolic or lactic acid",
+      "b": "Sun without sunscreen",
+      "why": "Acids make you burn more easily.",
+      "rule": "Wear sunscreen daily while using them and for a week after."
+    },
+    {
+      "a": "Physical scrub",
+      "b": "Acid exfoliant or retinoid",
+      "why": "Too much exfoliation leaves skin raw.",
+      "rule": "Drop the scrub."
+    },
+    {
+      "a": "Exfoliating cleanser",
+      "b": "Leave-on exfoliant",
+      "why": "You are exfoliating twice in one go.",
+      "rule": "Use one or the other as your first step."
+    },
+    {
+      "a": "Retinol",
+      "b": "A second retinoid",
+      "why": "Doubling up adds irritation, not results.",
+      "rule": "Use one retinoid product at a time."
+    },
+    {
+      "a": "Retinol or adapalene",
+      "b": "Facial waxing",
+      "why": "Waxing can take off more skin than it should.",
+      "rule": "Stop the retinoid a few days before waxing."
+    },
+    {
+      "a": "Sunscreen",
+      "b": "Moisturiser and makeup order",
+      "why": "The wrong order can weaken your protection.",
+      "rule": "Skin treatments first, then moisturiser, then sunscreen, then makeup."
+    }
+  ]
+}

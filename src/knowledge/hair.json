@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "basics": {
+    "wash": "Wash as often as your scalp and hair need. Oily or fine hair may need it daily; curly and coily hair much less. Put shampoo on your scalp and let the suds rinse through your lengths.",
+    "condition": "Condition after every shampoo. Fine or straight hair: mostly the ends. Dry, curly or coily hair: the whole length.",
+    "heat": "Air-dry when you can. When you do use heat, pick the lowest setting that works, use a heat protectant, and aim for once a week or less.",
+    "brush": "Brush only to style, never for a set number of strokes. Use a wide-tooth comb, start at the ends and work up. Curly and coily hair detangles best damp and with conditioner.",
+    "sources": [
+      { "title": "Tips for healthy hair", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/healthy-hair-tips" },
+      { "title": "10 hair care habits that can damage your hair", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/habits-that-damage-hair" },
+      { "title": "How often should you wash your hair?", "publisher": "Cleveland Clinic", "url": "https://health.clevelandclinic.org/the-dirty-truth-about-washing-your-hair" }
+    ]
+  },
+  "byTexture": {
+    "straight": {
+      "washEvery": "Every 1 to 2 days if your hair is fine or your scalp gets oily. Every day is fine.",
+      "detangle": "Let it dry a little first, then use a wide-tooth comb from the ends up.",
+      "dry": "Wrap it in a towel or T-shirt, don't rub, then air-dry or blow-dry on low.",
+      "use": ["A gentle or volumizing shampoo", "A light conditioner on the ends", "Heat protectant before any hot tool"],
+      "avoid": ["Heavy conditioner or oil near your roots", "Rough towel rubbing", "Tight styles worn all day"],
+      "tip": "If your roots go flat or greasy fast, check that no conditioner or leave-in is landing on your scalp."
+    },
+    "wavy": {
+      "washEvery": "About every 2 to 4 days. Go more often if your scalp is oily, less if your ends feel dry.",
+      "detangle": "Comb gently with a wide-tooth comb while damp with conditioner in, from the ends up.",
+      "dry": "Blot with a T-shirt, then air-dry when you can. Use low heat if you need it.",
+      "use": ["A gentle shampoo", "Conditioner from mid-lengths to ends", "A light leave-in on frizzy spots"],
+      "avoid": ["Brushing it dry", "Heavy creams that pull your waves flat", "High heat"],
+      "tip": "Your waves can sit between straight and curly, so start in the middle and adjust by how your hair feels."
+    },
+    "curly": {
+      "washEvery": "When it needs it: often about once a week, and at least every 2 to 3 weeks.",
+      "detangle": "Soak it, add leave-in or conditioner, and work in sections with your fingers or a wide-tooth comb. Never brush it dry.",
+      "dry": "Wrap it in a towel or T-shirt to soak up water, then let it air-dry.",
+      "use": ["A moisturizing shampoo", "A thick conditioner all over", "A leave-in or a little oil on the lengths"],
+      "avoid": ["Washing so often your hair feels parched", "Dry brushing", "Frequent hot tools"],
+      "tip": "Sleep with your hair loosely up or in a loose braid to cut down frizz and breakage."
+    },
+    "coily": {
+      "washEvery": "About once a week or every other week. Don't go longer than 2 to 3 weeks.",
+      "detangle": "In the shower, with conditioner in, section by section with your fingers or a wide-tooth comb.",
+      "dry": "Press water out gently with a towel or T-shirt and air-dry. If you use heat, protect first and keep it low.",
+      "use": ["A moisturizing shampoo", "Conditioner on every wash, extra on the ends", "Leave-in and a little oil for moisture"],
+      "avoid": ["Braids or weaves that pull or hurt", "Relaxer over already relaxed hair", "Pressing more than once a week"],
+      "tip": "Your scalp's oil struggles to travel down tight coils, so dryness is normal and moisture is your friend."
+    }
+  },
+  "concerns": [
+    {
+      "id": "frizz",
+      "name": "Frizz and flyaways",
+      "looksLike": ["A fuzzy halo of short hairs", "Hair that puffs up or won't lie smooth", "A rough feel along the lengths", "Waves or curls that lose their shape"],
+      "why": "Dry or damaged hair has a rougher outer layer, so strands catch on each other and stick out. Rough handling, heat and chemical services add to it.",
+      "do": ["Condition after every shampoo.", "Put a leave-in on the frizzy parts while your hair is still a bit damp.", "Blot with a towel or T-shirt instead of rubbing.", "Air-dry when you can and keep hot tools on low.", "Sleep with long hair loosely braided or tied up."],
+      "avoid": ["Brushing curls while dry", "Rubbing your hair with a towel", "High heat and stacked chemical services"],
+      "ingredients": [
+        { "name": "Silicones (such as dimethicone)", "does": "Coat and smooth the strand so it catches less.", "strength": "any", "howOften": "Each wash, in conditioner or leave-in", "caution": "Can build up. Use a clarifying shampoo now and then if hair feels coated.", "evidence": "moderate" },
+        { "name": "Cationic conditioning agents (words like 'behentrimonium' or 'polyquaternium')", "does": "Smooth the surface and cut static.", "strength": "any", "howOften": "Each wash", "caution": "Keep heavy formulas off your roots.", "evidence": "moderate" },
+        { "name": "Argan oil", "does": "Adds a soft finish to dry, frizzy sections.", "strength": "a drop or two", "howOften": "As needed", "caution": "Skip it if you get dandruff or your fine hair goes flat.", "evidence": "limited" }
+      ],
+      "skipIngredients": [{ "name": "Strong long-hold products", "why": "Combing them out can break hair and leave it rougher." }],
+      "products": [
+        { "slot": "shampoo", "type": "Gentle moisturizing shampoo", "lookFor": ["moisturizing", "for dry or frizzy hair"], "skip": ["clarifying as your everyday wash"], "how": "Massage into your scalp and let it rinse through the lengths." },
+        { "slot": "conditioner", "type": "Smoothing conditioner", "lookFor": ["smoothing", "dimethicone", "glycerin"], "skip": ["formulas that leave your hair limp or coated"], "how": "After every shampoo.", "byTexture": { "straight": "Light formula, ends only.", "wavy": "Mid-lengths to ends.", "curly": "Thick formula, whole length.", "coily": "Rich formula, whole length, comb through before rinsing." } },
+        { "slot": "styling", "type": "Leave-in conditioner", "lookFor": ["leave-in", "detangling"], "skip": ["rinse-off conditioner used as a leave-in"], "how": "Use a little on damp hair, away from your scalp.", "byTexture": { "straight": "A light spray.", "wavy": "A light spray or lotion.", "curly": "A cream, in sections.", "coily": "A rich cream, then a little oil." } },
+        { "slot": "tool", "type": "Wide-tooth comb", "lookFor": ["wide, smooth teeth"], "skip": ["brushes that snag"], "how": "Start at the ends and work up." }
+      ],
+      "expect": "It can look smoother from the first good conditioning. Damage itself only goes as hair grows and gets trimmed.",
+      "seeAPro": "If frizz or breakage carries on after a few months of gentle care, or your hair texture suddenly changes, see a board-certified dermatologist.",
+      "sources": [
+        { "title": "Dermatologists' top tips for using leave-in conditioner", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/leave-in-conditioner-tips" },
+        { "title": "6 curly hair care tips from dermatologists", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/curly-hair-care" },
+        { "title": "Shampoos", "publisher": "DermNet", "url": "https://dermnetnz.org/topics/shampoo" }
+      ]
+    },
+    {
+      "id": "breakage",
+      "name": "Breakage and damaged hair",
+      "looksLike": ["Short broken pieces around your head", "Hair that snaps when you comb it", "Split or white-tipped ends", "Uneven lengths you didn't cut", "Hair that feels weak or rough"],
+      "why": "Heat, bleach, colour, relaxers, tight styles and rough handling weaken the hair shaft until it snaps.",
+      "do": ["Cut back on heat, to once a week or less if you can.", "Condition after every shampoo.", "Detangle gently with a wide-tooth comb from the ends up.", "Wear looser styles with covered elastics.", "Do only one chemical service at a time and space out touch-ups to every 8 to 10 weeks or longer.", "Trim damaged ends."],
+      "avoid": ["Tight ponytails, buns and braids", "Rubbing your hair dry", "Hot-oil treatments on fragile hair", "At-home bleach, perms or relaxers while hair is breaking"],
+      "ingredients": [
+        { "name": "Hydrolyzed protein (keratin, wheat, rice or silk)", "does": "Temporarily patches weak spots and adds strength.", "strength": "any", "howOften": "Each wash or as the label says", "caution": "Can rarely cause hives. Stop if it does.", "evidence": "moderate" },
+        { "name": "Silicones (such as dimethicone)", "does": "Cut friction so less hair breaks when you comb.", "strength": "any", "howOften": "Each wash", "caution": "Can build up over time.", "evidence": "moderate" },
+        { "name": "Cationic conditioning agents (words like 'behentrimonium')", "does": "Smooth the surface and make detangling easier.", "strength": "any", "howOften": "Each wash", "caution": "Keep heavy formulas off your roots.", "evidence": "moderate" }
+      ],
+      "skipIngredients": [{ "name": "Harsh cleansing on every wash", "why": "Strong sulfate or clarifying washes can leave damaged hair drier and rougher." }],
+      "products": [
+        { "slot": "shampoo", "type": "Damaged-hair shampoo", "lookFor": ["hydrolyzed protein", "for damaged hair"], "skip": ["clarifying as your everyday wash"], "how": "Scalp only, as often as your texture needs." },
+        { "slot": "conditioner", "type": "Strengthening conditioner", "lookFor": ["hydrolyzed keratin", "dimethicone"], "skip": ["formulas that leave your hair limp or coated"], "how": "After every shampoo.", "byTexture": { "straight": "Ends only.", "wavy": "Mid-lengths to ends.", "curly": "Whole length.", "coily": "Whole length, extra on the ends." } },
+        { "slot": "styling", "type": "Heat protectant", "lookFor": ["heat protectant"], "skip": ["strong long-hold formulas"], "how": "Before every time you use heat." },
+        { "slot": "tool", "type": "Wide-tooth comb and covered hair ties", "lookFor": ["smooth teeth", "fabric-covered elastics"], "skip": ["bare rubber bands"], "how": "Comb gently and tie loosely." }
+      ],
+      "expect": "Less snapping can show within a few weeks. Broken and split hair can't be mended for good, so full recovery takes months of growth and trims.",
+      "seeAPro": "If breakage keeps going after you change your routine, or you notice thinning or bald spots, see a board-certified dermatologist.",
+      "sources": [
+        { "title": "How to stop damaging your hair", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/diseases/hair-loss/insider/stop-damage" },
+        { "title": "Shampoos", "publisher": "DermNet", "url": "https://dermnetnz.org/topics/shampoo" },
+        { "title": "Hair loss: Tips for managing", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/diseases/hair-loss/treatment/tips" }
+      ]
+    },
+    {
+      "id": "low-volume",
+      "name": "Flat hair with little volume",
+      "looksLike": ["Hair lies close to your head", "Roots go flat soon after washing", "Fine, soft strands", "Styles that don't hold their lift"],
+      "why": "Often it's simply fine strands, weighed down by heavy products or oil. That is different from losing hair.",
+      "do": ["Wash often enough that oil doesn't flatten your roots.", "Use a volumizing shampoo.", "Put a light conditioner on the ends only.", "Use as little leave-in as you can get away with.", "Ask a stylist for a cut that builds fullness."],
+      "avoid": ["'Conditioning' shampoos and intensive conditioners", "Oils and heavy creams near your roots", "High heat on fine hair"],
+      "ingredients": [
+        { "name": "Hydrolyzed protein", "does": "Coats strands so they feel and look a bit thicker.", "strength": "any", "howOften": "Each wash", "caution": "It's a temporary effect that washes out.", "evidence": "moderate" },
+        { "name": "Volumizing (label word)", "does": "Lighter formula that leaves less weight behind.", "strength": "any", "howOften": "Each wash", "caution": "Finding your match takes some trial and error.", "evidence": "limited" },
+        { "name": "Lightweight conditioner for fine hair (label words)", "does": "Smooths your ends without flattening the roots.", "strength": "any", "howOften": "After every shampoo", "caution": "Ends only.", "evidence": "limited" }
+      ],
+      "skipIngredients": [{ "name": "Heavy oils", "why": "They weigh fine hair down." }],
+      "products": [
+        { "slot": "shampoo", "type": "Volumizing shampoo", "lookFor": ["volumizing", "hydrolyzed protein"], "skip": ["conditioning shampoo", "2-in-1"], "how": "Massage into your scalp every 1 to 2 days, or as your scalp needs.", "byTexture": { "straight": "Daily is fine.", "wavy": "Every 2 days or so.", "curly": "Only as often as your curls can handle without drying out.", "coily": "Weekly or every other week is usually plenty." } },
+        { "slot": "conditioner", "type": "Light conditioner for fine hair", "lookFor": ["fine hair", "lightweight"], "skip": ["intensive", "heavy butters"], "how": "On the ends only, then rinse.", "byTexture": { "straight": "Ends only.", "wavy": "Ends only.", "curly": "Whole length, rinse well and keep it off your scalp.", "coily": "Whole length, rinse well and keep it off your scalp." } },
+        { "slot": "styling", "type": "Mousse or volume spray", "lookFor": ["volumizing"], "skip": ["heavy creams", "strong long-hold formulas"], "how": "A small amount when you want lift, and wash it out after." }
+      ],
+      "expect": "Fuller-looking hair can show from the first wash. It doesn't change how many hairs you have or how thick they grow.",
+      "seeAPro": "If your part is widening, your ponytail is shrinking or you're shedding more, that may be thinning. See a dermatologist early.",
+      "sources": [
+        { "title": "Hair loss in new moms: Dermatologist tips", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/diseases/hair-loss/insider/new-moms" },
+        { "title": "Shampoos", "publisher": "DermNet", "url": "https://dermnetnz.org/topics/shampoo" },
+        { "title": "Tressed to impress: tips for keeping your mane magnificent", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/news/tressed-to-impress-hair-tips" }
+      ]
+    },
+    {
+      "id": "thinning",
+      "name": "Thinning hair",
+      "looksLike": ["A part that looks wider than before", "A thinner ponytail", "More scalp showing at the crown or temples", "More hair than usual in your brush or drain"],
+      "why": "It can run in families, or follow illness, stress, weight loss, low iron and other causes. Losing 50 to 100 hairs a day is normal.",
+      "do": ["See a dermatologist early to find the cause.", "Handle your hair gently and keep styles loose.", "Eat enough protein and iron and don't crash diet.", "Ask for a blood test before taking supplements.", "If it's gradual, hereditary pattern thinning, ask a doctor or pharmacist about minoxidil. It is the over-the-counter option: it can slow loss and regrow some hair for some people, not all, and only while you keep using it."],
+      "avoid": ["Tight ponytails, buns, braids and extensions that pull", "Hot oil, harsh home colour, perms and relaxers", "Trusting shampoos to regrow hair. They can't.", "Supplements you haven't been tested for, since too much selenium or vitamin A or E can add to hair loss"],
+      "ingredients": [
+        { "name": "Minoxidil", "does": "Can slow pattern hair loss and help some regrowth.", "strength": "2% or 5% liquid, or 5% foam", "howOften": "Follow your product's label: liquid is usually twice a day, women's 5% foam once a day", "caution": "Don't use it if you're under 18, pregnant or breastfeeding, your loss is sudden, patchy, after childbirth or unexplained, or your scalp is irritated. Ask a doctor first if you have heart, kidney or liver disease. Stop and get help for chest pain, fast heartbeat, dizziness or swelling. Shedding can rise in the first weeks.", "evidence": "strong" },
+        { "name": "Hydrolyzed protein", "does": "Makes the hair you have look fuller. It does not regrow hair.", "strength": "any", "howOften": "Each wash", "caution": "Cosmetic effect only.", "evidence": "limited" },
+        { "name": "Moisturizing conditioner and detangler", "does": "Cut breakage so you keep more length.", "strength": "any", "howOften": "After every shampoo", "caution": "Does not treat hair loss.", "evidence": "limited" }
+      ],
+      "skipIngredients": [{ "name": "'Hair growth' supplements and shampoos", "why": "Shampoos can't regrow hair, and supplements aren't checked by the FDA for effectiveness the way medicines are." }],
+      "products": [
+        { "slot": "shampoo", "type": "Gentle volumizing shampoo", "lookFor": ["gentle", "volumizing"], "skip": ["harsh or clarifying as your everyday wash"], "how": "Scalp only, as often as your texture needs." },
+        { "slot": "conditioner", "type": "Moisturizing conditioner", "lookFor": ["moisturizing"], "skip": ["heavy formulas on fine roots"], "how": "After every shampoo.", "byTexture": { "straight": "Ends only.", "wavy": "Mid-lengths to ends.", "curly": "Whole length.", "coily": "Whole length." } },
+        { "slot": "scalp", "type": "Over-the-counter minoxidil (only for hereditary pattern thinning)", "lookFor": ["minoxidil 2%", "minoxidil 5%"], "skip": ["sharing someone else's product"], "how": "Apply to a dry scalp exactly as the label says, wash your hands after, and keep it off your face. More does not work faster." },
+        { "slot": "tool", "type": "Microfiber towel and wide-tooth comb", "lookFor": ["microfiber", "wide teeth"], "skip": ["tight hair ties"], "how": "Blot, then comb only as much as you need." }
+      ],
+      "expect": "Minoxidil needs steady use: often 4 to 6 months to see anything and up to a year for the full effect. If you stop, the gains fade. It does not work for everyone.",
+      "seeAPro": "As soon as you notice thinning. Go promptly for sudden or patchy loss, a sore, red or scaly scalp, or if minoxidil irritates you. Prescription options and light or injection treatments need a doctor.",
+      "sources": [
+        { "title": "Thinning hair and hair loss: Could it be female pattern hair loss?", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/diseases/hair-loss/types/female-pattern" },
+        { "title": "Minoxidil", "publisher": "DermNet", "url": "https://dermnetnz.org/topics/minoxidil-solution" },
+        { "title": "Minoxidil Topical", "publisher": "MedlinePlus", "url": "https://medlineplus.gov/druginfo/meds/a689003.html" },
+        { "title": "Minoxidil 5% foam for women, Drug Facts", "publisher": "DailyMed", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=dbda95f2-11a8-4b2f-af45-b791342fff70" },
+        { "title": "Hair loss", "publisher": "NHS", "url": "https://www.nhs.uk/conditions/hair-loss/" },
+        { "title": "Hair loss: Tips for managing", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/diseases/hair-loss/treatment/tips" }
+      ]
+    },
+    {
+      "id": "dandruff",
+      "name": "Flakes and an itchy scalp",
+      "looksLike": ["White or yellowish flakes in your hair or on your shoulders", "An itchy scalp", "Small scaly patches on your scalp", "Flakes that get worse in winter"],
+      "why": "A yeast that lives on skin, your scalp's oil and your own sensitivity are all thought to play a part. Stress and poor sleep can make it flare.",
+      "do": ["Use a dandruff shampoo on your scalp, not just your hair.", "Leave it on for the time on the label, often 5 to 10 minutes.", "Use it often enough: about twice a week for straight or oily hair, about once a week for curly or coily hair.", "If one doesn't help, alternate with a different active ingredient.", "Give it up to 4 weeks, then keep using it now and then to stop flakes coming back."],
+      "avoid": ["Oils on your scalp", "Letting styling product build up", "Scratching hard", "Coal tar before time in strong sun"],
+      "ingredients": [
+        { "name": "Ketoconazole", "does": "Controls the yeast linked to dandruff.", "strength": "1% over the counter", "howOften": "Every 3 to 4 days for up to 8 weeks, then as needed, or as the label says", "caution": "Don't use on broken or inflamed skin. Ask a doctor first if pregnant or breastfeeding.", "evidence": "strong" },
+        { "name": "Zinc pyrithione", "does": "Calms flaking and helps control yeast.", "strength": "0.3 to 2% in a rinse-off shampoo", "howOften": "At least twice a week, or as your hair tolerates", "caution": "Keep out of your eyes.", "evidence": "strong" },
+        { "name": "Selenium sulfide", "does": "Slows flaking and helps control yeast.", "strength": "1% (0.6% if micronized)", "howOften": "At least twice a week, or as your hair tolerates", "caution": "Rinse well and keep out of your eyes.", "evidence": "strong" },
+        { "name": "Salicylic acid", "does": "Loosens and lifts flakes.", "strength": "1.8 to 3%", "howOften": "At least twice a week, or as your hair tolerates", "caution": "Can be drying, so keep it on the scalp and condition your lengths.", "evidence": "moderate" },
+        { "name": "Coal tar", "does": "Slows scaling.", "strength": "0.5 to 5%", "howOften": "At least twice a week, or as the label says", "caution": "Raises sunburn risk for up to 24 hours. Don't use for long stretches without asking a doctor.", "evidence": "moderate" },
+        { "name": "Sulfur", "does": "Helps shed flakes.", "strength": "2 to 5%", "howOften": "At least twice a week, or as the label says", "caution": "Keep out of your eyes.", "evidence": "limited" }
+      ],
+      "skipIngredients": [{ "name": "Hair and scalp oils", "why": "They may make dandruff more likely." }],
+      "products": [
+        { "slot": "shampoo", "type": "Anti-dandruff shampoo", "lookFor": ["ketoconazole", "zinc pyrithione", "selenium sulfide", "salicylic acid", "coal tar", "sulfur"], "skip": ["2-in-1 with no dandruff active"], "how": "Massage into your scalp, wait as the label says, then rinse.", "byTexture": { "straight": "Wash as often as you like, using this one about twice a week.", "wavy": "About twice a week, less if your ends get dry.", "curly": "About once a week, scalp only, then your moisturizing shampoo on the lengths.", "coily": "About once a week, scalp only, then your moisturizing shampoo on the lengths." } },
+        { "slot": "conditioner", "type": "Your usual conditioner", "lookFor": ["suits your texture"], "skip": ["heavy oils"], "how": "After the dandruff shampoo, to make up for any dryness.", "byTexture": { "straight": "Ends only.", "wavy": "Mid-lengths to ends.", "curly": "Lengths, keeping it light on the scalp.", "coily": "Lengths, keeping it light on the scalp." } },
+        { "slot": "scalp", "type": "Second dandruff shampoo with a different active", "lookFor": ["a different active from your first one"], "skip": ["leave-on oils"], "how": "Swap between the two if one stops doing enough." }
+      ],
+      "expect": "Many people see fewer flakes within a few weeks. Dandruff often comes back, so plan on keeping it up now and then.",
+      "seeAPro": "See a doctor or dermatologist if it isn't better after 4 weeks, it's severe or very itchy, your scalp is red or swollen, or you have flaky itchy patches on your face or body. Stop the shampoo and check in if you get a rash or it gets worse.",
+      "sources": [
+        { "title": "How to treat dandruff", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/scalp/treat-dandruff" },
+        { "title": "Dandruff", "publisher": "NHS", "url": "https://www.nhs.uk/conditions/dandruff/" },
+        { "title": "Seborrhoeic dermatitis", "publisher": "DermNet", "url": "https://dermnetnz.org/topics/seborrhoeic-dermatitis" },
+        { "title": "21 CFR 358.710, dandruff active ingredients", "publisher": "FDA regulation via Cornell Legal Information Institute", "url": "https://www.law.cornell.edu/cfr/text/21/358.710" },
+        { "title": "21 CFR 358.750, warnings and directions", "publisher": "FDA regulation via Cornell Legal Information Institute", "url": "https://www.law.cornell.edu/cfr/text/21/358.750" },
+        { "title": "Ketoconazole 1% shampoo, Drug Facts", "publisher": "DailyMed", "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=30b75584-3a1e-c125-e063-6294a90acaa7" }
+      ]
+    },
+    {
+      "id": "oily-scalp",
+      "name": "Oily scalp",
+      "looksLike": ["Greasy roots within a day of washing", "Hair that clumps into strands", "A shiny or slick scalp", "Roots that lie flat"],
+      "why": "Your scalp's oil glands are driven largely by hormones, and product build-up adds to the greasy feel.",
+      "do": ["Wash when it gets oily, daily if you like.", "Shampoo your scalp, and lather twice if it's very oily.", "Condition the ends only.", "Use a clarifying shampoo about once a week if product builds up.", "Wash after heavy sweating."],
+      "avoid": ["Conditioner or oil on your scalp", "Piling on styling products", "Relying on dry shampoo instead of washing"],
+      "ingredients": [
+        { "name": "Cleansing sulfates (such as sodium laureth sulfate)", "does": "Lift oil well.", "strength": "any", "howOften": "As often as your scalp needs", "caution": "Can dry your lengths.", "evidence": "moderate" },
+        { "name": "Salicylic acid", "does": "Helps clear flakes and build-up. Most useful if you also get flakes.", "strength": "1.8 to 3% in dandruff shampoos", "howOften": "Up to about twice a week", "caution": "Can be drying.", "evidence": "limited" },
+        { "name": "Clarifying or oily-hair (label words)", "does": "Cleanses thoroughly with little conditioning.", "strength": "any", "howOften": "Clarifying about once a week", "caution": "Too much can leave hair rough.", "evidence": "moderate" }
+      ],
+      "skipIngredients": [{ "name": "Hair oils and rich conditioning 2-in-1s", "why": "They add to the greasy, flat feel." }],
+      "products": [
+        { "slot": "shampoo", "type": "Oily-hair shampoo", "lookFor": ["for oily hair", "clarifying"], "skip": ["moisturizing 2-in-1", "added oils"], "how": "Massage into your scalp, rinse, and repeat if needed.", "byTexture": { "straight": "Daily is fine.", "wavy": "Every day or two.", "curly": "Scalp only, as often as your curls can handle; use a gentler one in between.", "coily": "Scalp only, about weekly; use a gentler one if your hair feels dry." } },
+        { "slot": "conditioner", "type": "Light conditioner", "lookFor": ["lightweight"], "skip": ["heavy butters and oils"], "how": "Ends only for straight or wavy hair; lengths but not scalp for curly or coily.", "byTexture": { "straight": "Ends only.", "wavy": "Ends only.", "curly": "Lengths, off the scalp.", "coily": "Lengths, off the scalp." } },
+        { "slot": "styling", "type": "Dry shampoo (between washes)", "lookFor": ["dry shampoo"], "skip": ["using it day after day without washing"], "how": "Use now and then to soak up oil, then comb it through." }
+      ],
+      "expect": "Washing clears the oil the same day. It won't change how much oil your scalp makes.",
+      "seeAPro": "See a dermatologist if oil comes with itching, redness, thick scale, sore bumps or hair loss.",
+      "sources": [
+        { "title": "Tips for healthy hair", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/healthy-hair-tips" },
+        { "title": "How often should you wash your hair?", "publisher": "Cleveland Clinic", "url": "https://health.clevelandclinic.org/the-dirty-truth-about-washing-your-hair" },
+        { "title": "Shampoos", "publisher": "DermNet", "url": "https://dermnetnz.org/topics/shampoo" }
+      ]
+    },
+    {
+      "id": "dry-ends",
+      "name": "Dry ends",
+      "looksLike": ["Ends that feel rough or straw-like", "Tips that look dull or lighter", "Split ends", "Tangles that start at the bottom"],
+      "why": "Your ends are your oldest hair, and scalp oil has a long way to travel, especially down curls. Heat, colour, sun and dry winter air make it worse.",
+      "do": ["Condition after every shampoo, with extra care on the ends.", "Shampoo your scalp only.", "Use a leave-in on damp ends.", "Keep heat low and use a protectant.", "Trim damaged ends regularly, around every six weeks if they split."],
+      "avoid": ["Scrubbing shampoo into your ends", "High heat", "Long sun exposure without a hat", "Oil if you're prone to dandruff"],
+      "ingredients": [
+        { "name": "Silicones (such as dimethicone)", "does": "Seal the surface and add slip.", "strength": "any", "howOften": "Each wash", "caution": "Can build up.", "evidence": "moderate" },
+        { "name": "Glycerin and fatty alcohols (cetyl, stearyl)", "does": "Soften and moisturize.", "strength": "any", "howOften": "Each wash", "caution": "These fatty alcohols are the softening kind, not the drying kind.", "evidence": "moderate" },
+        { "name": "Argan or coconut oil", "does": "Adds shine and temporarily smooths split ends.", "strength": "a pea-sized amount", "howOften": "Up to weekly, 20 to 60 minutes before washing", "caution": "Ends only. Skip if you get dandruff or have fine, straight hair.", "evidence": "limited" }
+      ],
+      "skipIngredients": [{ "name": "'Repairs split ends for good' claims", "why": "Products can only hold split ends together for a while. Cutting removes them." }],
+      "products": [
+        { "slot": "shampoo", "type": "Mild moisturizing shampoo", "lookFor": ["for dry hair", "moisturizing"], "skip": ["clarifying as your everyday wash"], "how": "Scalp only." },
+        { "slot": "conditioner", "type": "Rich conditioner", "lookFor": ["moisturizing", "glycerin", "cetyl alcohol"], "skip": ["formulas that leave your hair limp or coated"], "how": "After every shampoo, then rinse.", "byTexture": { "straight": "Ends only.", "wavy": "Mid-lengths to ends.", "curly": "Whole length.", "coily": "Whole length, extra on the ends." } },
+        { "slot": "mask", "type": "Deep conditioner", "lookFor": ["deep conditioner", "mask"], "skip": ["applying it on your scalp"], "how": "About weekly on mid-lengths and ends, for as long as the label says.", "byTexture": { "straight": "Every other week may be enough, so it doesn't weigh hair down.", "wavy": "Every week or two.", "curly": "Weekly.", "coily": "Weekly." } },
+        { "slot": "styling", "type": "Leave-in conditioner", "lookFor": ["leave-in"], "skip": ["putting it on your scalp"], "how": "A small amount from mid-strand to ends on damp hair." }
+      ],
+      "expect": "Ends can feel softer after one wash. Splits only truly go with a trim.",
+      "seeAPro": "If your hair turns unusually dry or brittle out of nowhere, or stays that way despite care, see a dermatologist.",
+      "sources": [
+        { "title": "Dermatologists' top tips for using leave-in conditioner", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/leave-in-conditioner-tips" },
+        { "title": "Hair oiling", "publisher": "Cleveland Clinic", "url": "https://health.clevelandclinic.org/oiling-hair" },
+        { "title": "How to keep your hair healthy this winter", "publisher": "Cleveland Clinic", "url": "https://health.clevelandclinic.org/your-best-strategies-for-beautiful-hair-in-the-winter" },
+        { "title": "6 curly hair care tips from dermatologists", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/curly-hair-care" },
+        { "title": "Shampoos", "publisher": "DermNet", "url": "https://dermnetnz.org/topics/shampoo" }
+      ]
+    },
+    {
+      "id": "greys",
+      "name": "Grey hairs",
+      "looksLike": ["Silver or white strands among your colour", "Grey at the temples or part", "Grey hairs that feel a bit different from the rest"],
+      "why": "Hair follicles make less pigment over time, often from your 30s or 40s. Family history, stress, smoking, some health conditions and low B12 or iron can bring it on sooner.",
+      "do": ["Keep them as they are if you like them. That's a real option.", "If you want to cover them, patch test dye before every single use.", "Pick a shade close to your natural one.", "Condition after each shampoo and shield your hair from the sun.", "Don't smoke, sleep well, eat well and manage stress, which may help delay more greys."],
+      "avoid": ["Plucking, which can thin your hair", "Dyeing eyebrows or lashes with hair dye", "Dyeing an irritated scalp, or within 14 days of bleaching, relaxing or perming"],
+      "ingredients": [
+        { "name": "Permanent (synthetic) hair dye", "does": "Covers greys and lasts longest.", "strength": "any", "howOften": "Touch up every 8 to 10 weeks or longer if you can", "caution": "Can cause allergy, often from PPD. Patch test every time and never leave it on longer than the label says.", "evidence": "strong" },
+        { "name": "Henna and other natural dyes", "does": "Gentler colour that fades sooner.", "strength": "any", "howOften": "As it fades", "caution": "Patch test too. 'Black henna' tattoos with PPD can raise your risk of dye allergy.", "evidence": "limited" },
+        { "name": "Zinc oxide (in a leave-in)", "does": "Helps shield hair from sun.", "strength": "any", "howOften": "Before time in the sun", "caution": "A wide-brimmed hat works too.", "evidence": "limited" }
+      ],
+      "skipIngredients": [
+        { "name": "Pills or serums that promise to bring back your colour", "why": "There's no effective medical treatment that reliably reverses greying." },
+        { "name": "Lead acetate", "why": "The FDA withdrew its approval for use in hair dye." }
+      ],
+      "products": [
+        { "slot": "shampoo", "type": "Gentle or colour-care shampoo", "lookFor": ["gentle", "colour-safe"], "skip": ["clarifying as your everyday wash if you dye"], "how": "Scalp only, as often as your texture needs." },
+        { "slot": "conditioner", "type": "Moisturizing conditioner", "lookFor": ["moisturizing"], "skip": ["formulas that leave your hair limp or coated"], "how": "After every shampoo.", "byTexture": { "straight": "Ends only.", "wavy": "Mid-lengths to ends.", "curly": "Whole length.", "coily": "Whole length." } },
+        { "slot": "styling", "type": "Hair dye (only if you want coverage)", "lookFor": ["clear patch test instructions", "a shade within three of your own"], "skip": ["PPD if you've reacted to it", "lead acetate"], "how": "Wear gloves, follow the timing exactly and rinse your scalp well." }
+      ],
+      "expect": "Dye covers greys right away until new growth shows. Healthy habits may slow new ones but won't turn grey hair back.",
+      "seeAPro": "See a doctor if you're greying very early or suddenly, since a vitamin shortage or health condition can be checked. See one promptly if dye gives you swelling, burning, rash or blisters, and get emergency help for trouble breathing.",
+      "sources": [
+        { "title": "What causes gray hair, and can I stop it?", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/gray-hair-causes" },
+        { "title": "Gray hair: causes and what to do about it", "publisher": "Cleveland Clinic", "url": "https://health.clevelandclinic.org/why-hair-turns-gray" },
+        { "title": "Hair dyes", "publisher": "U.S. Food and Drug Administration", "url": "https://www.fda.gov/cosmetics/cosmetic-products/hair-dyes" },
+        { "title": "Coloring and perming tips for healthier-looking hair", "publisher": "American Academy of Dermatology", "url": "https://www.aad.org/public/everyday-care/hair-scalp-care/hair/coloring-perming-tips" }
+      ]
+    }
+  ]
+}

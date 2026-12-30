@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { buildGuide } from './advice'
+import { buildGuide, guessAnswers } from './advice'
 import { forget, loadSaved, save } from './lib/store'
-import { Home } from './screens/Home'
+import { FaceCrop, Home, type Tab } from './screens/Home'
 import { Camera, Consent, Questions, Scan, Welcome } from './screens/Start'
-import type { Answers, Colour, Pt, Reading } from './types'
+import type { Answers, Colour, Pt, Reading, ZoneId } from './types'
 import { ThemeToggle } from './ui/bits'
 import { LiveView, PhotoView, SamplePortrait, Stage, type LiveHandle, type LiveState } from './ui/Stage'
 
@@ -11,10 +11,10 @@ type Screen = 'welcome' | 'consent' | 'camera' | 'scan' | 'questions' | 'home'
 
 // What the bestie sounds like, shown before there is a photo. Each line comes with its colours.
 const SAMPLES: { line: string; fields: [string, string, string] }[] = [
-  { line: 'Wear the terracotta. Trust me.', fields: ['#C85A32', '#1F5A63', '#1B4D3E'] },
-  { line: 'Hair back tonight. Show the cheekbones.', fields: ['#6E2233', '#C9952B', '#1F5A63'] },
-  { line: 'Sunscreen first. Then we talk.', fields: ['#1B4D3E', '#C85A32', '#C9952B'] },
-  { line: 'Sixty seconds of ice, then moisturiser.', fields: ['#1F5A63', '#6E2233', '#C85A32'] },
+  { line: 'Your T-zone is shiny. Gel cleanser, light lotion.', fields: ['#C85A32', '#1F5A63', '#1B4D3E'] },
+  { line: 'Flakes? Leave the shampoo on for five minutes.', fields: ['#6E2233', '#C9952B', '#1F5A63'] },
+  { line: 'Sunscreen first. Then we talk about the marks.', fields: ['#1B4D3E', '#C85A32', '#C9952B'] },
+  { line: 'Your face is oval. Curtain bangs would suit you.', fields: ['#1F5A63', '#6E2233', '#C85A32'] },
 ]
 
 export function App() {
@@ -25,6 +25,9 @@ export function App() {
   const [answers, setAnswers] = useState<Answers | null>(saved?.answers ?? null)
   const [mesh, setMesh] = useState<Pt[] | null>(null) // memory only: face geometry is never stored
   const [focus, setFocus] = useState<Colour | null>(null)
+  const [tab, setTab] = useState<Tab>('skin')
+  const [zones, setZones] = useState<ZoneId[]>([]) // the areas the finding in view is about
+  const [away, setAway] = useState(false) // the photo has scrolled out of view
   const [liveState, setLiveState] = useState<LiveState>('starting')
   const [cameraError, setCameraError] = useState('')
   const [sample, setSample] = useState(0)
@@ -39,6 +42,14 @@ export function App() {
   }, [screen])
 
   useEffect(() => void panel.current?.scrollTo(0, 0), [screen])
+
+  useEffect(() => {
+    const stage = document.querySelector('.stage')
+    if (!stage) return
+    const watch = new IntersectionObserver(([entry]) => setAway(!entry!.isIntersecting))
+    watch.observe(stage)
+    return () => watch.disconnect()
+  }, [])
 
   const guide = useMemo(() => (reading && answers ? buildGuide(reading, answers) : null), [reading, answers])
   const picked = focus ?? guide?.palette.best[0]
@@ -71,11 +82,17 @@ export function App() {
         <ThemeToggle />
       </header>
 
-      <Stage fields={fields} live={screen === 'camera' || screen === 'scan'}>
+      <Stage fields={fields} mode={screen === 'camera' || screen === 'scan' ? 'live' : screen === 'home' && tab !== 'style' ? 'map' : 'nest'}>
         {screen === 'camera' && !cameraError ? (
           <LiveView ref={live} onState={setLiveState} onError={setCameraError} />
         ) : photo && screen !== 'welcome' && screen !== 'consent' ? (
-          <PhotoView photo={photo} busy={screen === 'scan' && !reading} scan={screen === 'scan' && reading && mesh ? { mesh, points: reading.samplePoints } : undefined} />
+          <PhotoView
+            photo={photo}
+            busy={screen === 'scan' && !reading}
+            scan={screen === 'scan' && reading && mesh ? { mesh, points: reading.samplePoints } : undefined}
+            zones={screen === 'home' && tab !== 'style' ? reading?.zones : undefined}
+            active={zones}
+          />
         ) : (
           <SamplePortrait drape={SAMPLES[(sample + 1) % SAMPLES.length]!.fields[0]} />
         )}
@@ -103,6 +120,7 @@ export function App() {
         )}
         {screen === 'questions' && (
           <Questions
+            guess={reading ? guessAnswers(reading) : {}}
             onDone={(a) => {
               setAnswers(a)
               if (reading) save({ photo, reading, answers: a })
@@ -113,6 +131,10 @@ export function App() {
         {screen === 'home' && guide && reading && answers && picked && (
           <Home
             ctx={{ reading, answers, guide }}
+            photo={photo}
+            tab={tab}
+            onTab={setTab}
+            onZones={setZones}
             focus={picked}
             onFocus={setFocus}
             onRetake={openCamera}
@@ -127,6 +149,12 @@ export function App() {
           />
         )}
       </main>
+
+      {screen === 'home' && photo && (
+        <button type="button" className="me" data-shown={away} aria-label="Back to my photo" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>
+          <FaceCrop photo={photo} zones={reading?.zones ?? {}} />
+        </button>
+      )}
     </div>
   )
 }
