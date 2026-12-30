@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face readings spike</title>
+<style>
+  body { font-family: sans-serif; max-width: 720px; margin: 1rem auto; padding: 0 1rem; }
+  canvas { max-width: 100%; height: auto; }
+  td { border: 1px solid #ccc; padding: 4px 8px; }
+  .swatch { display: inline-block; width: 2.5em; height: 1.2em; border: 1px solid #000; vertical-align: middle; margin-right: .5em; }
+  pre { background: #f4f4f4; padding: 8px; overflow: auto; }
+</style>
+<h1>Face readings (throwaway spike)</h1>
+<p>The photo is read in this browser and is not uploaded. The face model and code are downloaded from Google and jsDelivr.</p>
+<label>Choose a face photo <input type="file" id="file" accept="image/*" capture="user"></label>
+<p id="status" role="status" aria-live="polite"></p>
+<canvas id="canvas" width="0" height="0" role="img" aria-label="Photo with measured lines and sampled areas"></canvas>
+<table id="table"></table>
+<pre id="json"></pre>
+
+<script type="module">
+import { buildReading, emptyReading, assessQuality, luma, LINES } from './analysis-core.js';
+
+const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
+const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
+const EYES = [ // contour + iris (centre, then 4 rim points) for each eye
+  { contour: [33, 246, 161, 160, 159, 158, 157, 173, 133, 155, 154, 153, 145, 144, 163, 7], iris: [468, 469, 470, 471, 472] },
+  { contour: [362, 398, 384, 385, 386, 387, 388, 466, 263, 249, 390, 373, 374, 380, 381, 382], iris: [473, 474, 475, 476, 477] },
+];
+const SKIN = [50, 280, 151]; // both cheeks, forehead
+const $ = (id) => document.getElementById(id);
+const canvas = $('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+let landmarker;
+const loadLandmarker = () => (landmarker ??= (async () => {
+  const { FaceLandmarker, FilesetResolver } = await import(CDN + '/vision_bundle.mjs');
+  const files = await FilesetResolver.forVisionTasks(CDN + '/wasm');
+  return FaceLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MODEL }, runningMode: 'IMAGE', numFaces: 2 });
+})().catch((e) => { landmarker = undefined; throw e; }));
+
+// Pixels of the photo inside `path`; `keep(x, y)` filters further.
+function pixels(data, path, [x0, y0, x1, y1], keep = () => true) {
+  const out = [], { width, height } = canvas;
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(height, y1); y++)
+    for (let x = Math.max(0, Math.floor(x0)); x < Math.min(width, x1); x++)
+      if (ctx.isPointInPath(path, x + 0.5, y + 0.5) && keep(x + 0.5, y + 0.5)) {
+        const i = (y * width + x) * 4;
+        out.push([data[i], data[i + 1], data[i + 2]]);
+      }
+  return out;
+}
+
+const bounds = (pts) => [Math.min(...pts.map((p) => p.x)), Math.min(...pts.map((p) => p.y)),
+  Math.max(...pts.map((p) => p.x)), Math.max(...pts.map((p) => p.y))];
+
+function sample(p, data) {
+  const regions = []; // paths to outline afterwards, so the overlay never pollutes a sample
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const faceW = dist(p[234], p[454]), faceH = dist(p[10], p[152]);
+  const samples = { skin: [], sclera: [], eyes: [], hair: [] };
+
+  for (const i of SKIN) {
+    const r = faceW * 0.045, c = p[i], path = new Path2D();
+    path.arc(c.x, c.y, r, 0, 2 * Math.PI);
+    samples.skin.push(...pixels(data, path, [c.x - r, c.y - r, c.x + r, c.y + r]));
+    regions.push([path, 'lime']);
+  }
+
+  for (const eye of EYES) {
+    const pts = eye.contour.map((i) => p[i]), lid = new Path2D();
+    pts.forEach((q, i) => (i ? lid.lineTo(q.x, q.y) : lid.moveTo(q.x, q.y)));
+    lid.closePath();
+    const c = p[eye.iris[0]];
+    const r = eye.iris.slice(1).reduce((s, i) => s + dist(c, p[i]), 0) / 4;
+    const d = (x, y) => Math.hypot(x - c.x, y - c.y);
+    samples.sclera.push(...pixels(data, lid, bounds(pts), (x, y) => d(x, y) > r * 1.2));
+    // Ring only: skips the pupil and the rim.
+    samples.eyes.push(...pixels(data, lid, bounds(pts), (x, y) => d(x, y) > r * 0.4 && d(x, y) < r * 0.85));
+    const iris = new Path2D();
+    iris.arc(c.x, c.y, r, 0, 2 * Math.PI);
+    regions.push([lid, 'cyan'], [iris, 'yellow']);
+  }
+
+  // Hair: a rough band above landmark 10, along the chin-to-forehead direction. No hair segmentation.
+  const up = { x: (p[10].x - p[152].x) / faceH, y: (p[10].y - p[152].y) / faceH };
+  const side = { x: -up.y, y: up.x };
+  const at = (u, s) => ({ x: p[10].x + up.x * faceH * u + side.x * faceW * s, y: p[10].y + up.y * faceH * u + side.y * faceW * s });
+  const quad = [at(0.11, -0.18), at(0.11, 0.18), at(0.18, 0.18), at(0.18, -0.18)];
+  const band = new Path2D();
+  quad.forEach((q, i) => (i ? band.lineTo(q.x, q.y) : band.moveTo(q.x, q.y)));
+  band.closePath();
+  samples.hair = pixels(data, band, bounds(quad));
+  regions.push([band, 'magenta']);
+
+  return { samples, regions };
+}
+
+function draw(p, regions) {
+  ctx.lineWidth = Math.max(1.5, canvas.width / 500);
+  for (const [path, colour] of regions) { ctx.strokeStyle = colour; ctx.stroke(path); }
+  ctx.font = `${Math.max(12, canvas.width / 45)}px sans-serif`;
+  const colours = { length: 'white', cheek: 'orange', forehead: 'deepskyblue', jaw: 'red' };
+  for (const [name, [a, b]] of Object.entries(LINES)) {
+    ctx.strokeStyle = ctx.fillStyle = colours[name];
+    ctx.beginPath(); ctx.moveTo(p[a].x, p[a].y); ctx.lineTo(p[b].x, p[b].y); ctx.stroke();
+    ctx.fillText(name, p[b].x + 4, p[b].y);
+  }
+}
+
+function imageP95(data) {
+  const l = [];
+  for (let i = 0; i < data.length; i += 4 * 7) l.push(luma([data[i], data[i + 1], data[i + 2]]));
+  l.sort((a, b) => a - b);
+  return l[Math.floor(l.length * 0.95)];
+}
+
+function show(reading) {
+  $('json').textContent = JSON.stringify(reading, null, 2);
+  const table = $('table');
+  table.replaceChildren();
+  if (!reading.season) return;
+  const pct = (x) => Math.round(x * 100) + '%';
+  const s = reading.faceShape;
+  const row = (name, text, colour) => {
+    const tr = table.insertRow();
+    tr.insertCell().textContent = name;
+    const td = tr.insertCell();
+    if (colour) {
+      const sw = document.createElement('span');
+      sw.className = 'swatch';
+      sw.style.background = colour;
+      td.append(sw);
+    }
+    td.append(text);
+  };
+  row('Face shape', `${s.label} (confidence ${pct(s.confidence)}); L/W ${s.ratios.lengthToWidth.toFixed(2)}, forehead/cheek ${s.ratios.foreheadToCheek.toFixed(2)}, jaw/cheek ${s.ratios.jawToCheek.toFixed(2)}`);
+  for (const [name, k] of [['Skin (raw)', 'skin'], ['Skin (white-balanced)', 'skinCorrected']]) {
+    const c = reading[k];
+    row(name, `${c.hex} · ${c.depth}, ${c.undertone} (confidence ${pct(c.confidence)})`, c.hex);
+  }
+  row('Hair (rough)', reading.hair?.hex ?? 'not sampled (top of head out of frame)', reading.hair?.hex);
+  row('Eyes', reading.eyes.hex, reading.eyes.hex);
+  row('Contrast', reading.contrast);
+  row('Season', reading.season);
+}
+
+let latest = 0;
+async function analyse(file) {
+  const run = ++latest;
+  const say = (m) => { if (run === latest) $('status').textContent = m; };
+  $('table').replaceChildren(); $('json').textContent = ''; canvas.width = canvas.height = 0;
+
+  let bitmap;
+  try { bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { return say('This file could not be read as an image. Try a JPEG or PNG.'); }
+
+  say('Loading the face model (first time only)…');
+  let model;
+  try { model = await loadLandmarker(); }
+  catch (e) { console.error(e); return say('The face model could not be loaded. Check the connection and choose the photo again.'); }
+  if (run !== latest) return;
+
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+  const faces = model.detect(canvas).faceLandmarks;
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const p95 = imageP95(data);
+  if (faces.length !== 1) {
+    const quality = assessQuality({ scleraLuma: null, imageP95: p95 });
+    quality.ok = false;
+    quality.reason ??= faces.length ? 'More than one face found. Use a photo of just you.' : 'No face found. Use a clear, front-facing photo.';
+    show(emptyReading(faces.length, quality));
+    return say(quality.reason);
+  }
+  const points = faces[0].map((l) => ({ x: l.x * canvas.width, y: l.y * canvas.height }));
+  const { samples, regions } = sample(points, data);
+  const reading = buildReading({ points, samples, imageP95: p95 });
+  draw(points, regions);
+  show(reading);
+  say(reading.quality.reason ?? 'Done. Check that each outline sits on the right part of the face.');
+}
+
+$('file').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  e.target.value = ''; // so the same photo can be chosen again
+  if (file) analyse(file).catch((err) => { console.error(err); $('status').textContent = 'Analysis failed: ' + err.message; });
+});
+</script>
+</html>
