@@ -1,5 +1,5 @@
 import { ensureSession } from './session'
-import { supabase } from './supabase'
+import { anonKey, supabase, url } from './supabase'
 
 /** A call to a paid model on the server. 'not-connected' means the server side is not set up yet. */
 export type AiResult<T> = { kind: 'ok'; value: T } | { kind: 'not-connected' } | { kind: 'error'; message: string }
@@ -8,12 +8,12 @@ async function call<T>(name: string, body: unknown, pick: (json: Record<string, 
   if (!supabase) return { kind: 'not-connected' }
   try {
     const session = await ensureSession(supabase)
-    const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${name}`, {
+    const response = await fetch(`${url}/functions/v1/${name}`, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${session.access_token}`,
-        apikey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
+        apikey: anonKey ?? '',
       },
       body: JSON.stringify(body),
     }).catch(() => null)
