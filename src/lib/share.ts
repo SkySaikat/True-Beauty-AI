@@ -3,7 +3,7 @@ import { inkOn } from './colour'
 
 /** Draws the season and palette as a story-sized picture. The photo is never on it. */
 async function drawCard(guide: Guide): Promise<Blob> {
-  await document.fonts.load('800 150px "Syne Variable"')
+  await document.fonts.load('300 150px "Inter Tight Variable"')
   const W = 1080
   const H = 1920
   const canvas = document.createElement('canvas')
@@ -28,15 +28,15 @@ async function drawCard(guide: Guide): Promise<Blob> {
   })
 
   ctx.fillStyle = inkOn((accents[0] ?? best[2]!).hex)
-  ctx.font = '700 40px "Figtree Variable", sans-serif'
+  ctx.font = '500 40px "Inter Variable", sans-serif'
   ctx.fillText('I am a', 250, 420)
-  ctx.font = '800 150px "Syne Variable", sans-serif'
+  ctx.font = '300 150px "Inter Tight Variable", sans-serif'
   guide.seasonName.split(' ').forEach((word, i) => ctx.fillText(word, 240, 590 + i * 150, W - 480))
 
   ctx.fillStyle = inkOn(field)
-  ctx.font = '800 54px "Syne Variable", sans-serif'
+  ctx.font = '300 54px "Inter Tight Variable", sans-serif'
   ctx.fillText('True Beauty', 70, 1800)
-  ctx.font = '600 38px "Figtree Variable", sans-serif'
+  ctx.font = '400 38px "Inter Variable", sans-serif'
   ctx.fillText('One selfie. Find your colours.', 70, 1856)
 
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no picture'))), 'image/png'))

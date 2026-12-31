@@ -184,5 +184,10 @@ export type OccasionPlan = {
   timeline: { when: string; todo: string }[]
 }
 
-export type BestieReply = { text: string; topic?: 'colours' | 'hair' | 'routine' | 'shelf' | 'occasion' }
+/** `loose`: only a broad word matched ("hair", "colour"), so this is a fallback and the question may be about something else. */
+export type BestieReply = { text: string; topic?: 'colours' | 'hair' | 'routine' | 'shelf' | 'occasion'; loose?: true }
+/** Colours painted on the person's own photo, on the device. */
+export type Makeup = { lip?: string; blush?: string }
+/** Putting a colour on the photo: the face has to be found first, which needs the face reader to load. */
+export type Wearing = 'done' | 'busy' | 'failed'
 export type BestieContext = { reading: Reading; answers: Answers; guide: Guide }

@@ -1,25 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { loadFaceModel, analyzePhoto } from '../analysis'
 import { noticed, QUESTIONS } from '../advice'
 import { fileToCanvas } from '../lib/photo'
 import type { AnalysisResult, Answers, Pt, Reading } from '../types'
-import { Say } from '../ui/bits'
+import { cap, Icon, Primary, Say } from '../ui/bits'
 import type { LiveHandle, LiveState } from '../ui/Stage'
 
 export function Welcome({ line, onStart }: { line: string; onStart: () => void }) {
   return (
-    <div className="col stack" style={{ gap: 22 }}>
-      <h1 className="display t-hero">One selfie. I’ll tell you what your glow‑up is missing.</h1>
-      <p className="lede">I tell you what your skin and hair need, then show you new haircuts and outfits on your own photo. Free.</p>
+    <div className="col stack" style={{ gap: 20 }}>
+      <h1 className="display t-hero">
+        One selfie. <em>I’ll tell you what your glow‑up is missing.</em>
+      </h1>
+      <p className="lede">What your skin and hair need, then new haircuts and outfits on your own photo. Free.</p>
       <div>
-        <button type="button" className="btn" onClick={onStart}>
-          Take my selfie
-        </button>
+        <Primary onClick={onStart}>Take my selfie</Primary>
       </div>
       <p className="small">Your photo is read on your phone. It only leaves if you ask me to draw a picture.</p>
-      <p className="say swap" key={line} aria-hidden="true">
-        “{line}”
-      </p>
+      <div className="group" style={{ marginTop: 20, minHeight: 84 }} aria-hidden="true">
+        <p className="label">The kind of thing I say</p>
+        <p className="lede rise" key={line}>
+          {line}
+        </p>
+      </div>
     </div>
   )
 }
@@ -54,22 +57,37 @@ export function Consent({ onCamera, onPhoto }: { onCamera: () => void; onPhoto: 
 
   return (
     <div className="col stack" style={{ gap: 20 }}>
-      <h1 className="display t-xl">Before I look.</h1>
-      <ul className="stack lede" style={{ gap: 10 }}>
-        <li>I read your photo on your phone. It isn’t uploaded.</li>
-        <li>If you ask to see a new haircut on you, that one photo goes to Google’s Gemini to draw it. I ask first.</li>
-        <li>Questions I can’t answer from your plan go to Gemini as text. Your photo never goes with them.</li>
-        <li>I don’t identify you, and I don’t keep face measurements.</li>
-        <li>You can delete everything with one tap.</li>
+      <h1 className="display t-xl">
+        Before I look, <em>five promises.</em>
+      </h1>
+      <ul className="promises">
+        <li>
+          <Icon name="phone" />I read your photo on your phone. It isn’t uploaded.
+        </li>
+        <li>
+          <Icon name="picture" />
+          If you ask to see a new haircut on you, that one photo goes to Google’s Gemini to draw it. I ask first.
+        </li>
+        <li>
+          <Icon name="chat" />
+          Questions I can’t answer from your plan go to Gemini as text. Your photo never goes with them.
+        </li>
+        <li>
+          <Icon name="face" />I don’t identify you, and I don’t keep face measurements.
+        </li>
+        <li>
+          <Icon name="bin" />
+          You can delete everything with one tap.
+        </li>
       </ul>
       <label className="check">
         <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
         I’m 18 or older
       </label>
-      <div className="chips" style={{ alignItems: 'center', gap: 20 }}>
-        <button type="button" className="btn" disabled={!adult} onClick={onCamera}>
+      <div className="actions">
+        <Primary disabled={!adult} onClick={onCamera}>
           Open the camera
-        </button>
+        </Primary>
         {adult && <PhotoPicker onPhoto={onPhoto} onError={setError}>Use a photo instead</PhotoPicker>}
       </div>
       <p role="alert" className="small">
@@ -97,7 +115,7 @@ export function Camera({ live, state, error, onPhoto, onError }: { live: React.R
         {error ? 'No camera.' : HINTS[state]}
       </h1>
       <p className="lede">{error || 'Hair off your face, no filters. Daylight reads best.'}</p>
-      <div className="chips" style={{ alignItems: 'center', gap: 24 }}>
+      <div className="actions" style={{ columnGap: 28 }}>
         {!error && (
           <button
             type="button"
@@ -125,6 +143,8 @@ const PROBLEMS: Record<Exclude<AnalysisResult['kind'], 'ok' | 'poor-photo'>, str
 export function Scan({ source, reading, onRead, onRetry, onNext }: { source: HTMLCanvasElement; reading: Reading | null; onRead: (reading: Reading, mesh: Pt[]) => void; onRetry: () => void; onNext: () => void }) {
   const [problem, setProblem] = useState('')
   const [said, setSaid] = useState(1)
+  const hold = useRef(0)
+  useEffect(() => () => clearTimeout(hold.current), [])
   const read = useRef(onRead)
   read.current = onRead
 
@@ -149,9 +169,7 @@ export function Scan({ source, reading, onRead, onRetry, onNext }: { source: HTM
         <h1 className="display t-xl">Let’s try that again.</h1>
         <p className="lede">{problem}</p>
         <div>
-          <button type="button" className="btn" onClick={onRetry}>
-            Take another
-          </button>
+          <Primary onClick={onRetry}>Take another</Primary>
         </div>
       </div>
     )
@@ -166,20 +184,27 @@ export function Scan({ source, reading, onRead, onRetry, onNext }: { source: HTM
   }
 
   const lines = noticed(reading)
+  const now = Math.min(said, lines.length) - 1
   return (
     <div className="col stack" style={{ gap: 20 }}>
-      <h1 className="display t-xl">Here’s what I notice.</h1>
-      <div className="stack">
-        {lines.slice(0, said).map((line, i) => (
-          <Say key={line} text={line} onDone={i === said - 1 ? () => setTimeout(() => setSaid((n) => Math.max(n, i + 2)), 350) : undefined} />
-        ))}
+      <p className="label">
+        What I notice, {now + 1} of {lines.length}
+      </p>
+      <h1 className="display naming" aria-live="polite">
+        {/* each one stays up long enough to read before the next */}
+        <Say key={lines[now]} text={lines[now]!} onDone={() => (hold.current = window.setTimeout(() => setSaid((n) => Math.max(n, now + 2)), 1300))} />
+      </h1>
+      <div>
+        <Primary onClick={onNext}>{said > lines.length ? 'Next' : 'Skip ahead'}</Primary>
       </div>
-      {said > lines.length && (
-        <div className="swap">
-          <button type="button" className="btn" onClick={onNext}>
-            Next
-          </button>
-        </div>
+      {now > 0 && (
+        <ul className="so-far">
+          {lines.slice(0, now).map((line) => (
+            <li className="rise" key={line}>
+              {line}
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )
@@ -192,6 +217,7 @@ export function Questions({ guess, why, onDone }: { guess: Partial<Answers>; why
   const [answers, setAnswers] = useState<Draft>(guess)
   const [index, setIndex] = useState(0)
   const [dir, setDir] = useState(0) // which way the question came in
+  const [reach, setReach] = useState(0) // the furthest question seen: a guess is only filled in once the person has been past it
   // a tapped answer fills before the next question; `was` keeps the button row still meanwhile
   const [held, setHeld] = useState<{ was: Draft[keyof Answers] } | null>(null)
   const hold = useRef(0)
@@ -209,6 +235,7 @@ export function Questions({ guess, why, onDone }: { guess: Partial<Answers>; why
     clearTimeout(hold.current)
     setHeld(null)
     setDir(Math.sign(to - index))
+    setReach(Math.max(reach, to))
     setIndex(to)
   }
   const next = (all: Draft) => {
@@ -229,16 +256,32 @@ export function Questions({ guess, why, onDone }: { guess: Partial<Answers>; why
     setAnswers({ ...answers, [question.id]: chosen.includes(option) ? chosen.filter((v) => v !== option) : [...chosen, option] })
   }
 
+  const isChosen = (option: string) => {
+    if (question.multi) return chosen.includes(option)
+    const onlyProposed = isGuess(option) && !held && index >= reach
+    return value === option && !onlyProposed
+  }
+  const far = (index + 1) / QUESTIONS.length
+
   return (
     <div className="col stack" style={{ gap: 20 }}>
-      <p className="label">
-        Question {index + 1} of {QUESTIONS.length}
-      </p>
-      <div className="stack slide" style={{ gap: 20 }} key={question.id} data-dir={dir}>
-        <h1 className="display t-l">
-          {question.ask}
-        </h1>
-        {question.help && <p className="lede">{question.help}</p>}
+      <div className="asking">
+        <button type="button" className="round" aria-label="Back" disabled={index === 0} style={{ opacity: index ? 1 : 0.35 }} onClick={() => go(index - 1)}>
+          <Icon name="back" />
+        </button>
+        <div className="progress" aria-hidden="true">
+          <i style={{ transform: `scaleX(${far})` }} />
+          <b style={{ transform: `translateX(${(far - 1) * 100}%)` }} />
+        </div>
+        <p className="small" aria-label={`Question ${index + 1} of ${QUESTIONS.length}`}>
+          {index + 1} / {QUESTIONS.length}
+        </p>
+      </div>
+      <div className="stack turn" style={{ gap: 20, '--from': `${dir * 20}px` } as CSSProperties} key={question.id}>
+        <div className="group">
+          <h1 className="display t-l">{question.ask}</h1>
+          {question.help && <p className="small">{question.help}</p>}
+        </div>
         <div className={question.options.length > 5 ? 'options two' : 'options'}>
           {question.options.map((option) => (
             <button
@@ -246,37 +289,31 @@ export function Questions({ guess, why, onDone }: { guess: Partial<Answers>; why
               className="option"
               key={option.value}
               data-guess={isGuess(option.value)}
-              aria-pressed={question.multi ? chosen.includes(option.value) : value === option.value}
+              aria-pressed={isChosen(option.value)}
               onClick={() => pick(option.value)}
             >
               <b>{option.label}</b>
-              {option.hint && <span>{option.hint}</span>}
-              {isGuess(option.value) && <em>{question.multi ? 'Seen in your photo' : why[question.id]}</em>}
+              {option.hint && <span className="hint">{option.hint}</span>}
+              <span className="tick">
+                <Icon name="check" />
+              </span>
+              {isGuess(option.value) && (
+                <em>{question.multi ? 'Seen in your photo' : `Based on your photo, I think this is you. ${cap((why[question.id] ?? '').replace('Based on your photo: ', ''))}`}</em>
+              )}
             </button>
           ))}
         </div>
         {question.multi && why[question.id] && <p className="small">{why[question.id]}</p>}
       </div>
-      <div className="chips" style={{ alignItems: 'center', gap: 20 }}>
+      <div className={question.options.length > 5 ? 'actions answer-bar' : 'actions'}>
         {question.multi ? (
-          <button type="button" className="btn" onClick={() => next({ ...answers, [question.id]: chosen })}>
-            {chosen.length ? 'Next' : 'None of these'}
-          </button>
+          <Primary onClick={() => next({ ...answers, [question.id]: chosen })}>{chosen.length ? 'Next' : 'None of these'}</Primary>
         ) : (
-          typeof settled === 'string' && (
-            <button type="button" className="btn" onClick={() => next(answers)}>
-              {settled === guessed ? 'Yes, that’s right' : 'Next'}
-            </button>
-          )
+          typeof settled === 'string' && <Primary onClick={() => next(answers)}>{settled === guessed ? 'Yes, that’s right' : 'Next'}</Primary>
         )}
         {question.unsure && (
           <button type="button" className="link" onClick={() => pick(typeof guessed === 'string' ? guessed : question.unsure!)}>
-            {typeof guessed === 'string' ? 'I’m not sure, go with your guess' : 'I’m not sure'}
-          </button>
-        )}
-        {index > 0 && (
-          <button type="button" className="link" onClick={() => go(index - 1)}>
-            Back
+            {typeof guessed === 'string' ? 'Not sure, go with your guess' : 'I’m not sure'}
           </button>
         )}
       </div>

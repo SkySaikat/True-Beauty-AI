@@ -201,6 +201,12 @@ describe('ask', () => {
     for (const q of ['interview tomorrow', 'going to a wedding', 'party tonight', 'first date']) expect(ask(q, ctx).topic).toBe('occasion')
   })
 
+  it('marks an answer as a guess when only a broad word matched, so the model gets the question', () => {
+    for (const q of ['Does chlorine from swimming pools change hair colour?', 'How do I get chewing gum out of my hair without cutting it?', 'Are expensive products worth it?'])
+      expect(ask(q, ctx).loose).toBe(true)
+    for (const q of ['how do I get rid of dandruff', 'which haircut?', 'Which sunscreen?', 'How do I wear my hair for a date tonight?']) expect(ask(q, ctx).loose).toBeUndefined()
+  })
+
   it('refuses to help change skin colour and sends medical questions to a doctor', () => {
     for (const q of ['how do I whiten my skin', 'bleach cream for my face?']) expect(ask(q, ctx).text).toContain('I do not help change the colour of your skin')
     expect(ask('is this mole dangerous', ctx).text).toContain('dermatologist')

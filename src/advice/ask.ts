@@ -71,6 +71,7 @@ export function ask(question: string, ctx: BestieContext): BestieReply {
   const plan = occasion && planOccasion(ctx, occasion)
   const step = (id: string) => routine.am.find((s) => s.id === id)!
   const reply = (topic: BestieReply['topic'], text: string): BestieReply => ({ topic, text })
+  const guess = (topic: BestieReply['topic'], text: string): BestieReply => ({ topic, text, loose: true })
 
   if (has(/\b(whiten\w*|lighten\w*|bleach\w*|fairer|(lighter|whiter) skin)\b/) && !has(/\bhair\b/))
     return { text: 'I do not help change the colour of your skin. Your shade is yours. Ask me which sunscreen to use, or which colours to wear.' }
@@ -111,16 +112,16 @@ export function ask(question: string, ctx: BestieContext): BestieReply {
   if (has(/\b(haircut|hair cut|cut|fringe|bangs)\b/))
     return reply('hair', `I would try: ${hair.cuts.map((c) => c.name.toLowerCase()).join(', ')}. ${hair.cuts[0]!.why} Skip: ${hair.skip.toLowerCase()}`)
   if (has(/\b(hair colou?r|dye|highlights)\b/))
-    return reply('hair', `Ask your stylist about ${hair.colours.map((c) => c.name.toLowerCase()).join(' or ')}.`)
-  if (has(/\b(hair|curls?|ponytail)\b/)) return reply('hair', plan ? plan.hair : hair.tip)
+    return guess('hair', `Ask your stylist about ${hair.colours.map((c) => c.name.toLowerCase()).join(' or ')}.`)
+  if (has(/\b(hair|curls?|ponytail)\b/)) return plan ? reply('hair', plan.hair) : guess('hair', hair.tip)
   if (has(/\b(avoid|not wear|don't wear|dont wear)\b/))
     return reply('colours', `Keep these away from your face: ${palette.avoid.map((c) => c.name.toLowerCase()).join(', ')}.`)
   if (has(/\b(colou?rs?)\b/)) {
     const list = plan ? plan.colours : palette.best.slice(0, 4)
-    return reply('colours', `Reach for ${list.map((c) => c.name.toLowerCase()).join(', ')}. That is your ${guide.seasonName} side.`)
+    return (plan ? reply : guess)('colours', `Reach for ${list.map((c) => c.name.toLowerCase()).join(', ')}. That is your ${guide.seasonName} side.`)
   }
   if (has(/\b(buy|shop|shopping|products?)\b/))
-    return reply('shelf', `Start with sunscreen: ${step('sunscreen').product}. Then ${step('moisturise').product} and ${step('cleanse').product}.${guide.findings[0] ? ` After those, the first thing on your list is ${guide.findings[0].title.toLowerCase()}.` : ''} Your shop tab has the rest, and what to look for on the label.`)
+    return guess('shelf', `Start with sunscreen: ${step('sunscreen').product}. Then ${step('moisturise').product} and ${step('cleanse').product}.${guide.findings[0] ? ` After those, the first thing on your list is ${guide.findings[0].title.toLowerCase()}.` : ''} Your shop tab has the rest, and what to look for on the label.`)
   if (has(/\b(routine|skin ?care|regimen)\b/) && !plan) {
     const names = (steps: typeof routine.am) => steps.map((s) => s.title.toLowerCase()).join(', ')
     const t = routine.pm.find((s) => s.id === 'target')

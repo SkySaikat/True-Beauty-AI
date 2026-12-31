@@ -342,6 +342,12 @@ export async function analyzePhoto(
   return result.kind === 'ok' ? { ...result, mesh } : result
 }
 
+/** The landmarks of a photo that was already read once, for drawing on it. Kept in memory by the caller, never stored. */
+export async function findMesh(photo: HTMLImageElement): Promise<Pt[] | null> {
+  const { still } = await getModels()
+  return still.detect(photo).faceLandmarks[0]?.map(({ x, y }) => ({ x, y })) ?? null
+}
+
 export function createLiveTracker(
   video: HTMLVideoElement, onFrame: (frame: LiveFrame | null) => void,
 ): () => void {
