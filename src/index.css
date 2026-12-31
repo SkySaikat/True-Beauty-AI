@@ -56,9 +56,9 @@
   .shell { min-height: 100dvh; display: grid; grid-template-rows: auto auto 1fr; }
   .bar {
     display: flex; align-items: center; justify-content: space-between;
-    padding: max(12px, env(safe-area-inset-top)) 20px 10px;
+    padding: max(12px, env(safe-area-inset-top)) 16px 10px;
   }
-  .brand { font: 800 18px/1 var(--font-display); letter-spacing: -.02em; }
+  .brand { font: 800 18px/1 var(--font-display); letter-spacing: -.02em; white-space: nowrap; }
   .panel { padding: 22px 20px calc(28px + env(safe-area-inset-bottom)); min-width: 0; container-type: inline-size; }
   .col { max-width: 600px; }
 
@@ -68,6 +68,7 @@
     background: var(--field-1, var(--color-card));
     transition: background-color .9s var(--ease-field), height .6s var(--ease-field);
   }
+  .shell[data-screen="welcome"] .stage { height: 34dvh; }
   .shell[data-screen="camera"] .stage { height: 60dvh; }
   .shell[data-screen="scan"] .stage { height: 46dvh; }
   .shell[data-screen="consent"] .stage,
@@ -106,10 +107,12 @@
   }
   .portrait > * { position: absolute; inset: 0; width: 100%; height: 100%; }
   .portrait img, .portrait video { object-fit: cover; }
-  .portrait svg .sk { fill: var(--skin); }
-  .portrait svg .sk2 { fill: color-mix(in srgb, var(--skin) 82%, #000); }
-  .portrait svg .hr { fill: var(--hair); }
-  .portrait svg .drape { fill: var(--drape); transition: fill .7s ease; }
+  /* the sample: the new haircut wipes in over the original, like a before and after */
+  .shell:is([data-screen="welcome"], [data-screen="consent"]) .portrait { inset: 4% 16% 2%; }
+  .sample img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sample img + img { animation: reveal 7s var(--ease-field) infinite; }
+  .sample span { position: absolute; left: 0; bottom: 0; padding: 4px 8px; font-size: 11px; font-weight: 700; background: var(--color-mat); color: #121212; }
+  @keyframes reveal { 0%, 35% { clip-path: inset(0 0 0 100%); } 50%, 88% { clip-path: inset(0); } 100% { clip-path: inset(0 100% 0 0); } }
 
   /* camera and scan: the photo takes the stage and the mat becomes a ring light */
   .stage[data-mode="live"] { background: var(--color-card); }
@@ -127,17 +130,20 @@
   .stage[data-mode="map"] .portrait { inset: 2% 12%; }
   .zoomable { transform-origin: 0 0; transition: transform .9s var(--ease-field); }
   @media (prefers-reduced-motion: reduce) { .zoomable { transition: none; } }
-  /* scrolled past the map on a phone, the photo waits in the corner */
-  .me {
-    position: fixed; z-index: 20; top: max(12px, env(safe-area-inset-top)); right: 12px;
-    width: 54px; height: 54px; overflow: hidden; background: var(--color-mat);
-    box-shadow: 0 0 0 3px var(--color-mat), 0 8px 24px rgb(0 0 0 / .28);
-    transition: opacity .25s, transform .35s var(--ease-field);
+  /* scrolled past the map on a phone, a slim frosted bar names the tab and keeps the photo: text passes under it, never half-covered */
+  .strip {
+    position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+    padding: max(8px, env(safe-area-inset-top)) 16px 8px 20px;
+    background: color-mix(in srgb, var(--color-page) 78%, transparent); backdrop-filter: blur(18px) saturate(1.5);
+    border-bottom: 1px solid var(--color-line);
+    transition: opacity .2s, transform .3s var(--ease-field);
   }
+  .strip[data-shown="false"] { opacity: 0; transform: translateY(-100%); pointer-events: none; }
+  .strip strong { font: 800 17px/1 var(--font-display); letter-spacing: -.01em; }
+  .me { width: 40px; height: 40px; overflow: hidden; background: var(--color-mat); box-shadow: 0 0 0 2px var(--color-mat); }
   .me > img { width: 100%; height: 100%; object-fit: cover; }
   .me .crop { width: 100%; }
-  .me[data-shown="false"] { opacity: 0; transform: scale(.5) translateY(-20px); pointer-events: none; }
-  @media (width >= 900px) { .me { display: none; } }
+  @media (width >= 900px) { .strip { display: none; } }
   .live { transform: scaleX(-1); } /* a mirror, like every selfie camera */
   .live > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .scanline {
@@ -149,7 +155,7 @@
 
   /* ---------- type ---------- */
   .display { font-family: var(--font-display); font-weight: 800; letter-spacing: -.035em; line-height: .98; text-wrap: balance; }
-  .t-hero { font-size: clamp(40px, 12.5cqw, 82px); }
+  .t-hero { font-size: clamp(36px, 11cqw, 82px); }
   .t-xl { font-size: clamp(34px, 9.5cqw, 58px); }
   .t-l { font-size: 27px; line-height: 1.05; }
   .t-m { font-size: 21px; line-height: 1.1; }
@@ -188,8 +194,14 @@
   }
   .chip:hover { box-shadow: inset 0 0 0 2px var(--color-ink); }
   .chip[aria-pressed="true"] { background: var(--color-ink); color: var(--color-stage); box-shadow: none; }
+  /* the design switch: three designs to compare */
+  .designs { display: flex; margin-left: auto; margin-right: 10px; padding: 3px; border-radius: var(--radius-control); box-shadow: inset 0 0 0 2px var(--color-line); }
+  .designs button { min-height: 42px; padding: 0 7px; border-radius: 11px; font-size: 12.5px; font-weight: 700; color: var(--color-muted); }
+  .designs button[aria-pressed="true"] { background: var(--color-ink); color: var(--color-stage); }
+  /* the widest brand face has to share a phone's top bar with the switch and the night button */
+  @media (width < 480px) { .brand { font-size: 14px; } .designs { margin-right: 6px; } .designs button { padding: 0 5px; font-size: 12px; } }
   .toggle {
-    width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
     box-shadow: inset 0 0 0 2px var(--color-line);
   }
   .toggle i { width: 18px; height: 18px; border-radius: 50%; background: var(--color-ink); box-shadow: inset -6px -3px 0 0 var(--color-stage); transition: box-shadow .4s; }
@@ -206,7 +218,7 @@
   }
   .field:focus { outline: none; box-shadow: inset 0 0 0 2px var(--color-ink); }
   .check { display: flex; gap: 12px; align-items: center; min-height: 48px; font-weight: 600; }
-  .check input { width: 24px; height: 24px; accent-color: var(--color-ink); }
+  .check input { flex: none; width: 24px; height: 24px; accent-color: var(--color-ink); }
 
   /* ---------- colour ---------- */
   .mosaic { display: grid; grid-template-columns: repeat(4, 1fr); }
@@ -227,12 +239,10 @@
     position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
     background: var(--color-stage); border-top: 1px solid var(--color-line); padding-bottom: env(safe-area-inset-bottom);
   }
-  .tabs button { min-height: 58px; font-weight: 700; font-size: 15px; color: var(--color-muted); box-shadow: inset 0 3px 0 transparent; }
-  .tabs button[aria-selected="true"] { color: var(--color-ink); box-shadow: inset 0 3px 0 var(--color-ink); }
+  .tabs button { min-height: 58px; font-weight: 700; font-size: 15px; color: var(--color-muted); }
+  .tabs button[aria-selected="true"] { color: var(--color-stage); }
   @media (width >= 900px) {
     .tabs { position: sticky; inset: 0 auto auto; border-top: 0; border-bottom: 1px solid var(--color-line); margin-bottom: 36px; }
-    .tabs button { box-shadow: inset 0 -3px 0 transparent; }
-    .tabs button[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--color-ink); }
   }
   .finding { display: grid; grid-template-columns: 104px 1fr; gap: 6px 18px; padding-block: 24px; border-top: 1px solid var(--color-line); }
   .finding:first-of-type { border-top: 0; }
@@ -266,7 +276,7 @@
   .timer .track { height: 6px; background: var(--color-line); }
   .timer .track i { display: block; height: 100%; background: var(--color-ink); transition: width 1s linear; }
   .thread { display: grid; gap: 18px; }
-  .thread .me { justify-self: end; background: var(--color-ink); color: var(--color-stage); padding: 12px 18px; border-radius: var(--radius-button); font-weight: 600; max-width: 85%; }
+  .thread .mine { justify-self: end; background: var(--color-ink); color: var(--color-stage); padding: 12px 18px; border-radius: var(--radius-button); font-weight: 600; max-width: 85%; }
   pre.raw { font: 13px/1.5 ui-monospace, monospace; background: var(--color-card); padding: 16px; overflow-x: auto; }
   .swap { animation: swap .35s var(--ease-field); }
   @keyframes swap { from { opacity: 0; } }

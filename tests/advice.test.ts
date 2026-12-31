@@ -21,13 +21,13 @@ const reading = (season: SeasonId = 'deep-autumn', over: Partial<Reading> = {}):
 const values = <K extends keyof Answers>(id: K) => QUESTIONS.find((q) => q.id === id)!.options.map((o) => o.value)
 const plain: Answers = {
   skinType: 'normal', sensitive: 'no', skinConcerns: [], sun: 'some-sun',
-  hairTexture: 'wavy', hairLength: 'medium', hairVolume: 'medium', hairConcerns: [], scalp: 'balanced', vibe: 'classic',
+  hairTexture: 'wavy', hairLength: 'medium', hairVolume: 'medium', hairConcerns: [], scalp: 'balanced', styles: 'feminine', vibe: 'classic',
 }
 // every option of every question at least once: one person per skin concern, cycling the rest
 const ANSWERS: Answers[] = [plain, ...values('skinConcerns').map((concern, i) => ({
   skinType: values('skinType')[i % 4], sensitive: values('sensitive')[i % 3], skinConcerns: [concern, values('skinConcerns')[(i + 3) % 9]],
   sun: values('sun')[i % 3], hairTexture: values('hairTexture')[i % 4], hairLength: values('hairLength')[i % 3],
-  hairVolume: values('hairVolume')[i % 3], hairConcerns: [values('hairConcerns')[i % 6]], scalp: values('scalp')[i % 3], vibe: values('vibe')[i % 5],
+  hairVolume: values('hairVolume')[i % 3], hairConcerns: [values('hairConcerns')[i % 6]], scalp: values('scalp')[i % 3], styles: values('styles')[i % 3], vibe: values('vibe')[i % 5],
 }) as Answers)]
 
 const context = (r: Reading, answers: Answers): BestieContext => ({ reading: r, answers, guide: buildGuide(r, answers) })
@@ -61,7 +61,9 @@ describe('buildGuide', () => {
       const g = buildGuide(r, answers)
       expect(g.palette.best.length).toBeGreaterThanOrEqual(8)
       expect(g.hair.cuts).toHaveLength(3)
-      expect(g.looks).toHaveLength(4)
+      expect(g.looks.filter((l) => l.kind === 'hair')).toHaveLength(4)
+      expect(g.looks.filter((l) => l.kind === 'outfit')).toHaveLength(answers.styles === 'any' ? 8 : 4)
+      expect(new Set(g.looks.map((l) => l.id)).size).toBe(g.looks.length)
       expect(g.basedOn.length).toBeGreaterThanOrEqual(6)
       for (const kind of ['cleanser', 'moisturiser', 'sunscreen']) expect(g.shelf.filter((s) => s.kind === kind)).toHaveLength(1)
       expect(g.routine.am.map((s) => s.id)).toEqual(expect.arrayContaining(['cleanse', 'moisturise', 'sunscreen', 'brush']))
@@ -99,10 +101,24 @@ describe('buildGuide', () => {
     const g = buildGuide(reading(), { ...plain, hairTexture: 'curly', hairLength: 'long' })
     for (const look of g.looks) {
       expect(look.prompt).toContain('keep the same person')
-      expect(look.prompt).toContain('Do not change the face, skin tone')
-      expect(look.prompt).toContain('curly')
+      expect(look.prompt).toMatch(/Do not change the face, (hair, )?skin tone/)
+      expect(look.prompt).toContain(look.kind === 'hair' ? 'curly' : 'Change only the clothing')
     }
     expect(g.looks[0]!.prompt).toContain(g.hair.cuts[0]!.name)
+  })
+
+  it('offers only the cuts for the styles the person asked for', () => {
+    const tagged = (shape: (typeof SHAPES)[number]) => Object.fromEntries(style.shapes[shape].haircuts.map((c) => [c.name, c.for]))
+    for (const shape of SHAPES)
+      for (const styles of ['feminine', 'masculine'] as const)
+        for (const hairLength of ['short', 'medium', 'long'] as const) {
+          const r = reading()
+          r.faceShape.shape = shape
+          const g = buildGuide(r, { ...plain, styles, hairLength })
+          expect(g.hair.cuts).toHaveLength(3)
+          for (const cut of g.hair.cuts) expect(['any', styles]).toContain(tagged(shape)[cut.name])
+          expect(g.looks.filter((l) => l.kind === 'outfit').every((l) => l.id.endsWith(styles))).toBe(true)
+        }
   })
 })
 

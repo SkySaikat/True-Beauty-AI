@@ -102,6 +102,13 @@ export const QUESTIONS: Question[] = [
     ),
   },
   {
+    id: 'styles',
+    ask: 'Which haircuts and outfits should I show you?',
+    help: 'I use this to pick the cuts and clothes I draw on your photo.',
+    unsure: 'any',
+    options: opts(['feminine', 'Women’s styles'], ['masculine', 'Men’s styles'], ['any', 'Both']),
+  },
+  {
     id: 'vibe',
     ask: 'Last one. What look are you going for?',
     unsure: 'classic',

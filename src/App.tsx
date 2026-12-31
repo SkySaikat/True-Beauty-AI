@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { buildGuide, guessAnswers, photoSays } from './advice'
 import { forget, loadSaved, save } from './lib/store'
-import { FaceCrop, Home, type Tab } from './screens/Home'
+import { transitionScreen } from './lib/theme'
+import { FaceCrop, Home, TABS, type Tab } from './screens/Home'
 import { Camera, Consent, Questions, Scan, Welcome } from './screens/Start'
 import type { Answers, Colour, Pt, Reading, ZoneId } from './types'
-import { ThemeToggle } from './ui/bits'
+import { DesignSwitch, ThemeToggle } from './ui/bits'
 import { LiveView, PhotoView, SamplePortrait, Stage, type LiveHandle, type LiveState } from './ui/Stage'
 
 type Screen = 'welcome' | 'consent' | 'camera' | 'scan' | 'questions' | 'home'
@@ -54,19 +56,26 @@ export function App() {
   const guide = useMemo(() => (reading && answers ? buildGuide(reading, answers) : null), [reading, answers])
   const picked = focus ?? guide?.palette.best[0]
 
+  // everything that changes with a screen goes in together, so the old screen is captured whole
+  const go = (apply: () => void) => transitionScreen(() => flushSync(apply))
+
   const onPhoto = (canvas: HTMLCanvasElement) => {
     source.current = canvas
-    setPhoto(canvas.toDataURL('image/jpeg', 0.85))
-    setReading(null)
-    setMesh(null)
-    setScreen('scan')
+    const url = canvas.toDataURL('image/jpeg', 0.85)
+    go(() => {
+      setPhoto(url)
+      setReading(null)
+      setMesh(null)
+      setScreen('scan')
+    })
   }
 
-  const openCamera = () => {
-    setLiveState('starting')
-    setCameraError('')
-    setScreen('camera')
-  }
+  const openCamera = () =>
+    go(() => {
+      setLiveState('starting')
+      setCameraError('')
+      setScreen('camera')
+    })
 
   const fields: [string, string, string] =
     guide && picked && screen === 'home'
@@ -79,6 +88,7 @@ export function App() {
     <div className="shell" data-screen={screen}>
       <header className="bar">
         <span className="brand">True Beauty</span>
+        <DesignSwitch />
         <ThemeToggle />
       </header>
 
@@ -94,12 +104,12 @@ export function App() {
             active={zones}
           />
         ) : (
-          <SamplePortrait drape={SAMPLES[(sample + 1) % SAMPLES.length]!.fields[0]} />
+          <SamplePortrait />
         )}
       </Stage>
 
       <main className="panel" ref={panel}>
-        {screen === 'welcome' && <Welcome line={SAMPLES[sample]!.line} onStart={() => setScreen('consent')} />}
+        {screen === 'welcome' && <Welcome line={SAMPLES[sample]!.line} onStart={() => go(() => setScreen('consent'))} />}
         {screen === 'consent' && <Consent onCamera={openCamera} onPhoto={onPhoto} />}
         {screen === 'camera' && <Camera live={live} state={liveState} error={cameraError} onPhoto={onPhoto} onError={setCameraError} />}
         {screen === 'scan' && source.current && (
@@ -114,7 +124,7 @@ export function App() {
             // a retake keeps the answers already given
             onNext={() => {
               if (reading && answers) save({ photo, reading, answers })
-              setScreen(answers ? 'home' : 'questions')
+              go(() => setScreen(answers ? 'home' : 'questions'))
             }}
           />
         )}
@@ -123,9 +133,11 @@ export function App() {
             guess={reading ? guessAnswers(reading) : {}}
             why={reading ? photoSays(reading) : {}}
             onDone={(a) => {
-              setAnswers(a)
               if (reading) save({ photo, reading, answers: a })
-              setScreen('home')
+              go(() => {
+                setAnswers(a)
+                setScreen('home')
+              })
             }}
           />
         )}
@@ -141,20 +153,25 @@ export function App() {
             onRetake={openCamera}
             onReset={() => {
               forget()
-              setPhoto('')
-              setReading(null)
-              setAnswers(null)
-              setFocus(null)
-              setScreen('welcome')
+              go(() => {
+                setPhoto('')
+                setReading(null)
+                setAnswers(null)
+                setFocus(null)
+                setScreen('welcome')
+              })
             }}
           />
         )}
       </main>
 
       {screen === 'home' && photo && (
-        <button type="button" className="me" data-shown={away} aria-label="Back to my photo" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>
-          <FaceCrop photo={photo} zones={reading?.zones ?? {}} />
-        </button>
+        <div className="strip" data-shown={away} inert={!away}>
+          <strong>{TABS.find(([id]) => id === tab)?.[1]}</strong>
+          <button type="button" className="me" aria-label="Back to my photo" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>
+            <FaceCrop photo={photo} zones={reading?.zones ?? {}} />
+          </button>
+        </div>
       )}
     </div>
   )

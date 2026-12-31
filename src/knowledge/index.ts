@@ -27,7 +27,7 @@ export type Concern = {
   expect: string
   seeAPro: string
 }
-type Cut = { id: string; name: string; why: string; lengths: Answers['hairLength'][]; textures: Answers['hairTexture'][]; describe: string }
+type Cut = { id: string; for: Answers['styles']; name: string; why: string; lengths: Answers['hairLength'][]; textures: Answers['hairTexture'][]; describe: string }
 type Wear = { wear: string; skip: string }
 
 export const skin = skinJson as unknown as {

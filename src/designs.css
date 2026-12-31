@@ -1,0 +1,247 @@
+/* Two more designs to compare against the first ("paper": the styles in index.css).
+   The switch in the top bar sets data-design on <html>; see lib/theme.ts.
+   Each design changes tokens first and components second, and works in day and night. */
+
+/* ================= Studio: a real mirror. The photo fills the frame, the plan is a sheet over it.
+   Depth is fill on fill: grey page, white cards, and no shadow on anything that sits in the page.
+   --lift is only for what floats over content (tab bar, corner photo). The accent is a deep, cool jade. ================= */
+:root[data-design="studio"] {
+  --color-page: #F2F3F5;
+  --color-stage: #F2F3F5;
+  --color-ink: #14171A;
+  --color-mat: #FFFFFF;
+  --color-muted: #5A616B;
+  --color-line: rgb(20 23 26 / .1);
+  --color-card: #FFFFFF;
+  --edge: #858C96; /* the outline of a text field: 3:1 on card and page */
+  --fill: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  --danger: #BF2A20;
+  --accent: #0B5B58;
+  --on-accent: #FFFFFF;
+  --lift: 0 2px 8px rgb(16 24 40 / .05), 0 16px 40px rgb(16 24 40 / .1);
+  --font-display: -apple-system, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-body: -apple-system, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --radius-button: 16px;
+  --radius-control: 16px;
+}
+:root[data-design="studio"][data-theme="night"] {
+  --color-page: #0C0E10;
+  --color-stage: #0C0E10;
+  --color-ink: #F1F3F5;
+  --color-muted: #A3ABB5;
+  --color-line: rgb(241 243 245 / .12);
+  --color-card: #1C1F23;
+  --edge: #78808B;
+  --fill: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  --danger: #FF8B82;
+  --accent: #6BD3C6;
+  --on-accent: #04211F;
+  --lift: 0 2px 8px rgb(0 0 0 / .24), 0 16px 40px rgb(0 0 0 / .36);
+}
+
+/* ================= Gloss: beauty packaging. Candy colour, ink outlines, hard shadows like a sticker sheet. ================= */
+:root[data-design="gloss"] {
+  --color-page: #FFD9E6;
+  --color-stage: #FFE8F0;
+  --color-ink: #24103D;
+  --color-mat: #FFFFFF;
+  --color-muted: #5E4A78;
+  --color-line: #24103D;
+  --color-card: #FFFFFF;
+  --accent: #FF4D94;
+  --on-accent: #24103D;
+  --pop: #C9F25C;
+  --lilac: #C3B1FF;
+  --drop: 4px 4px 0 var(--color-line);
+  --font-display: "Figtree Variable", system-ui, sans-serif;
+  --radius-button: 999px;
+  --radius-control: 18px;
+}
+:root[data-design="gloss"][data-theme="night"] {
+  --color-page: #170B2B;
+  --color-stage: #1E1036;
+  --color-ink: #FFF0F6;
+  --color-muted: #C9B8E6;
+  --color-line: #FFF0F6;
+  --color-card: #2B1A4A;
+  --accent: #FF5FA2;
+  --lilac: #6A4BB8;
+}
+
+@layer components {
+  /* ---------- shared by both: an accent, and nothing square ---------- */
+  :root[data-design] .btn { background: var(--accent); color: var(--on-accent); }
+  :root[data-design] .btn-quiet { background: var(--color-card); color: var(--color-ink); }
+  :root[data-design] .check input { accent-color: var(--accent); }
+  :root[data-design] .thread .mine { background: var(--accent); color: var(--on-accent); }
+  :root[data-design] .timer .track i { background: var(--accent); }
+  :root[data-design] .stage::after { display: none; }
+  :root[data-design] .me { border-radius: 50%; }
+  :root[data-design] .crop { border-radius: 14px; }
+  :root[data-design] .pair > figure > img, :root[data-design] .pair .crop { border-radius: 16px; }
+  :root[data-design] .mosaic, :root[data-design] .row { gap: 6px; }
+  :root[data-design] .section { border-top: 0; }
+
+  /* ---------- Studio ---------- */
+  /* bigger type is tighter in both directions; body text is left alone */
+  :root[data-design="studio"] .display { font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
+  :root[data-design="studio"] .t-hero { font-size: clamp(34px, 10cqw, 52px); }
+  :root[data-design="studio"] .t-xl { font-size: clamp(30px, 9cqw, 40px); }
+  :root[data-design="studio"] .t-l { font-size: 24px; letter-spacing: -.018em; line-height: 1.2; }
+  :root[data-design="studio"] .t-m { font-size: 19px; font-weight: 600; letter-spacing: -.012em; line-height: 1.3; }
+  :root[data-design="studio"] .lede { font-size: 17px; line-height: 1.5; }
+  :root[data-design="studio"] .say { font-size: 18px; line-height: 1.45; }
+  :root[data-design="studio"] :is(.small, .label, .pair figcaption) { font-size: 15px; line-height: 1.45; }
+  :root[data-design="studio"] :is(.label, .pair figcaption) { font-weight: 600; }
+  :root[data-design="studio"] .label:not(:has(+ .display)) { color: var(--color-ink); }
+  :root[data-design="studio"] :is(b, strong) { font-weight: 600; } /* "bolder" inside semibold text turns black */
+  :root[data-design="studio"] .brand { font-weight: 700; letter-spacing: -.015em; }
+  :root[data-design="studio"] :focus-visible { outline-color: var(--accent); }
+  :root[data-design="studio"] .link { color: var(--accent); font-weight: 600; text-decoration: none; }
+  :root[data-design="studio"] summary.link { padding-block: 11px; display: flex; justify-content: space-between; align-items: center; list-style: none; }
+  :root[data-design="studio"] summary.link::-webkit-details-marker { display: none; }
+  :root[data-design="studio"] summary.link::after { content: ""; width: 8px; height: 8px; margin-right: 4px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate 220ms var(--ease-glide); }
+  :root[data-design="studio"] details[open] > summary.link::after { rotate: -135deg; }
+
+  /* the chosen colour is a plain painted wall behind the person, so they can judge it next to their face */
+  :root[data-design="studio"] .stage[data-mode="nest"] { background: var(--field-1, var(--color-card)); }
+  :root[data-design="studio"] .shell[data-screen="questions"] .stage[data-mode="nest"] { background: var(--field-2); } /* their skin tone: field 1 is their hair, often near black */
+  :root[data-design="studio"] .stage[data-mode="live"] { background: var(--color-stage); }
+  :root[data-design="studio"] .nest > i { display: none; }
+  :root[data-design="studio"] .stage[data-mode="nest"] .portrait { inset: 6% 20% 14%; }
+  :root[data-design="studio"] .portrait { border-radius: 28px; box-shadow: none; }
+  :root[data-design="studio"] .stage[data-mode="nest"] .portrait:has(.sample) { inset: 6% 3% 14%; }
+  :root[data-design="studio"] .sample span { left: 8px; bottom: 8px; padding: 4px 8px; border-radius: 999px; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+  :root[data-design="studio"] .stage[data-mode="live"] .portrait { box-shadow: 0 0 0 8px #fff, 0 0 90px 24px rgb(255 255 255 / .45); }
+  /* the plan: the photo is the whole mirror */
+  :root[data-design="studio"] .stage[data-mode="map"] .nest { width: 100cqw; height: 100cqh; aspect-ratio: auto; }
+  :root[data-design="studio"] .stage[data-mode="map"] .portrait { inset: 0; border-radius: 0; box-shadow: none; }
+
+  @media (width < 900px) {
+    /* the plan is a sheet pulled up over the mirror */
+    :root[data-design="studio"] .panel {
+      position: relative; z-index: 3; margin-top: -32px; padding-top: 32px; padding-inline: 16px; border-radius: 32px 32px 0 0;
+      background: var(--color-stage); box-shadow: 0 -2px 8px rgb(16 24 40 / .05), 0 -16px 40px rgb(16 24 40 / .1);
+    }
+    :root[data-design="studio"] .tabs {
+      inset: auto 12px calc(12px + env(safe-area-inset-bottom)); padding: 4px; border: 0; border-radius: 24px;
+      background: color-mix(in srgb, var(--color-card) 80%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+      box-shadow: var(--lift), inset 0 0 0 1px var(--color-line);
+    }
+  }
+  @media (width >= 900px) {
+    :root[data-design="studio"] .tabs { border-bottom: 0; padding: 4px; border-radius: 24px; background: var(--color-card); box-shadow: var(--lift); inset: 8px auto auto; }
+  }
+  @media (width < 900px) {
+    /* a shorter mirror, so the first button on each screen clears the fold and the tab bar */
+    :root[data-design="studio"] .shell[data-screen="home"] .stage { height: 35dvh; }
+    :root[data-design="studio"] .shell[data-screen="consent"] .stage { height: 20dvh; }
+    :root[data-design="studio"] .shell[data-screen="scan"] .stage { height: 38dvh; }
+  }
+  :root[data-design="studio"] .tabs button { min-height: 44px; border-radius: 20px; box-shadow: none; font-size: 13px; }
+  :root[data-design="studio"] .tabs button[aria-selected="true"] { color: var(--on-accent); }
+
+  /* actions: a flat fill. The quiet one is the same shape in a tint */
+  :root[data-design="studio"] .btn { min-height: 52px; padding-inline: 24px; font-weight: 600; box-shadow: none; }
+  :root[data-design="studio"] .btn-quiet { background: color-mix(in srgb, var(--accent) 12%, var(--color-card)); color: var(--accent); }
+  :root[data-design="studio"] .btn:disabled { opacity: 1; background: color-mix(in srgb, var(--color-ink) 10%, var(--color-card)); color: var(--color-muted); }
+  /* answers and chips are small cards: their fill marks them, so they need no outline until one means something */
+  :root[data-design="studio"] :is(.option, .chip) { background: var(--color-card); box-shadow: none; }
+  :root[data-design="studio"] .option { padding: 16px 20px; font-weight: 600; }
+  :root[data-design="studio"] .option span { font-weight: 400; opacity: .82; }
+  @media (hover: hover) {
+    :root[data-design="studio"] :is(.option, .chip):hover { background: color-mix(in srgb, var(--accent) 8%, var(--color-card)); }
+  }
+  :root[data-design="studio"] .chip { padding: 10px 20px; text-align: left; }
+  :root[data-design="studio"] .check input { flex: none; }
+  /* the last row of the plan: retake, then delete */
+  :root[data-design="studio"] .section.chips { justify-items: start; }
+  :root[data-design="studio"] .section.chips > .link:last-child { color: var(--danger); }
+  :root[data-design="studio"] .field { background: var(--color-card); box-shadow: inset 0 0 0 1px var(--edge); }
+  :root[data-design="studio"] .field::placeholder { color: var(--color-muted); opacity: 1; }
+  /* top bar: grey wells, the chosen design is a card lying in the well */
+  :root[data-design="studio"] .designs { padding: 0; border-radius: 999px; background: var(--fill); box-shadow: none; }
+  :root[data-design="studio"] .designs button { min-height: 44px; padding: 0 5px; border: 3px solid transparent; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  :root[data-design="studio"] .toggle { background: var(--fill); box-shadow: none; }
+  :root[data-design="studio"] .option[data-guess="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+  :root[data-design="studio"] .option[data-guess="true"] em { color: var(--accent); border-top-color: var(--color-line); }
+  :root[data-design="studio"] :is(.option, .chip)[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  :root[data-design="studio"] .option[aria-pressed="true"] em { color: inherit; }
+  :root[data-design="studio"] .field:focus { box-shadow: inset 0 0 0 2px var(--accent); }
+  :root[data-design="studio"] .designs button[aria-pressed="true"] { color: var(--color-ink); }
+
+  /* grouped page: everything you read sits on a card, and cards are told apart by fill alone */
+  :root[data-design="studio"] :is(.finding, .look, .note, .timer, .because, .section > .steps, .section > .dots) {
+    border-top: 0; padding: 20px; border-radius: 24px; background: var(--color-card);
+  }
+  :root[data-design="studio"] .finding { row-gap: 16px; }
+  :root[data-design="studio"] :is(.finding + .finding, .look + .look) { margin-top: 12px; }
+  :root[data-design="studio"] .section > .steps { padding-block: 4px; }
+  :root[data-design="studio"] .section > .dots { padding-left: 40px; }
+  :root[data-design="studio"] .steps > li { padding-block: 16px; }
+  :root[data-design="studio"] .section { padding-block: 20px; }
+  :root[data-design="studio"] .thread .mine { border-radius: 20px; font-weight: 400; }
+  :root[data-design="studio"] .timer .track { border-radius: 999px; overflow: hidden; }
+  :root[data-design="studio"] :is(.crop, .look .made) { border-radius: 16px; }
+  :root[data-design="studio"] .sq { border-radius: 16px; overflow: hidden; }
+  :root[data-design="studio"] .sq[aria-pressed="true"]::after { border-radius: 9px; }
+  /* where the browser can, corners ease into the edge instead of starting abruptly */
+  :root[data-design="studio"] :is(.btn, .option, .chip, .field, .finding, .look, .note, .timer, .because, .section > .steps, .section > .dots, .sq) { corner-shape: superellipse(1.4); }
+  :root[data-design="studio"] .me { box-shadow: 0 0 0 2px var(--color-card); }
+  :root[data-design="studio"] .strip { border-bottom-color: transparent; }
+  :root[data-design="studio"] .strip strong { font: 600 17px/1 var(--font-display); }
+
+  /* ---------- Gloss ---------- */
+  :root[data-design="gloss"] .display { font-weight: 900; letter-spacing: -.045em; line-height: .95; }
+  :root[data-design="gloss"] .t-hero { font-size: clamp(40px, 12cqw, 88px); }
+  :root[data-design="gloss"] .brand {
+    font-weight: 900; font-size: 15px; padding: 8px 10px; border-radius: 999px; background: var(--pop); color: #24103D;
+    box-shadow: inset 0 0 0 2px var(--color-line), 3px 3px 0 var(--color-line); rotate: -3deg;
+  }
+  :root[data-design="gloss"] .link { text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
+
+  :root[data-design="gloss"] .stage[data-mode] {
+    background:
+      radial-gradient(rgb(36 16 61 / .2) 1.5px, transparent 1.7px) 0 0 / 14px 14px,
+      linear-gradient(135deg, color-mix(in srgb, var(--accent) 45%, #fff), var(--lilac));
+    border-block: 2.5px solid var(--color-line);
+  }
+  :root[data-design="gloss"] .nest > i { border-radius: 30px; box-shadow: inset 0 0 0 2.5px var(--color-line), var(--drop); }
+  :root[data-design="gloss"] .nest > i:nth-child(1) { rotate: -5deg; }
+  :root[data-design="gloss"] .nest > i:nth-child(2) { rotate: 6deg; }
+  /* the photo is a sticker: white edge, ink outline, a little crooked */
+  :root[data-design="gloss"] .portrait { border-radius: 22px; rotate: -2deg; box-shadow: 0 0 0 6px #fff, 0 0 0 8.5px var(--color-line), 8px 10px 0 8.5px var(--color-line); }
+  :root[data-design="gloss"] .stage[data-mode="live"] .portrait { rotate: none; }
+  @media (width >= 900px) { :root[data-design="gloss"] .stage[data-mode] { border-block: 0; border-right: 2.5px solid var(--color-line); } }
+
+  :root[data-design="gloss"] .btn { box-shadow: inset 0 0 0 2.5px var(--color-line), var(--drop); transition: translate .1s, box-shadow .1s; }
+  :root[data-design="gloss"] .btn:active { transform: none; translate: 4px 4px; box-shadow: inset 0 0 0 2.5px var(--color-line), 0 0 0 var(--color-line); }
+  :root[data-design="gloss"] :is(.option, .chip, .field, .toggle, .designs) { background: var(--color-card); box-shadow: inset 0 0 0 2px var(--color-line), 3px 3px 0 var(--color-line); }
+  :root[data-design="gloss"] .option[data-guess="true"] { background: var(--lilac); box-shadow: inset 0 0 0 3px var(--color-line), var(--drop); }
+  :root[data-design="gloss"] :is(.option, .chip)[aria-pressed="true"],
+  :root[data-design="gloss"] .designs button[aria-pressed="true"] { background: var(--pop); color: #24103D; }
+  :root[data-design="gloss"] .chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--color-line), 3px 3px 0 var(--color-line); }
+
+  :root[data-design="gloss"] :is(.finding, .look) {
+    border-top: 0; margin-top: 16px; padding: 16px; border-radius: 22px; background: var(--color-card);
+    box-shadow: inset 0 0 0 2px var(--color-line), var(--drop);
+  }
+  :root[data-design="gloss"] :is(.note, .timer) { border-radius: 18px; background: var(--pop); color: #24103D; box-shadow: inset 0 0 0 2px var(--color-line); }
+  :root[data-design="gloss"] :is(.note, .timer) .small { color: inherit; }
+  :root[data-design="gloss"] .because { border-top: 2px dashed var(--color-line); }
+  :root[data-design="gloss"] .because:first-of-type { border-top: 0; }
+  :root[data-design="gloss"] .crop { box-shadow: 0 0 0 2px var(--color-line); }
+
+  :root[data-design="gloss"] .tabs { background: var(--color-card); border-top: 2.5px solid var(--color-line); padding-inline: 4px; }
+  :root[data-design="gloss"] .tabs button { margin: 6px 2px; min-height: 46px; border-radius: 14px; box-shadow: none; }
+  :root[data-design="gloss"] .tabs button[aria-selected="true"] { color: var(--on-accent); }
+  @media (width >= 900px) { :root[data-design="gloss"] .tabs { border-top: 0; border-radius: 20px; box-shadow: inset 0 0 0 2.5px var(--color-line), var(--drop); inset: 8px auto auto; } }
+
+  /* colours are pots of gloss */
+  :root[data-design="gloss"] .sq, :root[data-design="gloss"] .row .sq, :root[data-design="gloss"] .tile .sq { aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 2px var(--color-line); }
+  :root[data-design="gloss"] .sq[aria-pressed="true"]::after { border-radius: 50%; }
+  :root[data-design="gloss"] .me { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-line); }
+  :root[data-design="gloss"] .strip { border-bottom: 2.5px solid var(--color-line); }
+  :root[data-design="gloss"] .shutter { background: var(--accent); box-shadow: 0 0 0 4px var(--color-stage), 0 0 0 7px var(--color-line); }
+}

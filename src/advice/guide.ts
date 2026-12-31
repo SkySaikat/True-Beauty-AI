@@ -150,11 +150,36 @@ const CONTRAST: Record<Reading['contrast'], string> = {
 }
 
 function cuts(r: Reading, a: Answers) {
-  const all = STYLE.shapes[r.faceShape.shape].haircuts
+  const all = STYLE.shapes[r.faceShape.shape].haircuts.filter((c) => a.styles === 'any' || c.for === 'any' || c.for === a.styles)
   const length = (c: (typeof all)[number]) => c.lengths.includes(a.hairLength)
   const texture = (c: (typeof all)[number]) => c.textures.includes(a.hairTexture)
   // best fits first, then the nearest misses, so there are always three
   return [...new Set([...all.filter((c) => length(c) && texture(c)), ...all.filter(length), ...all.filter(texture), ...all])].slice(0, 3)
+}
+
+// The main piece for each occasion, and which of the person's best colours it comes in. Everyday dress conventions, not researched data.
+const OUTFITS: { id: string; name: string; feminine: string; masculine: string; best: number }[] = [
+  { id: 'everyday', name: 'Everyday', feminine: 'a relaxed crew-neck knit top with straight-leg jeans', masculine: 'a plain crew-neck T-shirt under an open overshirt, with dark jeans', best: 2 },
+  { id: 'work', name: 'Work', feminine: 'a tailored blazer over a fine knit top', masculine: 'an unstructured blazer over an Oxford shirt, with no tie', best: 3 },
+  { id: 'date', name: 'Date night', feminine: 'a wrap dress', masculine: 'a fine-knit polo shirt under a dark bomber jacket', best: 1 },
+  { id: 'wedding', name: 'Wedding guest', feminine: 'a midi dress with a defined waist', masculine: 'a two-piece suit with a white shirt and a tie', best: 0 },
+]
+
+function outfits(r: Reading, a: Answers, best: { name: string; hex: string }[]): Look[] {
+  const sides = a.styles === 'any' ? (['feminine', 'masculine'] as const) : [a.styles]
+  return OUTFITS.flatMap((o) =>
+    sides.map((side) => {
+      const colour = best[o.best]!
+      const piece = `${o[side]}, the main piece in ${lower(colour.name)}`
+      return {
+        id: `outfit-${o.id}-${side}`,
+        kind: 'outfit' as const,
+        name: `${o.name}: ${o[side].replace(/^an? /, '')}`,
+        why: `${colour.name} is one of your best ${seasonName(r.season)} colours, so it should light up your face.${side === 'masculine' ? ` ${STYLE.shapes[r.faceShape.shape].necklines.wear}` : ''}`,
+        prompt: `Edit this photo and keep the same person. Change only the clothing: ${piece} (close to ${colour.hex}). Show them from the waist up: if the photo is cropped higher, widen the frame downward to show the outfit, with the same build, the same pose and the same background. Do not change the face, hair, skin tone, skin texture, expression, age, build, background or lighting. No retouching. Photorealistic.`,
+      }
+    }),
+  )
 }
 
 function looks(r: Reading, a: Answers, chosen: ReturnType<typeof cuts>, colour: { name: string; hex: string } | undefined): Look[] {
@@ -162,6 +187,7 @@ function looks(r: Reading, a: Answers, chosen: ReturnType<typeof cuts>, colour: 
   const keep = 'Do not change the face, skin tone, skin texture, expression, age, clothing, background or lighting. No retouching. Photorealistic.'
   const made: Look[] = chosen.map((cut) => ({
     id: cut.id,
+    kind: 'hair',
     name: cut.name,
     why: `${cut.why} It suits ${a.hairTexture} hair that is ${VOLUME[a.hairVolume]}.`,
     prompt: `Edit this photo and keep the same person. Change only the haircut: ${cut.name}. ${cut.describe} ${hairNow} Keep their natural hair colour. The cut is chosen for ${/^[aeiou]/.test(r.faceShape.shape) ? 'an' : 'a'} ${r.faceShape.shape} face. ${keep}`,
@@ -169,6 +195,7 @@ function looks(r: Reading, a: Answers, chosen: ReturnType<typeof cuts>, colour: 
   if (colour)
     made.push({
       id: 'colour',
+      kind: 'hair',
       name: `${colour.name} hair`,
       why: `This shade sits inside your ${seasonName(r.season)} colours, so it should flatter your skin instead of fighting it.`,
       prompt: `Edit this photo and keep the same person. Change only the hair colour, to ${lower(colour.name)} (close to ${colour.hex}), with natural variation from root to tip. Keep the haircut and length as they are. ${hairNow} ${keep}`,
@@ -255,7 +282,7 @@ export function buildGuide(reading: Reading, a: Answers): Guide {
     },
     findings: built.map((b) => b.finding),
     basedOn: basedOn(reading, s.palette),
-    looks: looks(reading, a, picked, s.hairColours[0]),
+    looks: [...looks(reading, a, picked, s.hairColours[0]), ...outfits(reading, a, s.palette.best)],
     oneAtATime: SKIN.basics.patchTest,
     routine: {
       am,

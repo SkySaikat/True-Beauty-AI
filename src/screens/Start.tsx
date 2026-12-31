@@ -9,19 +9,17 @@ import type { LiveHandle, LiveState } from '../ui/Stage'
 export function Welcome({ line, onStart }: { line: string; onStart: () => void }) {
   return (
     <div className="col stack" style={{ gap: 22 }}>
-      <h1 className="display t-hero">One selfie. I’ll tell you what your glow-up is missing.</h1>
-      <p className="lede">
-        I look at your skin and hair, tell you what’s holding them back, and give you the routine and products that fix
-        it. Then I show you a new haircut on your own face. Free.
-      </p>
-      <p className="say swap" key={line} aria-hidden="true">
-        “{line}”
-      </p>
+      <h1 className="display t-hero">One selfie. I’ll tell you what your glow‑up is missing.</h1>
+      <p className="lede">I tell you what your skin and hair need, then show you new haircuts and outfits on your own photo. Free.</p>
       <div>
         <button type="button" className="btn" onClick={onStart}>
           Take my selfie
         </button>
       </div>
+      <p className="small">Your photo is read on your phone. It only leaves if you ask me to draw a picture.</p>
+      <p className="say swap" key={line} aria-hidden="true">
+        “{line}”
+      </p>
     </div>
   )
 }
@@ -193,21 +191,41 @@ type Draft = Partial<Record<keyof Answers, string | string[]>>
 export function Questions({ guess, why, onDone }: { guess: Partial<Answers>; why: Partial<Record<keyof Answers, string>>; onDone: (answers: Answers) => void }) {
   const [answers, setAnswers] = useState<Draft>(guess)
   const [index, setIndex] = useState(0)
+  const [dir, setDir] = useState(0) // which way the question came in
+  // a tapped answer fills before the next question; `was` keeps the button row still meanwhile
+  const [held, setHeld] = useState<{ was: Draft[keyof Answers] } | null>(null)
+  const hold = useRef(0)
+  useEffect(() => () => clearTimeout(hold.current), [])
   const question = QUESTIONS[index]!
   const value = answers[question.id]
   const chosen = Array.isArray(value) ? value : []
   const guessed = guess[question.id]
+  const settled = held ? held.was : value
   const isGuess = (option: string) => (Array.isArray(guessed) ? (guessed as string[]).includes(option) : guessed === option)
 
   // QUESTIONS has one entry per key of Answers, so the last answer completes the object
   // every way forward goes through here, so an answer is never left out of the plan
+  const go = (to: number) => {
+    clearTimeout(hold.current)
+    setHeld(null)
+    setDir(Math.sign(to - index))
+    setIndex(to)
+  }
   const next = (all: Draft) => {
+    clearTimeout(hold.current)
     setAnswers(all)
     if (index === QUESTIONS.length - 1) onDone(all as Answers)
-    else setIndex(index + 1)
+    else go(index + 1)
   }
   const pick = (option: string) => {
-    if (!question.multi) return next({ ...answers, [question.id]: option })
+    if (!question.multi) {
+      const all = { ...answers, [question.id]: option }
+      clearTimeout(hold.current) // a second tap during the hold wins
+      setAnswers(all)
+      setHeld((h) => h ?? { was: value })
+      hold.current = window.setTimeout(() => next(all), 180)
+      return
+    }
     setAnswers({ ...answers, [question.id]: chosen.includes(option) ? chosen.filter((v) => v !== option) : [...chosen, option] })
   }
 
@@ -216,36 +234,38 @@ export function Questions({ guess, why, onDone }: { guess: Partial<Answers>; why
       <p className="label">
         Question {index + 1} of {QUESTIONS.length}
       </p>
-      <h1 className="display t-l swap" key={question.id}>
-        {question.ask}
-      </h1>
-      {question.help && <p className="lede">{question.help}</p>}
-      <div className={question.options.length > 5 ? 'options two' : 'options'}>
-        {question.options.map((option) => (
-          <button
-            type="button"
-            className="option"
-            key={option.value}
-            data-guess={isGuess(option.value)}
-            aria-pressed={question.multi ? chosen.includes(option.value) : value === option.value}
-            onClick={() => pick(option.value)}
-          >
-            <b>{option.label}</b>
-            {option.hint && <span>{option.hint}</span>}
-            {isGuess(option.value) && <em>{question.multi ? 'Seen in your photo' : why[question.id]}</em>}
-          </button>
-        ))}
+      <div className="stack slide" style={{ gap: 20 }} key={question.id} data-dir={dir}>
+        <h1 className="display t-l">
+          {question.ask}
+        </h1>
+        {question.help && <p className="lede">{question.help}</p>}
+        <div className={question.options.length > 5 ? 'options two' : 'options'}>
+          {question.options.map((option) => (
+            <button
+              type="button"
+              className="option"
+              key={option.value}
+              data-guess={isGuess(option.value)}
+              aria-pressed={question.multi ? chosen.includes(option.value) : value === option.value}
+              onClick={() => pick(option.value)}
+            >
+              <b>{option.label}</b>
+              {option.hint && <span>{option.hint}</span>}
+              {isGuess(option.value) && <em>{question.multi ? 'Seen in your photo' : why[question.id]}</em>}
+            </button>
+          ))}
+        </div>
+        {question.multi && why[question.id] && <p className="small">{why[question.id]}</p>}
       </div>
-      {question.multi && why[question.id] && <p className="small">{why[question.id]}</p>}
       <div className="chips" style={{ alignItems: 'center', gap: 20 }}>
         {question.multi ? (
           <button type="button" className="btn" onClick={() => next({ ...answers, [question.id]: chosen })}>
             {chosen.length ? 'Next' : 'None of these'}
           </button>
         ) : (
-          typeof value === 'string' && (
+          typeof settled === 'string' && (
             <button type="button" className="btn" onClick={() => next(answers)}>
-              {value === guessed ? 'Yes, that’s right' : 'Next'}
+              {settled === guessed ? 'Yes, that’s right' : 'Next'}
             </button>
           )
         )}
@@ -255,7 +275,7 @@ export function Questions({ guess, why, onDone }: { guess: Partial<Answers>; why
           </button>
         )}
         {index > 0 && (
-          <button type="button" className="link" onClick={() => setIndex(index - 1)}>
+          <button type="button" className="link" onClick={() => go(index - 1)}>
             Back
           </button>
         )}

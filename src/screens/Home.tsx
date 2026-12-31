@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { ask, describe, OCCASIONS, planOccasion, SUGGESTED, UNKNOWN } from '../advice'
 import { askModel, renderLook } from '../lib/ai'
 import { shareCard } from '../lib/share'
 import type { BasedOn, BestieContext, Box, Colour, Finding, Look, OccasionId, ShelfItem, Step, ZoneId } from '../types'
 import { cap, Say, Sq, Timer } from '../ui/bits'
 
-const TABS = [
+export const TABS = [
   ['skin', 'Skin'],
   ['hair', 'Hair'],
   ['try', 'Try on'],
@@ -31,23 +31,31 @@ export function Home(props: Props) {
   const { tab, onTab, onZones } = props
   const top = useRef<HTMLDivElement>(null)
   const opened = useRef(tab)
-  useEffect(() => {
+  const index = TABS.findIndex(([id]) => id === tab)
+  // which way the last tab change went, so the new panel comes in from that side
+  const [moved, setMoved] = useState({ index, dir: 0 })
+  if (moved.index !== index) setMoved({ index, dir: Math.sign(index - moved.index) })
+  useLayoutEffect(() => {
     onZones([])
-    // the plan opens on the face map; only a change of tab brings the new tab's top into view
-    if (opened.current !== tab) void top.current?.scrollIntoView({ block: 'nearest' })
+    // a new tab starts at its top: the page on a phone, the panel's own scroll on a wide screen
+    if (opened.current !== tab) {
+      scrollTo(0, 0)
+      top.current?.closest('.panel')?.scrollTo(0, 0)
+    }
     opened.current = tab
   }, [tab, onZones])
 
   return (
     <div className="col" ref={top}>
-      <div className="tabs" role="tablist" aria-label="Your plan">
+      <div className="tabs" role="tablist" aria-label="Your plan" style={{ '--tab': index, '--tabs': TABS.length } as CSSProperties}>
+        <span className="tab-pill" aria-hidden="true" />
         {TABS.map(([id, label]) => (
           <button type="button" role="tab" key={id} aria-selected={tab === id} onClick={() => onTab(id)}>
             {label}
           </button>
         ))}
       </div>
-      <div role="tabpanel" className="swap" key={tab}>
+      <div role="tabpanel" className="slide" data-dir={moved.dir} key={tab}>
         {tab === 'skin' && <Skin {...props} />}
         {tab === 'hair' && <Hair {...props} />}
         {tab === 'style' && <Style {...props} />}
@@ -55,7 +63,7 @@ export function Home(props: Props) {
         {tab === 'bestie' && <Bestie {...props} />}
       </div>
       {/* stays mounted, so pictures already drawn survive a change of tab */}
-      <div role="tabpanel" hidden={tab !== 'try'}>
+      <div role="tabpanel" className="slide" data-dir={moved.dir} hidden={tab !== 'try'}>
         <TryOn looks={props.ctx.guide.looks} photo={props.photo} zones={props.ctx.reading.zones} />
       </div>
       <section className="section chips" style={{ gap: 24 }}>
@@ -83,7 +91,15 @@ function Crop({ photo, box, aspect }: { photo: string; box: Box; aspect: number 
   const y = Math.min(Math.max(box.y + box.h / 2 - h / 2, 0), Math.max(0, 1 - h))
   return (
     <div className="crop">
-      <img src={photo} alt="" style={{ width: `${100 / w}%`, left: `${(-x / w) * 100}%`, top: `${(-y / h) * 100}%` }} />
+      <img
+        src={photo}
+        alt=""
+        style={{
+          width: `${100 / w}%`,
+          left: `${(-x / w) * 100}%`,
+          top: `${(-y / h) * 100}%`,
+        }}
+      />
     </div>
   )
 }
@@ -95,7 +111,12 @@ export function FaceCrop({ photo, zones, hair }: { photo: string; zones: BestieC
   if (!aspect || !boxes.length) return <img src={photo} alt="" />
   const x = Math.min(...boxes.map((b) => b.x))
   const y = Math.min(...boxes.map((b) => b.y))
-  const box = { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y }
+  const box = {
+    x,
+    y,
+    w: Math.max(...boxes.map((b) => b.x + b.w)) - x,
+    h: Math.max(...boxes.map((b) => b.y + b.h)) - y,
+  }
   return <Crop photo={photo} box={box} aspect={aspect} />
 }
 
@@ -120,7 +141,19 @@ function Product({ item }: { item: ShelfItem }) {
   )
 }
 
-function FindingCard({ f, photo, aspect, zones, onZones }: { f: Finding; photo: string; aspect: number; zones: BestieContext['reading']['zones']; onZones: Props['onZones'] }) {
+function FindingCard({
+  f,
+  photo,
+  aspect,
+  zones,
+  onZones,
+}: {
+  f: Finding
+  photo: string
+  aspect: number
+  zones: BestieContext['reading']['zones']
+  onZones: Props['onZones']
+}) {
   const box = f.zones.map((z) => zones[z]).find(Boolean)
   return (
     <article className={box && aspect ? 'finding' : 'finding plain'} onPointerEnter={() => onZones(f.zones)} onPointerLeave={() => onZones([])}>
@@ -214,7 +247,9 @@ function SeeItOnMe({ ctx, onTab }: Props) {
     <section className="section">
       <div className="note stack" style={{ gap: 12 }}>
         <h2 className="display t-m">See a new haircut on your own face.</h2>
-        <p>I picked {ctx.guide.looks.length} looks for your {ctx.reading.faceShape.shape} face. I’ll draw each one on your photo.</p>
+        <p>
+          I picked {ctx.guide.looks.length} looks for your {ctx.reading.faceShape.shape} face. I’ll draw each one on your photo.
+        </p>
         <div>
           <button type="button" className="btn" onClick={() => onTab('try')}>
             See it on me
@@ -233,7 +268,9 @@ function Skin(props: Props) {
     <>
       <section className="section">
         <h1 className="display t-xl">{mine.length ? count(mine.length, 'skin') : 'Your skin is in a good place.'}</h1>
-        <p className="lede">{mine.length ? `${sentence(mine.map((f) => f.title))} Most important first.` : 'Nothing to fix. The routine below keeps it that way.'}</p>
+        <p className="lede">
+          {mine.length ? `${sentence(mine.map((f) => f.title))} Most important first.` : 'Nothing to fix. The routine below keeps it that way.'}
+        </p>
       </section>
       <SeeItOnMe {...props} />
       {mine.length > 0 && <Findings {...props} area="skin" />}
@@ -267,72 +304,134 @@ function Skin(props: Props) {
 
 type Drawn = { kind: 'drawing' } | { kind: 'done'; image: string } | { kind: 'off' } | { kind: 'error'; message: string }
 
+const DRAWING = ['Sending your photo', 'Drawing the new look', 'Checking it still looks like you']
+
+function DrawingCaption() {
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => setStep((s) => Math.min(s + 1, DRAWING.length - 1)), 4000)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <span role="status">
+      <span className="swap" key={step}>
+        {DRAWING[step]}
+      </span>
+    </span>
+  )
+}
+
+/** The original with a shimmer while drawing; the new picture then wipes in over it, once. */
+function NewLook({ original, drawn }: { original: ReactNode; drawn?: ReactNode }) {
+  const [revealed, setRevealed] = useState(false)
+  return (
+    <div className={!drawn ? 'frame shimmer' : revealed ? 'frame' : 'frame wipe'} onAnimationEnd={(e) => e.animationName === 'wipe' && setRevealed(true)}>
+      {original}
+      {drawn}
+    </div>
+  )
+}
+
 /** Looks drawn on the person's own photo by the image model. The photo leaves the device only after they agree. */
 function TryOn({ looks, photo, zones }: { looks: Look[]; photo: string; zones: BestieContext['reading']['zones'] }) {
   const [agreed, setAgreed] = useState(false)
+  const box = useRef<HTMLInputElement>(null)
   const [drawn, setDrawn] = useState<Record<string, Drawn>>({})
   const set = (id: string, state: Drawn) => setDrawn((d) => ({ ...d, [id]: state }))
 
   const draw = async (look: Look) => {
+    // nothing is sent without the tick: a tap without it leads back to the box
+    if (!agreed) {
+      box.current?.scrollIntoView({ block: 'center' })
+      return box.current?.focus({ preventScroll: true })
+    }
     set(look.id, { kind: 'drawing' })
     const result = await renderLook(photo, look.prompt)
-    set(look.id, result.kind === 'ok' ? { kind: 'done', image: result.value } : result.kind === 'not-connected' ? { kind: 'off' } : { kind: 'error', message: result.message })
+    set(
+      look.id,
+      result.kind === 'ok'
+        ? { kind: 'done', image: result.value }
+        : result.kind === 'not-connected'
+          ? { kind: 'off' }
+          : { kind: 'error', message: result.message },
+    )
   }
 
   return (
     <section className="section">
       <h1 className="display t-xl">See it on you.</h1>
       <p className="lede">
-        I picked these for your face shape and the hair you have now. Choose one and I’ll draw it on your own photo. It takes about 15 seconds. Your face and
-        skin stay exactly as they are. Only the hair changes.
+        I picked these for your face shape, your hair and your colours. Choose one and I’ll draw it on your own photo. It takes about 15 seconds. Your face and
+        skin stay exactly as they are.
       </p>
       <label className="check">
-        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+        <input ref={box} type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
         Send my photo to Google’s Gemini to draw these looks. Nothing else leaves this device.
       </label>
-      {!agreed && <p className="small">Tick the box and the buttons below switch on.</p>}
-      {looks.map((look) => {
-        const state = drawn[look.id]
-        return (
-          <article className="look" key={look.id}>
-            <h2 className="display t-m">{look.name}</h2>
-            <p>{look.why}</p>
-            {state?.kind === 'done' && (
-              <>
-                <div className="pair">
-                  <figure>
-                    <FaceCrop photo={photo} zones={zones} hair />
-                    <figcaption>You now</figcaption>
-                  </figure>
-                  <figure>
-                    {/* the model keeps the framing, so the same crop shows the same head */}
-                    <FaceCrop photo={state.image} zones={zones} hair />
-                    <figcaption>{look.name}</figcaption>
-                  </figure>
-                </div>
-                <p className="small">Drawn by AI. A real cut will sit a little differently, so show this to your stylist as a guide.</p>
-                <a className="link" href={state.image} download={`${look.id}.jpg`}>
-                  Save the full picture
-                </a>
-              </>
-            )}
-            {state?.kind === 'off' && (
-              <div className="note stack" style={{ gap: 8 }}>
-                <p>
-                  <b>The picture maker isn’t switched on yet.</b> When it is, this is exactly what I’ll ask it to draw:
-                </p>
-                <p className="small">{look.prompt}</p>
-              </div>
-            )}
-            {state?.kind === 'error' && <p role="alert">{state.message}</p>}
-            <div>
-              <button type="button" className={state?.kind === 'done' ? 'btn btn-quiet' : 'btn'} disabled={!agreed || state?.kind === 'drawing'} onClick={() => draw(look)}>
-                {state?.kind === 'drawing' ? 'Drawing you…' : state?.kind === 'done' ? 'Draw it again' : state ? 'Try again' : 'Show me'}
-              </button>
-            </div>
-          </article>
-        )
-      })}
+      {!agreed && <p className="small">Tick the box first. Then choose a look.</p>}
+      {(['hair', 'outfit'] as const).map((kind) => (
+        <div className="stack" key={kind}>
+          <h2 className="display t-l">{kind === 'hair' ? 'Haircuts and colour' : 'Outfits in your colours'}</h2>
+          {looks
+            .filter((look) => look.kind === kind)
+            .map((look) => {
+              const state = drawn[look.id]
+              return (
+                <article className="look" key={look.id}>
+                  <h3 className="display t-m">{look.name}</h3>
+                  <p>{look.why}</p>
+                  {(state?.kind === 'drawing' || state?.kind === 'done') && (
+                    <>
+                      <div className="pair">
+                        <figure>
+                          {kind === 'hair' ? <FaceCrop photo={photo} zones={zones} hair /> : <img src={photo} alt="" />}
+                          <figcaption>You now</figcaption>
+                        </figure>
+                        <figure>
+                          {/* a haircut keeps the framing, so the same crop shows the same head; an outfit needs the whole picture */}
+                          <NewLook
+                            key={state.kind}
+                            original={kind === 'hair' ? <FaceCrop photo={photo} zones={zones} hair /> : <img src={photo} alt="" />}
+                            drawn={state.kind === 'done' && (kind === 'hair' ? <FaceCrop photo={state.image} zones={zones} hair /> : <img src={state.image} alt={look.name} />)}
+                          />
+                          <figcaption>{state.kind === 'done' ? look.name : <DrawingCaption />}</figcaption>
+                        </figure>
+                      </div>
+                      {state.kind === 'done' && (
+                        <>
+                          <p className="small">
+                            {kind === 'hair'
+                              ? 'Drawn by AI. A real cut will sit a little differently, so show this to your stylist as a guide.'
+                              : 'Drawn by AI. Real fabric falls a little differently, so use this to judge the colour and the shape.'}
+                          </p>
+                          <a className="link" href={state.image} download={`${look.id}.jpg`}>
+                            Save the full picture
+                          </a>
+                        </>
+                      )}
+                    </>
+                  )}
+                  {state?.kind === 'off' && (
+                    <p className="note">
+                      <b>The picture maker isn’t switched on yet.</b> Nothing was sent. Try again later.
+                    </p>
+                  )}
+                  {state?.kind === 'error' && <p role="alert">{state.message}</p>}
+                  <div>
+                    <button
+                      type="button"
+                      className="btn btn-quiet"
+                      disabled={state?.kind === 'drawing'}
+                      onClick={() => draw(look)}
+                    >
+                      {state?.kind === 'drawing' ? 'Drawing you…' : state?.kind === 'done' ? 'Draw it again' : state ? 'Try again' : 'Show me'}
+                    </button>
+                  </div>
+                </article>
+              )
+            })}
+        </div>
+      ))}
     </section>
   )
 }
@@ -346,7 +445,8 @@ function Hair(props: Props) {
       <section className="section">
         <h1 className="display t-xl">{mine.length ? count(mine.length, 'hair') : 'Your hair is in a good place.'}</h1>
         <p className="lede">
-          {mine.length ? `${sentence(mine.map((f) => f.title))} ` : ''}Your hair is {answers.hairTexture}, {answers.hairLength} and {answers.hairVolume === 'medium' ? 'medium in volume' : answers.hairVolume}.
+          {mine.length ? `${sentence(mine.map((f) => f.title))} ` : ''}Your hair is {answers.hairTexture}, {answers.hairLength} and{' '}
+          {answers.hairVolume === 'medium' ? 'medium in volume' : answers.hairVolume}.
         </p>
       </section>
       {mine.length > 0 && <Findings {...props} area="hair" />}
@@ -448,19 +548,16 @@ function Style({ ctx, focus, onFocus }: Props) {
         </p>
       </section>
       <section className="section">
-        {guide.basedOn.map((b) => (
-          <div className="because" key={b.because + b.topic}>
-            <p className="label">{TOPIC[b.topic]}</p>
-            <p className="say">{b.because}.</p>
-            <p>{b.advice}</p>
-          </div>
-        ))}
-      </section>
-      <section className="section">
         <h2 className="display t-l">Wear these.</h2>
         <div className="mosaic">
           {palette.best.map((c, i) => (
-            <Sq key={c.hex} colour={c} picked={focus.hex === c.hex} onPick={onFocus} style={i === palette.best.length - 1 && gap ? { gridColumn: `span ${gap + 1}`, aspectRatio: 'auto' } : undefined} />
+            <Sq
+              key={c.hex}
+              colour={c}
+              picked={focus.hex === c.hex}
+              onPick={onFocus}
+              style={i === palette.best.length - 1 && gap ? { gridColumn: `span ${gap + 1}`, aspectRatio: 'auto' } : undefined}
+            />
           ))}
         </div>
         <p aria-live="polite">
@@ -479,13 +576,26 @@ function Style({ ctx, focus, onFocus }: Props) {
           ))}
         </div>
         <div className="chips" style={{ alignItems: 'center', gap: 16 }}>
-          <button type="button" className="btn" onClick={() => shareCard(guide).then(setShared, () => setShared('I couldn’t make the picture on this device.'))}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => shareCard(guide).then(setShared, () => setShared('I couldn’t make the picture on this device.'))}
+          >
             Share my colours
           </button>
           <span className="small" role="status">
             {shared}
           </span>
         </div>
+      </section>
+      <section className="section">
+        {guide.basedOn.map((b) => (
+          <div className="because" key={b.because + b.topic}>
+            <p className="label">{TOPIC[b.topic]}</p>
+            <p className="say">{b.because}.</p>
+            <p>{b.advice}</p>
+          </div>
+        ))}
       </section>
     </>
   )
@@ -559,7 +669,11 @@ function Bestie({ ctx, focus, onFocus }: Props) {
     setThread((t) => [...t, { me: false, text: reply }])
   }
   useEffect(() => {
-    if (thread.length) void end.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    if (thread.length)
+      void end.current?.scrollIntoView({
+        block: 'nearest',
+        behavior: 'smooth',
+      })
   }, [thread])
 
   return (
@@ -567,7 +681,15 @@ function Bestie({ ctx, focus, onFocus }: Props) {
       <section className="section">
         <h1 className="display t-xl">Ask me anything.</h1>
         <div className="thread" aria-live="polite">
-          {thread.map((m, i) => (m.me ? <p className="me" key={i}>{m.text}</p> : <Say key={i} text={m.text} />))}
+          {thread.map((m, i) =>
+            m.me ? (
+              <p className="mine" key={i}>
+                {m.text}
+              </p>
+            ) : (
+              <Say key={i} text={m.text} />
+            ),
+          )}
           {thinking && <p className="say">Thinking…</p>}
         </div>
         <div className="chips">
@@ -590,7 +712,10 @@ function Bestie({ ctx, focus, onFocus }: Props) {
             Ask
           </button>
         </form>
-        <p className="small">I answer from your plan first, on your phone. For anything else, your question and a short summary of your plan go to Google’s Gemini. Your photo never does.</p>
+        <p className="small">
+          I answer from your plan first, on your phone. For anything else, your question and a short summary of your plan go to Google’s Gemini. Your photo
+          never does.
+        </p>
         <div ref={end} />
       </section>
       <section className="section">

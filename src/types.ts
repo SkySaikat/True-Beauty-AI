@@ -79,6 +79,7 @@ export type Answers = {
   hairVolume: 'fine' | 'medium' | 'thick'
   hairConcerns: HairConcernId[]
   scalp: 'oily' | 'dry-flaky' | 'balanced'
+  styles: 'feminine' | 'masculine' | 'any' // which haircuts and outfits to show
   vibe: 'professional' | 'trendy' | 'classic' | 'bold' | 'soft'
 }
 
@@ -132,6 +133,7 @@ export type BasedOn = {
 /** A look that can be rendered on the person's own photo by an image model. */
 export type Look = {
   id: string
+  kind: 'hair' | 'outfit'
   name: string
   why: string // cites face shape, texture, length and volume
   prompt: string // the full instruction for the image model, built from everything known

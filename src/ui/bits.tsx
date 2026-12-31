@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { inkOn } from '../lib/colour'
-import { currentTheme, toggleTheme } from '../lib/theme'
+import { currentDesign, currentTheme, DESIGNS, setDesign, toggleTheme } from '../lib/theme'
 import type { Colour } from '../types'
 
 /** A line from the bestie, arriving a word at a time. */
@@ -77,6 +77,61 @@ export function Timer({ seconds, title }: { seconds: number; title: string }) {
       >
         {done ? 'Go again' : running ? 'Pause' : left < seconds ? 'Keep going' : `Start ${clock(seconds)}`}
       </button>
+    </div>
+  )
+}
+
+/** Switches between the three designs being compared. */
+export function DesignSwitch() {
+  const [design, set] = useState(currentDesign)
+  const row = useRef<HTMLDivElement>(null)
+
+  // the pill is the whole row clipped to the chosen button, so it can change width as it glides
+  const place = () => {
+    const el = row.current!
+    const chosen = el.querySelector<HTMLElement>('[aria-pressed="true"]')!
+    const top = chosen.offsetTop + chosen.clientTop
+    const left = chosen.offsetLeft + chosen.clientLeft
+    el.style.setProperty('--pill-t', `${top}px`)
+    el.style.setProperty('--pill-l', `${left}px`)
+    el.style.setProperty('--pill-r', `${el.clientWidth - left - chosen.clientWidth}px`)
+    el.style.setProperty('--pill-b', `${el.clientHeight - top - chosen.clientHeight}px`)
+  }
+  useLayoutEffect(place, [design])
+  // first paint and window resizes place it without a glide
+  useEffect(() => {
+    const el = row.current!
+    let frame = 0
+    const settle = () => {
+      el.classList.add('pill-still')
+      place()
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => (frame = requestAnimationFrame(() => el.classList.remove('pill-still'))))
+    }
+    settle()
+    void document.fonts.ready.then(place)
+    addEventListener('resize', settle)
+    return () => {
+      removeEventListener('resize', settle)
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  return (
+    <div className="designs pill-still" ref={row} role="group" aria-label="Design">
+      {DESIGNS.map((d) => (
+        <button
+          key={d}
+          type="button"
+          aria-pressed={d === design}
+          onClick={() => {
+            setDesign(d)
+            set(d)
+          }}
+        >
+          {d[0]!.toUpperCase() + d.slice(1)}
+        </button>
+      ))}
     </div>
   )
 }

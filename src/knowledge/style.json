@@ -8,6 +8,7 @@
         {
           "id": "long-center-part-waves",
           "name": "Long center-part waves",
+          "for": "feminine",
           "why": "A center part keeps the balance of an oval face while soft waves add movement.",
           "lengths": ["long"],
           "textures": ["wavy", "curly"],
@@ -16,6 +17,7 @@
         {
           "id": "soft-long-layers",
           "name": "Soft long layers",
+          "for": "feminine",
           "why": "Layers from the cheekbones down add shape without changing the balance of the face.",
           "lengths": ["long"],
           "textures": ["straight", "wavy"],
@@ -24,6 +26,7 @@
         {
           "id": "shoulder-length-waves",
           "name": "Shoulder-length waves",
+          "for": "feminine",
           "why": "A mid-length cut that ends at the shoulder frames the face without adding length.",
           "lengths": ["medium"],
           "textures": ["wavy", "curly"],
@@ -32,6 +35,7 @@
         {
           "id": "angled-lob",
           "name": "Angled lob",
+          "for": "feminine",
           "why": "A lob with weight at the ends suits oval proportions and keeps curls from puffing out.",
           "lengths": ["medium"],
           "textures": ["straight", "wavy", "curly"],
@@ -40,6 +44,7 @@
         {
           "id": "chin-length-french-bob",
           "name": "Chin-length French bob",
+          "for": "feminine",
           "why": "A bob with curled-in ends frames the jaw and works with the balanced proportions of an oval face.",
           "lengths": ["short", "medium"],
           "textures": ["straight", "wavy"],
@@ -48,6 +53,7 @@
         {
           "id": "side-swept-pixie",
           "name": "Side-swept pixie",
+          "for": "feminine",
           "why": "Length on top in a short cut suits the even proportions of an oval face.",
           "lengths": ["short"],
           "textures": ["straight", "wavy"],
@@ -56,6 +62,7 @@
         {
           "id": "curly-pixie",
           "name": "Curly pixie",
+          "for": "feminine",
           "why": "Short curls show off the shape of the face and suit curly hair.",
           "lengths": ["short"],
           "textures": ["curly", "coily"],
@@ -64,6 +71,7 @@
         {
           "id": "bixie",
           "name": "Bixie",
+          "for": "feminine",
           "why": "A mix of pixie and bob gives a short cut with a little more shape at the ears.",
           "lengths": ["short"],
           "textures": ["straight", "wavy"],
@@ -72,10 +80,92 @@
         {
           "id": "long-coily-layers",
           "name": "Long coily layers",
+          "for": "feminine",
           "why": "Layered coils keep length and volume balanced around an oval face.",
           "lengths": ["long"],
           "textures": ["coily", "curly"],
           "describe": "Long hair in defined coils or curls, with layers cut through the length so the curls sit evenly around the face, with some volume on top and a side part."
+        },
+        {
+          "id": "m-textured-crop-oval",
+          "name": "Textured crop with a fade",
+          "for": "masculine",
+          "why": "Choppy texture on top adds definition without upsetting your balanced shape. A fade means the sides get gradually shorter down to the skin.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Short men's cut with the sides and back clipped close in a gradual fade and two to three inches of choppy, piecey hair on top, pushed forward into a short, uneven fringe."
+        },
+        {
+          "id": "m-quiff-oval",
+          "name": "Quiff",
+          "for": "masculine",
+          "why": "A quiff lifts the front up and back off your forehead, which adds gentle structure while your proportions stay even.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's cut with short tapered sides and back and four inches of hair on top, the front swept up and back into a raised wave, with a soft side part."
+        },
+        {
+          "id": "m-side-part-oval",
+          "name": "Classic side part",
+          "for": "masculine",
+          "why": "A neat side part adds a clean line and keeps the balance you already have. The sides are tapered, meaning they get gradually shorter without going to the skin.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's scissor cut with neatly tapered sides and back and three inches on top, combed to one side from a clear side part, with no fringe."
+        },
+        {
+          "id": "m-waves-taper-oval",
+          "name": "Brushed waves with a taper",
+          "for": "masculine",
+          "why": "A close, even shape lets your balanced outline show. A taper shortens the sideburns and neckline gradually without going to the skin.",
+          "lengths": ["short"],
+          "textures": ["coily"],
+          "describe": "Very short, brushed coily hair lying close in a 360-degree wave pattern, with tapered sideburns and neckline."
+        },
+        {
+          "id": "m-twists-fade-oval",
+          "name": "Short twists with a low fade",
+          "for": "masculine",
+          "why": "Twists add texture and a little height without changing your balance. A low fade shortens the hair to the skin just around the ears and neck.",
+          "lengths": ["short", "medium"],
+          "textures": ["coily", "curly"],
+          "describe": "Short two-strand twists about two to three inches long on top, with the sides and back faded low and a neat hairline."
+        },
+        {
+          "id": "m-curtains-oval",
+          "name": "Curtain hairstyle",
+          "for": "masculine",
+          "why": "A middle part with two soft sweeps frames your even proportions and adds movement.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's mid-length cut with hair parted in the middle and falling in two soft sweeps to the cheekbones, layered ends, and sides covering the tops of the ears."
+        },
+        {
+          "id": "m-curly-taper-oval",
+          "name": "Curly cut with a taper",
+          "for": "masculine",
+          "why": "Curls add shape and texture while the tapered edges, gradually shortened, keep the outline tidy.",
+          "lengths": ["short", "medium"],
+          "textures": ["curly", "coily"],
+          "describe": "Curls about two inches long kept full on top and at the sides, with only the sideburns and neckline tapered short."
+        },
+        {
+          "id": "m-locs-oval",
+          "name": "Shoulder-length locs",
+          "for": "masculine",
+          "why": "Locs parted to the side add structure and frame your face without unbalancing it.",
+          "lengths": ["long"],
+          "textures": ["coily", "curly"],
+          "describe": "Men's locs falling to the shoulders, parted to one side, with a few resting beside the face and a neat hairline."
+        },
+        {
+          "id": "m-bro-flow-oval",
+          "name": "Swept-back flow",
+          "for": "masculine",
+          "why": "Longer hair pushed back keeps your face open and its balance in view.",
+          "lengths": ["medium", "long"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's hair grown to the nape, swept back off the face in loose layers and tucked behind the ears."
         }
       ],
       "avoidCut": "Heavy, blunt one-length cuts with a low fringe that sits on the brow, since they flatten the balance of the face.",
@@ -102,6 +192,7 @@
         {
           "id": "long-lob-layers",
           "name": "Long lob with layers",
+          "for": "feminine",
           "why": "Length below the chin and layers through the ends draw the eye down and add length.",
           "lengths": ["medium", "long"],
           "textures": ["straight", "wavy", "curly"],
@@ -110,6 +201,7 @@
         {
           "id": "shaggy-long-layers",
           "name": "Shaggy long layers",
+          "for": "feminine",
           "why": "Face-framing layers around the cheekbones slim the look of the face.",
           "lengths": ["long"],
           "textures": ["straight", "wavy", "curly"],
@@ -118,6 +210,7 @@
         {
           "id": "layered-lob-below-jaw",
           "name": "Layered lob below the jaw",
+          "for": "feminine",
           "why": "A medium length that ends just below the jawline keeps the cheeks from looking wider.",
           "lengths": ["medium"],
           "textures": ["straight", "wavy"],
@@ -126,6 +219,7 @@
         {
           "id": "side-swept-blunt-bob",
           "name": "Blunt bob with side-swept bangs",
+          "for": "feminine",
           "why": "A sharp bob ending just below the chin adds the angles a round face can use.",
           "lengths": ["short", "medium"],
           "textures": ["straight", "wavy"],
@@ -134,6 +228,7 @@
         {
           "id": "pixie-height-on-top",
           "name": "Pixie with height on top",
+          "for": "feminine",
           "why": "Lift on top makes the face look taller while the sides stay slim.",
           "lengths": ["short"],
           "textures": ["straight", "wavy", "curly"],
@@ -142,6 +237,7 @@
         {
           "id": "temple-undercut",
           "name": "Undercut with short temples",
+          "for": "any",
           "why": "Short temples reduce the apparent width of the face while the top stays full.",
           "lengths": ["short"],
           "textures": ["straight", "wavy", "curly", "coily"],
@@ -150,6 +246,7 @@
         {
           "id": "big-loose-curls",
           "name": "Big loose curls",
+          "for": "feminine",
           "why": "Open, loose curls add height and movement without adding width.",
           "lengths": ["medium", "long"],
           "textures": ["curly", "coily"],
@@ -158,6 +255,7 @@
         {
           "id": "medium-curtain-layers",
           "name": "Medium curtain-fringe cut",
+          "for": "feminine",
           "why": "Soft side-swept bangs and layers add angles to a round face.",
           "lengths": ["medium"],
           "textures": ["wavy", "straight"],
@@ -166,10 +264,92 @@
         {
           "id": "short-crop-height-on-top",
           "name": "Short crop with height on top",
+          "for": "feminine",
           "why": "A short cut with height on top lengthens the face.",
           "lengths": ["short"],
           "textures": ["coily", "curly"],
           "describe": "Short sides with a tapered neckline and a longer, lifted top with soft texture, with the coils kept close at the sides."
+        },
+        {
+          "id": "m-quiff-round",
+          "name": "Quiff with short sides",
+          "for": "masculine",
+          "why": "Height at the front makes your face look longer, while the tapered sides, which get gradually shorter, add no width.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's cut with short tapered sides and back and four inches of hair on top, the front swept up and back into a raised wave, with a soft side part."
+        },
+        {
+          "id": "m-textured-crop-round",
+          "name": "Textured crop with a high fade",
+          "for": "masculine",
+          "why": "Choppy, angled texture adds definition. A high fade takes the sides down to the skin from near the temples, so no width builds up there.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Short men's cut with a high skin fade on the sides and back and two to three inches of choppy hair on top, lifted and angled to one side with a short, uneven fringe."
+        },
+        {
+          "id": "m-high-top-round",
+          "name": "High-top fade",
+          "for": "masculine",
+          "why": "The tall top lengthens your face and the squared outline adds angles. A fade means the sides get gradually shorter down to the skin.",
+          "lengths": ["short", "medium"],
+          "textures": ["coily", "curly"],
+          "describe": "Coily hair shaped into a flat or gently rounded high top, with the sides and back faded short and a sharp, squared outline."
+        },
+        {
+          "id": "m-twists-fade-round",
+          "name": "Twists with a high fade",
+          "for": "masculine",
+          "why": "Twists stacked on top add height, and faded sides, cut gradually down to the skin, keep width low.",
+          "lengths": ["short", "medium"],
+          "textures": ["coily", "curly"],
+          "describe": "Two-strand twists about three inches long standing up on top, with a high skin fade on the sides and back and a sharp hairline."
+        },
+        {
+          "id": "m-curly-fade-round",
+          "name": "Curly top with a fade",
+          "for": "masculine",
+          "why": "Curls piled on top add height while the faded sides, cut gradually shorter, keep your shape long rather than wide.",
+          "lengths": ["short", "medium"],
+          "textures": ["curly", "wavy", "coily"],
+          "describe": "Defined curls three to four inches long stacked high on top, with a mid skin fade on the sides and back."
+        },
+        {
+          "id": "m-faux-hawk-round",
+          "name": "Faux hawk with a taper",
+          "for": "masculine",
+          "why": "A raised strip down the middle draws the eye upward and adds angles. A taper shortens the sides gradually without shaving them.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy", "curly", "coily"],
+          "describe": "Men's cut with short tapered sides and longer hair on top pushed up toward the center into a soft ridge running from front to crown."
+        },
+        {
+          "id": "m-side-sweep-medium-round",
+          "name": "Angled side sweep",
+          "for": "masculine",
+          "why": "A deep side part and diagonal front break up the roundness with a long, angled line.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's layered cut with a deep side part, the front lifted and swept diagonally across the forehead, and the sides kept flat and tucked back behind the ears."
+        },
+        {
+          "id": "m-locs-round",
+          "name": "Long locs tied up",
+          "for": "masculine",
+          "why": "Locs gathered high add length above your face and keep the sides close.",
+          "lengths": ["long"],
+          "textures": ["coily", "curly"],
+          "describe": "Men's long locs gathered into a high bun on the crown, with the sides and back pulled up close to the head."
+        },
+        {
+          "id": "m-man-bun-round",
+          "name": "High top knot",
+          "for": "masculine",
+          "why": "A knot on the crown adds height and pulls width away from the sides.",
+          "lengths": ["medium", "long"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's long hair tied into a knot on top of the crown, pulled close at the sides, with no fringe."
         }
       ],
       "avoidCut": "Hair longer than the collarbone, or a flat, tight cut with extra volume at the sides, since both make the face look wider.",
@@ -196,6 +376,7 @@
         {
           "id": "layered-bob",
           "name": "Layered bob",
+          "for": "feminine",
           "why": "Layers around the cheekbones soften the angles of the jaw.",
           "lengths": ["short", "medium"],
           "textures": ["wavy", "curly"],
@@ -204,6 +385,7 @@
         {
           "id": "bouncy-long-layers",
           "name": "Bouncy long layers",
+          "for": "feminine",
           "why": "Layers that start at the chin break up the line of the jaw.",
           "lengths": ["long"],
           "textures": ["straight", "wavy", "curly"],
@@ -212,6 +394,7 @@
         {
           "id": "textured-lob",
           "name": "Textured lob",
+          "for": "feminine",
           "why": "Texture and layers soften a strong jawline without adding bulk.",
           "lengths": ["medium"],
           "textures": ["wavy", "straight"],
@@ -220,6 +403,7 @@
         {
           "id": "angled-bob",
           "name": "Angled bob",
+          "for": "feminine",
           "why": "A longer front edge makes the face look longer and softens the jaw.",
           "lengths": ["medium"],
           "textures": ["straight"],
@@ -228,6 +412,7 @@
         {
           "id": "shaggy-pixie",
           "name": "Shaggy pixie",
+          "for": "feminine",
           "why": "Piecey texture balances a strong jawline in a short cut.",
           "lengths": ["short"],
           "textures": ["straight", "wavy", "curly"],
@@ -236,6 +421,7 @@
         {
           "id": "bixie-side-bangs",
           "name": "Bixie with side bangs",
+          "for": "feminine",
           "why": "Fluid layers soften the angles in a short cut.",
           "lengths": ["short"],
           "textures": ["straight", "wavy"],
@@ -244,6 +430,7 @@
         {
           "id": "curly-bob",
           "name": "Curly bob",
+          "for": "feminine",
           "why": "Voluminous curls show off the cheekbones and balance the jaw.",
           "lengths": ["short", "medium"],
           "textures": ["curly", "coily"],
@@ -252,6 +439,7 @@
         {
           "id": "long-wolf-cut",
           "name": "Long wolf cut",
+          "for": "feminine",
           "why": "Many layers and texture frame the jawline.",
           "lengths": ["long"],
           "textures": ["straight", "wavy"],
@@ -260,6 +448,7 @@
         {
           "id": "short-coily-crop",
           "name": "Short coily crop",
+          "for": "any",
           "why": "Soft coils round out the angles of a strong jawline.",
           "lengths": ["short"],
           "textures": ["coily"],
@@ -268,10 +457,92 @@
         {
           "id": "sleek-jaw-length-bob",
           "name": "Sleek bob below the jaw",
+          "for": "feminine",
           "why": "A bob that dips below the jaw with side bangs lifts the cheekbones.",
           "lengths": ["medium"],
           "textures": ["straight"],
           "describe": "Sleek bob falling just below the jawline, with a deep side part and side-swept bangs grazing the cheekbones."
+        },
+        {
+          "id": "m-textured-crop-square",
+          "name": "Soft textured crop",
+          "for": "masculine",
+          "why": "Piecey, forward texture softens the forehead corners and keeps attention on your cheekbones. A taper means the sides get gradually shorter without going to the skin.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Short men's cut with softly tapered sides and back and two to three inches of piecey hair on top, brushed forward and slightly to one side with rounded edges."
+        },
+        {
+          "id": "m-quiff-square",
+          "name": "Loose side-swept quiff",
+          "for": "masculine",
+          "why": "Soft movement swept to one side offsets the straight lines of your forehead and jaw.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's cut with scissor-tapered sides and four inches on top, loosely swept up and to one side with a relaxed, rounded finish."
+        },
+        {
+          "id": "m-curly-taper-square",
+          "name": "Curly cut with a taper",
+          "for": "masculine",
+          "why": "Round curls soften strong angles. A taper shortens only the edges gradually, so the sides keep some softness.",
+          "lengths": ["short", "medium"],
+          "textures": ["curly", "wavy"],
+          "describe": "Curls about two inches long kept full on top and at the sides, with only the sideburns and neckline tapered short."
+        },
+        {
+          "id": "m-short-afro-square",
+          "name": "Short rounded afro",
+          "for": "masculine",
+          "why": "The rounded outline softens the corners of your forehead and jaw. The edges are tapered, or shortened gradually.",
+          "lengths": ["short"],
+          "textures": ["coily", "curly"],
+          "describe": "A short, rounded afro of even depth all over, with the neckline and sideburns gradually tapered and a natural front hairline."
+        },
+        {
+          "id": "m-twists-fade-square",
+          "name": "Short twists with a low taper",
+          "for": "masculine",
+          "why": "Textured twists add softness on top, and a low taper, a gradual shortening around the ears and neck, avoids hard lines.",
+          "lengths": ["short", "medium"],
+          "textures": ["coily", "curly"],
+          "describe": "Short two-strand twists about two inches long over the top and sides, with a low taper at the sideburns and neckline and a rounded hairline."
+        },
+        {
+          "id": "m-side-part-square",
+          "name": "Relaxed side part",
+          "for": "masculine",
+          "why": "An off-center part breaks up the boxy lines, and soft combing keeps your cheekbones as the focus.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's scissor cut with neatly tapered sides and back and three inches on top, combed to one side from a clear side part, with no fringe."
+        },
+        {
+          "id": "m-shag-medium-square",
+          "name": "Layered shag",
+          "for": "masculine",
+          "why": "Layers and movement around the face soften the jaw and forehead.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Men's layered mid-length cut ending around the chin and nape, with a piecey fringe across the forehead and textured ends."
+        },
+        {
+          "id": "m-curtains-square",
+          "name": "Curtain hairstyle",
+          "for": "masculine",
+          "why": "Two soft sweeps cover the forehead corners and draw the eye to your cheekbones.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's mid-length cut with hair parted in the middle and falling in two soft sweeps to the cheekbones, layered ends, and sides covering the tops of the ears."
+        },
+        {
+          "id": "m-long-curls-square",
+          "name": "Shoulder-length curls",
+          "for": "masculine",
+          "why": "Loose curls at the sides bring movement that softens the angles of your jaw.",
+          "lengths": ["long"],
+          "textures": ["curly", "wavy", "coily"],
+          "describe": "Men's shoulder-length curls, layered so they sit in a soft, even shape, with a side part."
         }
       ],
       "avoidCut": "Blunt, squared-off cuts with a hard line at the jaw or a squared fringe, since they sharpen the angles.",
@@ -298,6 +569,7 @@
         {
           "id": "wavy-bob-below-chin",
           "name": "Wavy bob below the chin",
+          "for": "feminine",
           "why": "Volume in the lower half balances the wider top of the face.",
           "lengths": ["medium"],
           "textures": ["wavy", "curly"],
@@ -306,6 +578,7 @@
         {
           "id": "long-layers-from-cheekbones",
           "name": "Long layers from the cheekbones",
+          "for": "feminine",
           "why": "Layers that stop at the cheekbones and jaw add fullness at the lower face.",
           "lengths": ["long"],
           "textures": ["straight", "wavy"],
@@ -314,6 +587,7 @@
         {
           "id": "side-swept-lob",
           "name": "Side-swept lob",
+          "for": "feminine",
           "why": "A lob with soft side bangs softens the forehead without adding width.",
           "lengths": ["medium"],
           "textures": ["straight", "wavy"],
@@ -322,6 +596,7 @@
         {
           "id": "full-curly-lob",
           "name": "Full curly lob",
+          "for": "feminine",
           "why": "Curls add fullness at the lower part of the face.",
           "lengths": ["medium"],
           "textures": ["curly", "coily"],
@@ -330,6 +605,7 @@
         {
           "id": "soft-pixie-fuller-sides",
           "name": "Soft pixie with fuller sides",
+          "for": "feminine",
           "why": "A short cut that keeps the sides full balances a wider forehead.",
           "lengths": ["short"],
           "textures": ["straight", "wavy"],
@@ -338,6 +614,7 @@
         {
           "id": "short-crop-full-sides",
           "name": "Short crop with full sides",
+          "for": "feminine",
           "why": "Fuller sides balance a narrow jaw in a short cut.",
           "lengths": ["short"],
           "textures": ["coily", "curly"],
@@ -346,6 +623,7 @@
         {
           "id": "long-curtain-bangs",
           "name": "Long hair with curtain bangs",
+          "for": "feminine",
           "why": "Curtain bangs soften a wide forehead while long hair adds fullness below.",
           "lengths": ["long"],
           "textures": ["wavy", "curly"],
@@ -354,6 +632,7 @@
         {
           "id": "coily-bob",
           "name": "Coily bob",
+          "for": "feminine",
           "why": "A bob with coils brings volume to the lower face.",
           "lengths": ["medium"],
           "textures": ["coily", "curly"],
@@ -362,10 +641,83 @@
         {
           "id": "long-waves-side-part",
           "name": "Long waves with a side part",
+          "for": "feminine",
           "why": "Long waves add weight at the bottom of the face.",
           "lengths": ["long"],
           "textures": ["wavy", "curly"],
           "describe": "Long hair with a side part and waves weighted toward the ends, so the volume sits below the cheekbones."
+        },
+        {
+          "id": "m-french-crop-heart",
+          "name": "French crop",
+          "for": "masculine",
+          "why": "A short forward fringe narrows the look of your forehead with no height on top. A fade means the sides get gradually shorter; keep it low and soft.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Men's cut with a low, soft fade on the sides and back and a short layered top brushed forward into a textured fringe on the forehead."
+        },
+        {
+          "id": "m-ivy-heart",
+          "name": "Side-swept Ivy League",
+          "for": "masculine",
+          "why": "The front swept sideways softens a wider forehead. The sides are tapered, or gradually shortened, but not cut to the skin, so the top does not look wide or heavy.",
+          "lengths": ["short"],
+          "textures": ["straight", "wavy"],
+          "describe": "Short men's cut with tapered sides and about two inches on top, brushed to one side from a side part, the front just long enough to lift slightly."
+        },
+        {
+          "id": "m-curly-taper-heart",
+          "name": "Curly fringe with a taper",
+          "for": "masculine",
+          "why": "Curls falling forward soften the forehead without building height. A taper shortens just the edges gradually.",
+          "lengths": ["short", "medium"],
+          "textures": ["curly", "wavy", "coily"],
+          "describe": "Curls about two to three inches long brushed forward onto the forehead, kept low on top, with tapered sideburns and neckline."
+        },
+        {
+          "id": "m-waves-taper-heart",
+          "name": "Brushed waves with a taper",
+          "for": "masculine",
+          "why": "A flat, close top keeps the upper face light. A taper shortens the edges gradually, and it pairs well with a fuller beard if you like one.",
+          "lengths": ["short"],
+          "textures": ["coily"],
+          "describe": "Very short, brushed coily hair lying close in a 360-degree wave pattern, with tapered sideburns and neckline."
+        },
+        {
+          "id": "m-twists-fade-heart",
+          "name": "Forward twists with a low taper",
+          "for": "masculine",
+          "why": "Twists angled forward soften the forehead and stay low on top. A low taper shortens the hair gradually around the ears and neck.",
+          "lengths": ["short", "medium"],
+          "textures": ["coily", "curly"],
+          "describe": "Short two-strand twists angled forward over the forehead, lying low on top, with a low taper at the sideburns and neckline."
+        },
+        {
+          "id": "m-side-sweep-medium-heart",
+          "name": "Chin-length side sweep",
+          "for": "masculine",
+          "why": "Length that ends near the chin adds fullness around your narrower jaw, and the sweep softens the forehead.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Men's chin-length layered cut with a deep side part, the front swept across the forehead and the sides falling over the ears."
+        },
+        {
+          "id": "m-shag-medium-heart",
+          "name": "Layered shag",
+          "for": "masculine",
+          "why": "Textured ends around the jaw add fullness below while the fringe softens the forehead.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Men's layered mid-length cut ending around the chin and nape, with a piecey fringe across the forehead and textured ends."
+        },
+        {
+          "id": "m-long-layers-fringe-heart",
+          "name": "Shoulder-length layers with a side fringe",
+          "for": "masculine",
+          "why": "Weight near the jaw balances your forehead, and the side fringe softens it.",
+          "lengths": ["long"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Men's shoulder-length hair with layers starting at the cheekbones and a long fringe swept to one side."
         }
       ],
       "avoidCut": "A short, tight cut with height on top, which adds weight to the forehead and leaves the jaw looking narrower.",
@@ -392,6 +744,7 @@
         {
           "id": "short-below-cheekbones-waves",
           "name": "Short cut below the cheekbones",
+          "for": "feminine",
           "why": "A cut that ends below the cheekbones adds width at the sides.",
           "lengths": ["short"],
           "textures": ["wavy", "curly"],
@@ -400,6 +753,7 @@
         {
           "id": "long-waves-from-temples",
           "name": "Long waves from the temples",
+          "for": "feminine",
           "why": "Waves that start at the temples add width to the sides of the face.",
           "lengths": ["long"],
           "textures": ["wavy", "curly"],
@@ -408,6 +762,7 @@
         {
           "id": "shoulder-layers-curtain-bangs",
           "name": "Shoulder-length layers with curtain bangs",
+          "for": "feminine",
           "why": "Curtain bangs add width across the forehead and shorten the look of the face.",
           "lengths": ["medium"],
           "textures": ["straight", "wavy"],
@@ -416,6 +771,7 @@
         {
           "id": "side-swept-fullness-at-cheeks",
           "name": "Side-swept medium cut",
+          "for": "feminine",
           "why": "Fullness beside the cheeks adds width without height on top.",
           "lengths": ["medium"],
           "textures": ["wavy", "curly"],
@@ -424,6 +780,7 @@
         {
           "id": "classic-even-crop",
           "name": "Classic even crop",
+          "for": "any",
           "why": "A balanced, even cut keeps the top flat so the sides add the width.",
           "lengths": ["short"],
           "textures": ["straight", "wavy"],
@@ -432,6 +789,7 @@
         {
           "id": "short-curly-crop",
           "name": "Short curly crop",
+          "for": "feminine",
           "why": "Curls at the sides add width while the length on top stays low.",
           "lengths": ["short"],
           "textures": ["curly", "coily"],
@@ -440,6 +798,7 @@
         {
           "id": "shoulder-layers-side-part",
           "name": "Shoulder-length layers with a side part",
+          "for": "feminine",
           "why": "Layers that sit at the sides add width to the face.",
           "lengths": ["medium", "long"],
           "textures": ["straight", "wavy", "curly"],
@@ -448,10 +807,83 @@
         {
           "id": "long-curls-full-sides",
           "name": "Long curls with full sides",
+          "for": "feminine",
           "why": "Full curls at the sides balance the length of the face.",
           "lengths": ["long"],
           "textures": ["curly", "coily"],
           "describe": "Long hair in full curls or coils, with volume kept at the sides and the top kept smooth."
+        },
+        {
+          "id": "m-french-crop-oblong",
+          "name": "French crop with a low fade",
+          "for": "masculine",
+          "why": "The flat top and forward fringe make your face look shorter. A low fade shortens the hair to the skin only near the ears and neck.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Men's cut with a low fade, fuller sides above it, and a short flat top brushed forward into a blunt-textured fringe."
+        },
+        {
+          "id": "m-side-part-oblong",
+          "name": "Low side part",
+          "for": "masculine",
+          "why": "Combing flat to one side adds width at the forehead with no extra height. Scissor-tapered sides, gradually shortened, stay a little fuller.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's scissor cut with fuller, lightly tapered sides and a low, flat top combed across from a side part."
+        },
+        {
+          "id": "m-crew-oblong",
+          "name": "Crew cut with fuller sides",
+          "for": "masculine",
+          "why": "A short, level top adds no length, and sides that are not cut too close keep some width.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy", "curly", "coily"],
+          "describe": "Short men's cut with about half an inch to an inch on top, sides only slightly shorter than the top with a light taper, and a level outline."
+        },
+        {
+          "id": "m-short-afro-oblong",
+          "name": "Short rounded afro with a taper",
+          "for": "masculine",
+          "why": "An even, rounded shape adds width at the sides without much height. A taper shortens only the edges gradually.",
+          "lengths": ["short"],
+          "textures": ["coily", "curly"],
+          "describe": "A short, rounded afro of even depth all over, with the neckline and sideburns gradually tapered and a natural front hairline."
+        },
+        {
+          "id": "m-curly-taper-oblong",
+          "name": "Curly fringe with full sides",
+          "for": "masculine",
+          "why": "Curls at the sides add width and a curly fringe shortens the face. A taper gradually shortens just the sideburns and neckline.",
+          "lengths": ["short", "medium"],
+          "textures": ["curly", "wavy", "coily"],
+          "describe": "Curls about two inches long with full sides and a low, rounded top, falling forward onto the forehead, with tapered sideburns and neckline."
+        },
+        {
+          "id": "m-side-sweep-medium-oblong",
+          "name": "Chin-length side sweep",
+          "for": "masculine",
+          "why": "A sweep across the forehead and fullness over the ears balance a long face with width.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Men's chin-length layered cut with a deep side part, the front swept across the forehead and the sides falling over the ears."
+        },
+        {
+          "id": "m-curtains-oblong",
+          "name": "Curtain hairstyle",
+          "for": "masculine",
+          "why": "Curtains cover part of the forehead and add width at the cheekbones.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's mid-length cut with hair parted in the middle and falling in two soft sweeps to the cheekbones, layered ends, and sides covering the tops of the ears."
+        },
+        {
+          "id": "m-long-curls-oblong",
+          "name": "Shoulder-length curls",
+          "for": "masculine",
+          "why": "Full curls at the sides add width that balances the length of your face.",
+          "lengths": ["long"],
+          "textures": ["curly", "wavy", "coily"],
+          "describe": "Men's shoulder-length curls, layered so they sit in a soft, even shape, with a side part."
         }
       ],
       "avoidCut": "Chin-length cuts that draw the eye down to the jaw, and extra height or volume on top.",
@@ -478,6 +910,7 @@
         {
           "id": "butterfly-cut",
           "name": "Butterfly cut",
+          "for": "feminine",
           "why": "Layers through the middle of the face add volume and soften the cheekbones.",
           "lengths": ["medium", "long"],
           "textures": ["straight", "wavy"],
@@ -486,6 +919,7 @@
         {
           "id": "shag",
           "name": "Shag",
+          "for": "feminine",
           "why": "Textured layers add volume around the lower face and soften the cheekbones.",
           "lengths": ["medium"],
           "textures": ["wavy", "curly"],
@@ -494,6 +928,7 @@
         {
           "id": "layered-lob-volume",
           "name": "Layered lob with volume",
+          "for": "feminine",
           "why": "A lob with layers from the chin adds fullness around the jaw.",
           "lengths": ["medium"],
           "textures": ["wavy", "curly", "straight"],
@@ -502,6 +937,7 @@
         {
           "id": "textured-pixie",
           "name": "Textured pixie",
+          "for": "feminine",
           "why": "Height on top and face-framing layers balance broad cheekbones in a short cut.",
           "lengths": ["short"],
           "textures": ["straight", "wavy", "curly"],
@@ -510,6 +946,7 @@
         {
           "id": "fuller-sides-crop",
           "name": "Short cut with fuller sides",
+          "for": "any",
           "why": "Fuller sides keep the jaw from looking narrow in a short cut.",
           "lengths": ["short"],
           "textures": ["straight", "wavy", "coily"],
@@ -518,6 +955,7 @@
         {
           "id": "a-line-bob",
           "name": "A-line bob",
+          "for": "feminine",
           "why": "Longer at the front, the angle draws attention to the chin and lengthens the face.",
           "lengths": ["medium"],
           "textures": ["straight", "wavy"],
@@ -526,6 +964,7 @@
         {
           "id": "layers-curtain-bangs",
           "name": "Layers with curtain bangs",
+          "for": "feminine",
           "why": "Curtain bangs soften the forehead and blend into the rest of the hair.",
           "lengths": ["medium", "long"],
           "textures": ["straight", "wavy"],
@@ -534,10 +973,83 @@
         {
           "id": "loose-curls-updo",
           "name": "Soft curls or a loose updo",
+          "for": "feminine",
           "why": "Curls around the jaw add width where the face is narrowest.",
           "lengths": ["long"],
           "textures": ["curly", "coily"],
           "describe": "Soft, loose curls, or a messy bun with a few curls left around the jaw. Better for events than for daily wear."
+        },
+        {
+          "id": "m-french-crop-diamond",
+          "name": "Textured fringe with a low taper",
+          "for": "masculine",
+          "why": "A fringe adds softness across a narrower forehead. A low taper shortens the hair gradually near the ears and neck, keeping softness at the sides.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Men's cut with a low taper, moderately full sides and a textured top brushed forward into a fringe covering much of the forehead."
+        },
+        {
+          "id": "m-side-part-diamond",
+          "name": "Soft side part",
+          "for": "masculine",
+          "why": "A side part with some volume widens the look of your forehead. The sides are only lightly tapered, or gradually shortened, to stay soft.",
+          "lengths": ["short", "medium"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's scissor cut with soft, lightly tapered sides and four inches on top, swept loosely from a deep side part with some volume at the front."
+        },
+        {
+          "id": "m-curly-fade-diamond",
+          "name": "Curly fringe with a low fade",
+          "for": "masculine",
+          "why": "Curls falling forward add fullness at the forehead. A low fade shortens the hair to the skin only around the ears, so your cheekbones are not left bare.",
+          "lengths": ["short", "medium"],
+          "textures": ["curly", "wavy", "coily"],
+          "describe": "Defined curls about three inches long falling onto the forehead, with a low fade around the ears and neck."
+        },
+        {
+          "id": "m-short-afro-diamond",
+          "name": "Short rounded afro",
+          "for": "masculine",
+          "why": "A soft, rounded shape adds width at the forehead and eases the line of the cheekbones. The edges are tapered, or shortened gradually.",
+          "lengths": ["short"],
+          "textures": ["coily", "curly"],
+          "describe": "A short, rounded afro of even depth all over, with the neckline and sideburns gradually tapered and a natural front hairline."
+        },
+        {
+          "id": "m-twists-fade-diamond",
+          "name": "Forward twists with a low fade",
+          "for": "masculine",
+          "why": "Twists over the forehead add softness up top. A low fade, hair shortened to the skin near the ears and neck, keeps the sides from looking stark.",
+          "lengths": ["short", "medium"],
+          "textures": ["coily", "curly"],
+          "describe": "Short two-strand twists about two to three inches long on top, with the sides and back faded low and a neat hairline."
+        },
+        {
+          "id": "m-shag-medium-diamond",
+          "name": "Layered shag",
+          "for": "masculine",
+          "why": "The fringe fills out the forehead and the textured ends add fullness near the jaw.",
+          "lengths": ["medium"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Men's layered mid-length cut ending around the chin and nape, with a piecey fringe across the forehead and textured ends."
+        },
+        {
+          "id": "m-bro-flow-diamond",
+          "name": "Tucked-back flow",
+          "for": "masculine",
+          "why": "Longer hair tucked behind the ears leaves soft volume at the nape, balancing your cheekbones.",
+          "lengths": ["medium", "long"],
+          "textures": ["straight", "wavy"],
+          "describe": "Men's hair grown to the nape, swept back off the face in loose layers and tucked behind the ears."
+        },
+        {
+          "id": "m-shoulder-diamond",
+          "name": "Shoulder-length layers",
+          "for": "masculine",
+          "why": "Hair falling past the jaw adds softness and width where your face is narrower.",
+          "lengths": ["long"],
+          "textures": ["straight", "wavy", "curly"],
+          "describe": "Men's hair falling to the shoulders with light layers, a soft side or middle part, and no fringe."
         }
       ],
       "avoidCut": "Sharp, blunt cuts that stop at the cheekbones, or a flat cut with no volume at the jaw, since both make the narrow areas look narrower.",
@@ -633,6 +1145,31 @@
       "title": "Collar styles for an oval face shape",
       "publisher": "The Vou",
       "url": "https://thevou.com/blog/oval-face-shape-collar-styles-men"
+    },
+    {
+      "title": "How to choose the right haircut for your face shape",
+      "publisher": "FashionBeans",
+      "url": "https://www.fashionbeans.com/article/how-to-choose-right-haircut-for-face-shape/"
+    },
+    {
+      "title": "Best hairstyles for your face shape: a barber's guide for men",
+      "publisher": "Man of Many",
+      "url": "https://manofmany.com/style/mens-hairstyles/choose-hairstyle-face-shape"
+    },
+    {
+      "title": "How to get the best haircut for your face shape",
+      "publisher": "Gentleman's Gazette",
+      "url": "https://www.gentlemansgazette.com/how-to-get-best-haircut-for-face-shape/"
+    },
+    {
+      "title": "How to choose the right haircut for your face shape",
+      "publisher": "Ape to Gentleman",
+      "url": "https://www.apetogentleman.com/right-haircut-for-your-face-shape/"
+    },
+    {
+      "title": "The best haircuts for Black men",
+      "publisher": "Ape to Gentleman",
+      "url": "https://www.apetogentleman.com/best-haircuts-black-men/"
     }
   ]
 }

@@ -1,5 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createLiveTracker, MESH_CONTOURS } from '../analysis'
+import sampleAfter from '../assets/sample-after.jpg'
+import sampleBefore from '../assets/sample-before.jpg'
 import { coverMap, toCanvas } from '../lib/photo'
 import type { Box, LiveHint, Pt, Reading, ZoneId } from '../types'
 
@@ -31,19 +33,14 @@ export function Stage({ fields, mode, children }: { fields: [string, string, str
   )
 }
 
-/** The drawn sample person shown before there is a photo. */
-export function SamplePortrait({ drape }: { drape: string }) {
-  const vars = { '--skin': '#B9805A', '--hair': '#2B1B14', '--drape': drape } as CSSProperties
+/** Shown before there is a photo: a sample person and one haircut drawn on them. Both pictures were made by the image model, so it is nobody's face. */
+export function SamplePortrait() {
   return (
-    <svg viewBox="0 0 300 380" preserveAspectRatio="xMidYMid slice" style={vars} aria-hidden="true">
-      <path className="hr" d="M78 150C70 56 230 56 222 150c10 80 18 140 28 190H50c10-50 18-110 28-190Z" />
-      <path className="sk" d="M30 380c6-80 70-110 120-110s114 30 120 110Z" />
-      <rect className="sk2" x="127" y="200" width="46" height="78" rx="18" />
-      <ellipse className="sk" cx="150" cy="150" rx="58" ry="74" />
-      <path className="hr" d="M152 74c-34 4-60 34-62 92-8-46 6-90 62-98Z" />
-      <path className="hr" d="M148 74c34 4 60 34 62 92 8-46-6-90-62-98Z" />
-      <path className="drape" d="M22 380c8-62 62-94 96-100 14 20 50 20 64 0 34 6 88 38 96 100Z" />
-    </svg>
+    <div className="sample">
+      <img src={sampleBefore} alt="A sample person with shoulder-length wavy hair" />
+      <img src={sampleAfter} alt="The same person with a chin-length bob drawn on" />
+      <span>Sample person, made by AI</span>
+    </div>
   )
 }
 
