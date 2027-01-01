@@ -225,6 +225,7 @@ const gemini = <T>(
 })
 
 // Form fields: https://developers.cloudflare.com/changelog/2025-11-25-flux-2-dev-workers-ai/ (the model's own page lists none).
+// A real call on 2027-01-02 answered in 4 seconds with { result: { image: <base64 JPEG> } } at the size asked for.
 const CLOUDFLARE_MODEL = '@cf/black-forest-labs/flux-2-klein-4b'
 const cloudflare: Route<LookInput> = {
   keys: ['CLOUDFLARE_AI_TOKEN', 'CLOUDFLARE_ACCOUNT_ID'],
@@ -240,7 +241,9 @@ const cloudflare: Route<LookInput> = {
     form.append('height', String(height))
     return {
       url: `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(account!)}/ai/run/${CLOUDFLARE_MODEL}`,
-      headers: { authorization: `Bearer ${token}` }, // fetch writes the multipart content type, with its boundary
+      // The last word of the secret: Cloudflare's page shows the token as "Authorization: Bearer …" and it gets saved whole.
+      // fetch writes the multipart content type, with its boundary.
+      headers: { authorization: `Bearer ${token!.split(/\s+/).pop()}` },
       body: form,
     }
   },

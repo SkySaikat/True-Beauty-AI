@@ -38,6 +38,8 @@ describe('the Cloudflare route', () => {
     const call = cloudflare!.call(look(small), ['the-token', 'the account'])!
     expect(call.url).toBe('https://api.cloudflare.com/client/v4/accounts/the%20account/ai/run/@cf/black-forest-labs/flux-2-klein-4b')
     expect(call.headers).toEqual({ authorization: 'Bearer the-token' })
+    // the token saved with the words Cloudflare's page shows in front of it
+    expect(cloudflare!.call(look(small), ['Authorization: Bearer the-token', 'a'])!.headers).toEqual({ authorization: 'Bearer the-token' })
     const form = call.body as FormData
     expect(form.get('prompt')).toMatch(/Never change their skin tone.*Instruction: a bob$/s)
     expect((form.get('input_image_0') as File).size).toBe(jpeg(382, 510).length)
