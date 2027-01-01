@@ -33,6 +33,7 @@ export function Compare({ before, after, beforeLabel, afterLabel, busy, aspect =
 
   // straight to the elements: a drag never renders
   const put = (x: number, how: 'follow' | 'ease' | 'sweep') => {
+    if (!over.current) return // the after picture was taken away while a move was waiting
     at.current = Math.min(1, Math.max(0, x))
     box.current!.dataset.move = how
     over.current!.style.clipPath = `inset(0 0 0 ${at.current * 100}%)`
@@ -50,18 +51,24 @@ export function Compare({ before, after, beforeLabel, afterLabel, busy, aspect =
     put(x, 'follow')
   }
 
-  // a picture drawn again starts covered, like the first
+  // A picture drawn again starts covered, like the first. One picture that replaces another (a new colour) keeps the divider where it is.
+  const open = useRef(false) // the after picture has been uncovered
   useLayoutEffect(() => {
-    if (after) put(1, 'follow')
+    if (!after) open.current = false
+    else if (!open.current) put(1, 'follow')
   }, [after])
 
   useEffect(() => {
-    if (!after || shown !== after) return
+    if (!after || shown !== after || open.current) return
     if (!drift || still()) {
       // the new picture fills the box, with a sliver of the old one left to pull back
-      const frame = requestAnimationFrame(() => put(drift ? 0.5 : 0.1, drift ? 'follow' : 'sweep'))
+      const frame = requestAnimationFrame(() => {
+        open.current = true
+        put(drift ? 0.5 : 0.1, drift ? 'follow' : 'sweep')
+      })
       return () => cancelAnimationFrame(frame)
     }
+    open.current = true
     put(DRIFT[0], 'follow')
     const timing: KeyframeAnimationOptions = { duration: 5200, direction: 'alternate', iterations: Infinity, easing: 'cubic-bezier(.45, 0, .55, 1)' }
     drifting.current = [
@@ -71,6 +78,7 @@ export function Compare({ before, after, beforeLabel, afterLabel, busy, aspect =
     return () => {
       for (const a of drifting.current) a.cancel()
       drifting.current = []
+      open.current = false
     }
   }, [after, shown, drift])
 
@@ -125,7 +133,7 @@ export function Compare({ before, after, beforeLabel, afterLabel, busy, aspect =
       {after && (
         <>
           <div className="compare-after" ref={over} style={{ clipPath: 'inset(0 0 0 100%)' }}>
-            <Picture key={after} src={after} alt={afterLabel} crop={crop} aspect={aspect} onReady={() => setShown(after)} />
+            <Picture src={after} alt={afterLabel} crop={crop} aspect={aspect} onReady={() => setShown(after)} />
           </div>
           <div className="compare-bar" ref={bar} style={{ transform: 'translateX(100%)' }}>
             <div

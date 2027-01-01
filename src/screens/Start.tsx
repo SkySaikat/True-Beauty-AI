@@ -66,7 +66,7 @@ export function Consent({ onCamera, onPhoto }: { onCamera: () => void; onPhoto: 
         </li>
         <li>
           <Icon name="picture" />
-          If you ask to see a new haircut on you, that one photo goes to Google’s Gemini to draw it. I ask first.
+          If you ask to see a new haircut on you, that one photo goes to Cloudflare to draw it and, if that fails, to Google. I ask first.
         </li>
         <li>
           <Icon name="chat" />

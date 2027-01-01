@@ -1,8 +1,10 @@
 import { answered } from '../advice'
 import type { Answers, Reading } from '../types'
+import { clearDiary } from './diary'
+import { clearRoutine } from './routine'
 
 /** Everything the app remembers. It lives on this device only. */
-export type Saved = { photo: string; reading: Reading; answers: Answers }
+export type Saved = { photo: string; reading: Reading; answers: Answers; mirrored?: boolean; made?: string } // made: the local day the photo was taken
 const KEY = 'tb.v2' // v2: the reading carries signals and the answers carry concerns
 
 export function loadSaved(): Saved | null {
@@ -24,6 +26,8 @@ export function save(saved: Saved) {
 }
 
 export function forget() {
+  clearDiary()
+  clearRoutine()
   try {
     localStorage.removeItem(KEY)
   } catch {

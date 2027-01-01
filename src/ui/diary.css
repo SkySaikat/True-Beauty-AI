@@ -1,0 +1,19 @@
+/* The photo diary. Every box has its size before there is anything to put in it, so nothing moves. */
+@layer components {
+  .diary > * { min-width: 0; }
+  .diary-frame { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius-inner); background: var(--color-sunk); }
+  .diary-frame .compare { position: absolute; inset: 0; }
+  .diary-days { display: flex; gap: 8px; height: 112px; margin: 0; padding: 4px; overflow-x: auto; overflow-y: hidden; list-style: none; }
+  .diary-days li { flex: none; }
+  .diary-days button { display: grid; justify-items: center; gap: 4px; min-width: 68px; font-size: 13px; white-space: nowrap; color: var(--color-ink-2); }
+  .diary-days img { width: 64px; height: 80px; object-fit: cover; border-radius: 14px; }
+  .diary-days button[aria-pressed="true"] { color: var(--color-ink); font-weight: 500; }
+  .diary-days button[aria-pressed="true"] img { box-shadow: 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-rose-deep); }
+  .diary-line { min-height: 4.4em; }
+  .diary-line.trouble { color: var(--color-rose-deep); }
+  .diary .btn[aria-disabled="true"] { opacity: .45; }
+  .diary-remove { display: flex; flex-wrap: wrap; gap: 0 20px; min-height: 44px; }
+  .diary-ask { position: fixed; margin: auto; width: min(360px, calc(100vw - 40px)); color: var(--color-ink); }
+  .diary-ask:not([open]) { display: none; }
+  .diary-ask::backdrop { background: rgb(36 22 26 / .45); }
+}

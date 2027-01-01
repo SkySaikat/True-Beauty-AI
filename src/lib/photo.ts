@@ -8,6 +8,7 @@ export function toCanvas(source: HTMLVideoElement | HTMLImageElement, mirror: bo
   canvas.height = Math.round(height * scale)
   const ctx = canvas.getContext('2d')!
   if (mirror) {
+    canvas.dataset.mirrored = 'true' // a selfie as the person saw it; the diary turns it back to compare with later photos
     ctx.translate(canvas.width, 0)
     ctx.scale(-1, 1)
   }

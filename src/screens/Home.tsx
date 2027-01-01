@@ -4,10 +4,13 @@ import { lookAt } from '../lib/about'
 import { askModel, renderLook } from '../lib/ai'
 import { toTabTop } from '../lib/scroll'
 import { shareCard } from '../lib/share'
-import type { BasedOn, BestieContext, Box, Colour, Finding, Look, Makeup, OccasionId, ShelfItem, Step, Wearing } from '../types'
+import type { BasedOn, BestieContext, Box, Colour, Finding, Look, Makeup, OccasionId, ShelfItem, Wearing } from '../types'
 import { inkOn } from '../lib/colour'
-import { cap, Icon, Primary, Say, Sq, Timer } from '../ui/bits'
+import { cap, Icon, Primary, Say, Sq } from '../ui/bits'
+import { ColourTry } from '../ui/ColourTry'
 import { Compare } from '../ui/Compare'
+import { Diary } from '../ui/Diary'
+import { RoutineCards } from '../ui/Routine'
 
 export const TABS = [
   ['skin', 'Skin'],
@@ -22,6 +25,8 @@ export type Tab = (typeof TABS)[number][0]
 type Props = {
   ctx: BestieContext
   photo: string
+  mirrored: boolean
+  made: string
   tab: Tab
   onTab: (tab: Tab) => void
   makeup: Makeup
@@ -36,6 +41,7 @@ type Props = {
 export function Home(props: Props) {
   const { tab } = props
   const col = useRef<HTMLDivElement>(null)
+  const sure = useRef<HTMLDialogElement>(null)
   const leaving = useRef<{ pane: HTMLElement; top: number } | null>(null)
   const index = TABS.findIndex(([id]) => id === tab)
   const first = useRef(true)
@@ -80,7 +86,7 @@ export function Home(props: Props) {
   const panes: Record<Tab, () => React.JSX.Element> = {
     skin: () => <Skin {...props} onTab={onTab} />,
     hair: () => <Hair {...props} onTab={onTab} />,
-    try: () => <TryOn looks={props.ctx.guide.looks} photo={props.photo} zones={props.ctx.reading.zones} />,
+    try: () => <TryOn looks={props.ctx.guide.looks} photo={props.photo} zones={props.ctx.reading.zones} hair={props.ctx.guide.hair.colours} tops={props.ctx.guide.palette.best} />,
     style: () => <Style {...props} />,
     shop: () => <Shop {...props} />,
     bestie: () => <Bestie {...props} />,
@@ -120,12 +126,33 @@ export function Home(props: Props) {
           type="button"
           className="link"
           onClick={() => {
-            keepSendOk(false) // starting over takes back the yes to sending a photo, too
-            props.onReset()
+            // it erases the plan, the ticks and every diary photo, so it asks first
+            sure.current!.returnValue = ''
+            sure.current!.showModal()
           }}
         >
           Delete everything and start over
         </button>
+        <dialog
+          ref={sure}
+          className="diary-ask card"
+          aria-labelledby="sure-ask"
+          onClose={() => {
+            if (sure.current!.returnValue !== 'yes') return
+            keepSendOk(false) // starting over takes back the yes to sending a photo, too
+            props.onReset()
+          }}
+        >
+          <p id="sure-ask">Delete your plan, your ticks and every diary photo? This can’t be undone.</p>
+          <form method="dialog" className="actions">
+            <button className="btn btn-slim btn-quiet" value="no">
+              Keep it
+            </button>
+            <button className="btn btn-slim" value="yes">
+              Delete everything
+            </button>
+          </form>
+        </dialog>
       </footer>
     </div>
   )
@@ -301,33 +328,6 @@ function Findings({ area, ctx, photo }: Props & { area: Finding['area'] }) {
 }
 
 /** One part of the routine. A step that takes a set time carries its own timer. */
-function Steps({ title, steps, iceNote }: { title: string; steps: Step[]; iceNote: string }) {
-  return (
-    <div className="card" data-reveal="wait">
-      <h3 className="display t-l">{title}</h3>
-      <ol className="do">
-        {steps.map((step) => (
-          <li key={step.id}>
-            <div>
-              <p>
-                <b>{step.title}</b>
-              </p>
-              <p>{cap(step.product)}.</p>
-              <p className="small">{step.why}</p>
-              {step.seconds && <Timer seconds={step.seconds} title={step.title} />}
-              {step.id === 'ice' && (
-                <p className="small" style={{ marginTop: 10 }}>
-                  {iceNote}
-                </p>
-              )}
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
-}
-
 /** The way into the pictures, placed where it cannot be missed. */
 function SeeItOnMe({ ctx, photo, onTab }: Props) {
   return (
@@ -373,9 +373,7 @@ function Skin(props: Props) {
             <p>{guide.oneAtATime}</p>
           </div>
         </details>
-        <Steps title="Morning" steps={routine.am} iceNote={routine.ice.skipIf} />
-        <Steps title="Night" steps={routine.pm} iceNote={routine.ice.skipIf} />
-        <Steps title="Each week" steps={routine.weekly} iceNote={routine.ice.skipIf} />
+        <RoutineCards routine={routine} />
         {/* with a time, the ice is a step of the morning; without one, the reason to leave it out still has to be said */}
         {!routine.ice.seconds && (
           <p className="note">
@@ -384,6 +382,7 @@ function Skin(props: Props) {
         )}
         <p className="small">This is everyday care, not medical advice. For anything that won’t settle, see a dermatologist.</p>
       </section>
+      <Diary photo={props.photo} mirrored={props.mirrored} day={props.made} />
     </>
   )
 }
@@ -404,7 +403,9 @@ function useDrawingStep(drawing: boolean) {
   return DRAWING[step]!
 }
 
-const SEND_OK = 'tb.sendok' // the person has agreed that their photo is sent to be drawn
+// The person has agreed that their photo is sent to be drawn. The number changes whenever who receives it does,
+// so an old yes never covers a new service.
+const SEND_OK = 'tb.sendok2'
 function readSendOk() {
   try {
     return localStorage.getItem(SEND_OK) === '1'
@@ -494,7 +495,7 @@ function LookCard({ look, photo, aspect, head, agreed, onAgree, hidden }: LookPr
       </div>
       {asking && (
         <div className="sheet rise" role="group" aria-label="Send your photo?" tabIndex={-1} ref={focusInPlace}>
-          <p>This sends your photo to Google’s Gemini to draw it. Nothing else leaves your phone.</p>
+          <p>This sends your photo to Cloudflare to draw it and, if that fails, to Google. Nothing else leaves your phone.</p>
           <div className="actions">
             <Primary
               className="btn btn-slim"
@@ -516,7 +517,7 @@ function LookCard({ look, photo, aspect, head, agreed, onAgree, hidden }: LookPr
 }
 
 /** Looks drawn on the person's own photo by the image model. The photo leaves the device only after they agree. */
-function TryOn({ looks, photo, zones }: { looks: Look[]; photo: string; zones: BestieContext['reading']['zones'] }) {
+function TryOn({ looks, photo, zones, hair, tops }: { looks: Look[]; photo: string; zones: BestieContext['reading']['zones']; hair: Colour[]; tops: Colour[] }) {
   const [agreed, setAgreed] = useState(readSendOk)
   const first = (kind: Look['kind']) => looks.find((look) => look.kind === kind)?.id
   const [picked, setPicked] = useState({ hair: first('hair'), outfit: first('outfit') })
@@ -534,6 +535,7 @@ function TryOn({ looks, photo, zones }: { looks: Look[]; photo: string; zones: B
         </h1>
         <p className="lede">Pick one and I’ll draw it on your own photo in about 15 seconds. Your face and skin stay exactly as they are.</p>
       </section>
+      <ColourTry photo={photo} hair={hair} tops={tops} />
       {(['hair', 'outfit'] as const).map((kind) => (
         <section className="section" key={kind}>
           <div className="group">

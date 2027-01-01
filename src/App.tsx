@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { buildGuide, guessAnswers, photoSays } from './advice'
 import { lookAt } from './lib/about'
 import { changeScreen, smoothScroll, toTop } from './lib/scroll'
+import { dayKey } from './lib/diary'
 import { forget, loadSaved, save } from './lib/store'
 import { Home, TABS, type Tab } from './screens/Home'
 import { Camera, Consent, Questions, Scan, Welcome } from './screens/Start'
@@ -26,6 +27,8 @@ export function App() {
   const saved = useMemo(loadSaved, [])
   const [screen, setScreen] = useState<Screen>(saved ? 'home' : 'welcome')
   const [photo, setPhoto] = useState(saved?.photo ?? '')
+  const [made, setMade] = useState(saved?.made ?? '') // the local day the photo was taken; the diary dates its first entry with it
+  const [mirrored, setMirrored] = useState(saved?.mirrored ?? false) // taken with the live camera, so left and right are swapped
   const [reading, setReading] = useState<Reading | null>(saved?.reading ?? null)
   const [answers, setAnswers] = useState<Answers | null>(saved?.answers ?? null)
   const [mesh, setMesh] = useState<Pt[] | null>(null) // memory only: face geometry is never stored
@@ -63,6 +66,8 @@ export function App() {
     const url = canvas.toDataURL('image/jpeg', 0.85)
     go(() => {
       setPhoto(url)
+      setMirrored(canvas.dataset.mirrored === 'true')
+      setMade(dayKey())
       setMakeup({})
       setReading(null)
       setMesh(null)
@@ -133,7 +138,7 @@ export function App() {
             onRetry={openCamera}
             // a retake keeps the answers already given
             onNext={() => {
-              if (reading && answers) save({ photo, reading, answers })
+              if (reading && answers) save({ photo, reading, answers, mirrored, made })
               go(() => setScreen(answers ? 'home' : 'questions'))
             }}
           />
@@ -143,7 +148,7 @@ export function App() {
             guess={reading ? guessAnswers(reading) : {}}
             why={reading ? photoSays(reading) : {}}
             onDone={(a) => {
-              if (reading) save({ photo, reading, answers: a })
+              if (reading) save({ photo, reading, answers: a, mirrored, made })
               go(() => {
                 setAnswers(a)
                 setScreen('home')
@@ -155,6 +160,8 @@ export function App() {
           <Home
             ctx={{ reading, answers, guide }}
             photo={photo}
+            mirrored={mirrored}
+            made={made}
             tab={tab}
             onTab={setTab}
             makeup={makeup}

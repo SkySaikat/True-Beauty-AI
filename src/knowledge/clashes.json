@@ -1,0 +1,25 @@
+{
+  "checked": "2027-01-01",
+  "kinds": {
+    "retinoid": ["Retinoid gel or serum", "Retinol night serum"],
+    "maybe": ["One spot-fighting leave-on", "Night tone-evening serum"],
+    "acid": ["Mild acid exfoliant", "Smoothing acid lotion", "Salicylic acid leave-on or wash", "T-zone salicylic acid", "Salicylic acid cleanser"]
+  },
+  "rules": {
+    "retinoid": {
+      "weekly": "Your retinoid and your acid exfoliant are a lot for one night. Use them on different nights: on exfoliant night, skip the retinoid. If your retinoid is adapalene, leave the acid out unless your pharmacist or doctor agrees.",
+      "wash": "Your retinoid and salicylic acid cleanser can be too drying together. Wash with a plain gentle cleanser instead. If your retinoid is adapalene, skip acids unless your pharmacist or doctor agrees.",
+      "source": "AAD, How to safely exfoliate at home: https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home ; NHS (Dorset County Hospital) adapalene leaflet: https://dchft.nhs.uk/leaflets/adapalene-gels-and-cream-differin-and-epiduo/"
+    },
+    "maybe": {
+      "weekly": "If your night product has retinol, adapalene or benzoyl peroxide, don't use it on the same night as your acid exfoliant. Use them on different nights. With adapalene, leave the acid out unless your pharmacist or doctor agrees.",
+      "wash": "If your night product has retinol, adapalene or benzoyl peroxide, wash with a plain gentle cleanser instead of the salicylic acid one. With adapalene, skip acids unless your pharmacist or doctor agrees.",
+      "source": "AAD, How to safely exfoliate at home (retinoids, retinol, benzoyl peroxide): https://www.aad.org/public/everyday-care/skin-care-secrets/routine/safely-exfoliate-at-home"
+    },
+    "acid": {
+      "weekly": "That's two exfoliating acids. Use them on different nights: on exfoliant night, skip your usual acid step.",
+      "wash": "That's two exfoliating acids. Keep the salicylic acid cleanser for mornings and wash with a plain gentle one at night.",
+      "source": "Cleveland Clinic, How to exfoliate (one exfoliant at a time): https://health.clevelandclinic.org/how-to-exfoliate"
+    }
+  }
+}

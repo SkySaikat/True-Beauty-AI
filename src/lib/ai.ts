@@ -33,8 +33,25 @@ async function call<T>(name: string, body: unknown, pick: (json: Record<string, 
 
 const text = (key: string) => (json: Record<string, unknown>) => (typeof json[key] === 'string' ? (json[key] as string) : undefined)
 
-/** Asks the image model to draw `prompt` on the person's own photo. The photo leaves the device for this. */
-export const renderLook = (photo: string, prompt: string) => call('look', { photo, prompt }, text('image'))
+/** A JPEG copy of the photo with its long side at most `side`. */
+async function shrink(photo: string, side: number) {
+  const image = new Image()
+  image.src = photo
+  await image.decode()
+  const scale = Math.min(1, side / Math.max(image.naturalWidth, image.naturalHeight))
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(image.naturalWidth * scale)
+  canvas.height = Math.round(image.naturalHeight * scale)
+  canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height)
+  return canvas.toDataURL('image/jpeg', 0.92)
+}
+
+const SMALL_SIDE = 510 // the same number as SMALL_SIDE in supabase/functions/_shared/shared.ts, which refuses anything larger
+
+/** Asks the image model to draw `prompt` on the person's own photo. The photo leaves the device for this.
+    A small copy goes with it, for the service that takes nothing bigger. */
+export const renderLook = async (photo: string, prompt: string) =>
+  call('look', { photo, small: await shrink(photo, SMALL_SIDE).catch(() => undefined), prompt }, text('image'))
 
 /** Asks the language model a free question, with what is known about the person as context. */
 export const askModel = (question: string, context: string) => call('chat', { question, context }, text('text'))

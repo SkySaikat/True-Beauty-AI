@@ -14,7 +14,7 @@ const WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${TASKS_VISIO
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'
 // 16 MB. Category mask: 0 background, 1 hair, 2 body skin, 3 face skin, 4 clothes, 5 accessories.
 const SEGMENTER = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite'
-const HAIR = 1, FACE_SKIN = 3
+const HAIR = 1, BODY_SKIN = 2, FACE_SKIN = 3, CLOTHES = 4
 
 const MAX_SIDE = 1024
 const FRAME_MS = 66 // about 15 frames a second
@@ -48,7 +48,7 @@ async function createSegmenter() {
   const files = await FilesetResolver.forVisionTasks(WASM)
   const withDelegate = (delegate: 'GPU' | 'CPU') => ImageSegmenter.createFromOptions(files, {
     baseOptions: { modelAssetPath: SEGMENTER, delegate }, runningMode: 'IMAGE',
-    outputCategoryMask: true, outputConfidenceMasks: false,
+    outputCategoryMask: true, outputConfidenceMasks: true,
   })
   return withDelegate('GPU').catch(() => withDelegate('CPU'))
 }
@@ -79,6 +79,25 @@ async function segment(canvas: HTMLCanvasElement): Promise<LabelAt | null> {
     return (x, y) => labels[Math.floor(y / canvas.height * h) * w + Math.floor(x / canvas.width * w)] ?? 0
   } catch {
     return null
+  }
+}
+
+/** How sure the model is, 0..1, that each pixel is hair, clothes or skin. */
+export type Parts = { width: number; height: number; hair: Float32Array; clothes: Float32Array; skin: Float32Array }
+
+/** Soft masks for recolouring a photo. Kept in memory by the caller, never stored. */
+export async function findParts(photo: HTMLCanvasElement): Promise<Parts> {
+  const model = await getSegmenter()
+  if (!model) throw new Error('The hair and clothes finder could not load.')
+  const result = model.segment(photo)
+  try {
+    const masks = result.confidenceMasks!
+    const read = (label: number) => masks[label]!.getAsFloat32Array().slice()
+    const skin = read(FACE_SKIN)
+    read(BODY_SKIN).forEach((v, i) => (skin[i]! += v))
+    return { width: masks[HAIR]!.width, height: masks[HAIR]!.height, hair: read(HAIR), clothes: read(CLOTHES), skin }
+  } finally {
+    result.close()
   }
 }
 

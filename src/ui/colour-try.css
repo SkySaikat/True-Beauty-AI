@@ -1,0 +1,25 @@
+@layer components {
+  .try-card { padding: 10px 10px 12px; }
+  /* square, so the colours fit under it on one screen; held high, so the hair is never cut off */
+  .try-card .compare img { object-position: 50% 30%; }
+  .try-side { display: grid; gap: 8px; align-content: start; min-width: 0; padding-inline: 10px; }
+  .try-row { display: grid; gap: 4px; min-width: 0; }
+  /* one row to push along, so the picture stays in sight while choosing */
+  .try-paints { display: flex; margin-inline: -20px; padding: 4px 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .try-paints .paint { flex: 0 0 84px; gap: 8px; transition: opacity 200ms ease; }
+  .try-paints .paint i { width: 48px; height: 48px; }
+  .try-paints .paint:disabled { opacity: .35; cursor: not-allowed; }
+  /* both keep their place while empty, so a colour or a message never moves the page */
+  .try-note { min-height: 4.35em; }
+  .try-actions { min-height: 44px; }
+  /* from one colour to the next the picture is already known, so the sweep is only a blink */
+  .try-card[data-swap="true"] .compare[data-move="sweep"] :is(.compare-after, .compare-bar) { transition-duration: 260ms; transition-timing-function: var(--ease-out); }
+
+  /* a mouse cannot push a row along, so on a wide screen every colour is in view */
+  @media (width >= 900px) {
+    .try-side { gap: 4px; }
+    .try-paints { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-inline: 0; padding-inline: 0; overflow: visible; }
+    .try-paints .paint i { width: 40px; height: 40px; }
+    .try-note { min-height: 2.9em; }
+  }
+}

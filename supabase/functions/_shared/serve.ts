@@ -1,6 +1,6 @@
 // The request handling both functions share. Never log a body: photos, prompts, questions and answers stay private.
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { API_REVISION, GEMINI_URL, isBlocked, takeSlot, today, type Parsed, type Route } from './shared.ts'
+import { isBlocked, isUsedUp, takeSlot, today, type Parsed, type Route } from './shared.ts'
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -15,14 +15,12 @@ type Model<T> = {
   kind: 'image' | 'message'
   cap: number
   parse: (body: unknown) => Parsed<T>
-  /** Tried in order; a route whose key is not set is skipped. */
-  routes: Route[]
+  /** Tried in order; a route whose secrets are not all set is skipped. */
+  routes: Route<T>[]
   /** Seconds to wait for one route before trying the next. */
   patience: number
-  request: (input: T, model: string) => unknown
   /** The key of the answer in our response. */
   field: 'image' | 'text'
-  pick: (response: unknown) => string | undefined
   refusal: string
 }
 
@@ -41,8 +39,8 @@ export function serve<T>(model: Model<T>) {
     if (!user) return reply(401, { message: 'Please reload the page and try again.' })
 
     const routes = model.routes.flatMap((route) => {
-      const key = Deno.env.get(route.key)
-      return key ? [{ ...route, secret: key }] : []
+      const secrets = route.keys.map((key) => Deno.env.get(key)?.trim() ?? '') // a pasted value often ends in a space or a line break
+      return secrets.every(Boolean) ? [{ ...route, secrets }] : []
     })
     if (!routes.length) return reply(503, { message: 'Not connected yet.' })
 
@@ -72,22 +70,35 @@ export function serve<T>(model: Model<T>) {
 
     // A call that fails past here still counts, so failures cannot be retried without limit.
     let refused = false
+    let usedUp = false // a free daily allowance ran out
+    const failed: number[] = [] // the status of every route that did not answer; 0 when it never replied
     for (const route of routes) {
-      const response = await fetch(GEMINI_URL, {
+      const call = route.call(input.value, route.secrets)
+      if (!call) continue
+      const response = await fetch(call.url, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': route.secret, 'api-revision': API_REVISION },
-        body: JSON.stringify(model.request(input.value, route.model)),
-        signal: AbortSignal.timeout(model.patience * 1000),
+        headers: call.headers,
+        body: call.body,
+        signal: AbortSignal.timeout((route.patience ?? model.patience) * 1000),
       }).catch(() => null)
       const json: unknown = await response?.json().catch(() => null)
       // which key and model answered, never what was asked
-      console.log(model.kind, route.key, route.model, response?.status ?? 'timeout', used)
-      const answer = response?.ok ? model.pick(json) : undefined
+      const answer = response?.ok ? route.pick(json) : undefined
+      // which key and model answered and whether an answer was in it, never what was asked
+      console.log(model.kind, route.keys[0], route.model, response?.status ?? 'timeout', answer ? 'answered' : 'nothing', used)
       if (answer) return reply(200, { [model.field]: answer })
-      // Google's filter sometimes refuses an ordinary beauty question, so a refusal also moves to the next route
-      refused = Boolean(response?.ok) || isBlocked(json)
+      // Google's filter sometimes refuses an ordinary beauty question, so a refusal also moves to the next route.
+      // A reply that could not be read is a failure, not a refusal.
+      refused = (Boolean(response?.ok) && json !== null) || isBlocked(json)
+      usedUp ||= isUsedUp(json)
+      failed.push(response?.status ?? 0)
     }
     if (refused) return reply(422, { message: model.refusal })
+    // 402: Google's prepaid credit has run out. Only said when nothing else was wrong, since a retry cannot help.
+    if (failed.length && failed.every((status) => status === 402))
+      return reply(502, { message: 'This is paused: the AI account that does it is out of credit. Everything else still works.' })
+    // the app shows 429 as "the limit for today", which is what this is
+    if (usedUp) return reply(429, { message: 'Today’s free pictures are used up. Try again tomorrow.' })
     // Never pass Google's 429 or 503 through: the app reads those as "your daily limit" and "not set up".
     return reply(502, { message: 'The model is busy or unavailable. Try again in a moment.' })
   }
